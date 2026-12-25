@@ -1,0 +1,15 @@
+# Node bot (lokal) - jangan di-push ke Apps Script
+index.js
+node_modules/**
+.env
+.env.*
+*.log
+
+# Repo/meta
+.git/**
+.vscode/**
+README.node.md
+
+# OS
+Thumbs.db
+.DS_Store

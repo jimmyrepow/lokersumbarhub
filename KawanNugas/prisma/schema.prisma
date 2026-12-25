@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  name      String?
+  contact   String?
+  category  String     @default("Umum")
+  deadline  String?
+  budget    String?
+  detail    String
+  status    LeadStatus @default(NEW)
+  source    String     @default("website")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([createdAt])
+  @@index([category])
+  @@index([status])
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  clientName String
+  role       String?
+  content    String
+  rating     Int      @default(5)
+  photoUrl   String?
+  published  Boolean  @default(true)
+  source     String   @default("admin")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([published, createdAt])
+}
+
+model ReviewRequest {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  clientName  String
+  contact     String
+  channel     String    @default("whatsapp")
+  message     String
+  status      String    @default("PENDING")
+  sentAt      DateTime?
+  respondedAt DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  description String
+  image       String?
+  points      String[]
+  featured    Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, createdAt])
+}
+
+model BotPromo {
+  id                      String   @id @default("default")
+  message                 String
+  ctaUrl                  String?
+  instagramUrl            String?
+  whatsapp                String?
+  enabled                 Boolean  @default(true)
+  autoBroadcastEnabled    Boolean  @default(false)
+  autoBroadcastTime       String   @default("12:00") // HH:mm WIB (Asia/Jakarta)
+  autoBroadcastLastDate   String?  // YYYY-MM-DD WIB, guard anti dobel
+  autoBroadcastTemplateId String?
+  updatedAt               DateTime @updatedAt
+}
+
+model BotBroadcast {
+  id             String    @id @default(cuid())
+  title          String
+  message        String
+  ctaUrl         String?
+  scope          String    @default("all")
+  targetChatId   String?
+  targetThreadId Int?
+  enabled        Boolean   @default(true)
+  sentCount      Int       @default(0)
+  lastSentAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([updatedAt])
+}
+
+model BotAdmin {
+  id        String   @id @default(cuid())
+  chatId    String?  @unique
+  username  String?  @unique
+  label     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BotSubscriber {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  chatId          String
+  messageThreadId Int?
+  isTopic         Boolean  @default(false)
+  chatTitle       String?
+  firstName       String?
+  username        String?
+  type            String   @default("private")
+  lastSeenAt      DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([lastSeenAt])
+  @@index([chatId])
+  @@index([isTopic])
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  shortDesc   String
+  description String
+  items       String[]
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

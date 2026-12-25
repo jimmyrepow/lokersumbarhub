@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+.env.local
+data/db.json
+data/resumes/
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo

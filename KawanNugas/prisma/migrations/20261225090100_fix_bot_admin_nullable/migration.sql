@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "BotAdmin" ALTER COLUMN "chatId" DROP NOT NULL;
+ALTER TABLE "BotAdmin" ALTER COLUMN "updatedAt" DROP DEFAULT;
