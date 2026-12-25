@@ -36,8 +36,8 @@ export default function TentangPage() {
               <Image
                 src="/logo.webp"
                 alt="Emblem LokerSumbarHub: perisai biru, mahkota, koper putih, dan orbit oranye"
-                width={900}
-                height={600}
+                width={512}
+                height={512}
                 priority
                 className="mx-auto h-24 w-auto object-contain"
               />
