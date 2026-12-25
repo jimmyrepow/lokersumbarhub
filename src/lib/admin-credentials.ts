@@ -1,8 +1,19 @@
+import { randomBytes } from "node:crypto";
 import { hashPassword } from "./auth-crypto";
 import type { Database, User } from "./types";
 
-export const ADMIN_USERNAME = "admin";
-export const ADMIN_PASSWORD = "admin123";
+function resolveAdminPassword(): string {
+  const value = process.env.ADMIN_PASSWORD?.trim();
+  if (value && value.length >= 8) return value;
+  if (process.env.NODE_ENV === "production") {
+    // Never create or seed a production admin with the old weak default.
+    return randomBytes(24).toString("base64url");
+  }
+  return "admin123";
+}
+
+export const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim() || "admin";
+export const ADMIN_PASSWORD = resolveAdminPassword();
 export const ADMIN_USER_ID = "usr-admin";
 
 export function ensureSingleAdminUser(db: Database): boolean {

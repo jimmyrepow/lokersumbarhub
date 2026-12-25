@@ -1,11 +1,11 @@
-import { fail, handleError, ok, rateLimit, readJson } from "@/lib/api";
+import { fail, getClientIp, handleError, ok, rateLimit, readJson } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb, mutateDb } from "@/lib/db";
 import { reportSchema } from "@/lib/validations";
 
 export async function POST(request: Request) {
   try {
-    if (!rateLimit("reports", 10, 60000)) return fail("Terlalu banyak laporan. Coba lagi nanti.", 429);
+    if (!rateLimit(`reports:${getClientIp(request)}`, 10, 60000)) return fail("Terlalu banyak laporan. Coba lagi nanti.", 429);
     const data = reportSchema.parse(await readJson(request));
     const user = await getCurrentUser();
     // Resolve a pasted job link to a known job/company when possible.

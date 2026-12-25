@@ -38,6 +38,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm text-brand-light/80">
             <li><Link href="/" className="hover:text-white">Beranda SUMBARHUB</Link></li>
             <li><Link href="/loker" className="hover:text-white">LokerSumbarHub</Link></li>
+            <li><Link href="/panduan" className="hover:text-white">Panduan Pengguna</Link></li>
             <li><Link href="/tugaskawan" className="hover:text-white">TugasKawan</Link></li>
             <li><Link href="/lowongan" className="hover:text-white">Cari Lowongan</Link></li>
             <li><Link href="/perusahaan" className="hover:text-white">Direktori Perusahaan</Link></li>

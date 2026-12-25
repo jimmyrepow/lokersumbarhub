@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -72,6 +73,17 @@ export default function HubHomePage() {
                 <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand-primary" /> Padang dan Sumatera Barat</span>
                 <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand-primary" /> Dua layanan dalam satu platform</span>
               </div>
+            </div>
+
+            <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+              <Image
+                src="/images/hero/hub-hero-ecosystem.webp"
+                alt="Ilustrasi ekosistem digital pendidikan dan karier SUMBARHUB di Sumatera Barat"
+                width={1400}
+                height={788}
+                priority
+                className="h-auto w-full"
+              />
             </div>
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">

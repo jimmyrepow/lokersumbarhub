@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,6 +10,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/lowongan",
   title: "Temukan Lowongan Kerja Sumatera Barat",
   description: "Cari lowongan kerja di seluruh kabupaten dan kota Sumatera Barat. Filter berdasarkan lokasi, kategori, pendidikan, gaji, dan jenis pekerjaan.",
+  image: "/og-lokersumbarhub.webp",
+  imageAlt: "Temukan Lowongan Kerja Sumatera Barat di LokerSumbarHub",
 });
 
 type Props = {
@@ -39,11 +42,22 @@ export default async function LowonganPage({ searchParams }: Props) {
   return (
     <SiteShell>
       <div className="border-b border-line bg-brand-pale py-10">
-        <div className="container-main">
-          <h1 className="font-heading text-3xl font-extrabold text-brand-navy sm:text-4xl">Temukan Lowongan Kerja</h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
-            Telusuri peluang kerja di seluruh Sumatera Barat menggunakan filter lokasi, kategori, pendidikan, pengalaman, dan rentang gaji.
-          </p>
+        <div className="container-main grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <h1 className="font-heading text-3xl font-extrabold text-brand-navy sm:text-4xl">Temukan Lowongan Kerja</h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
+              Telusuri peluang kerja di seluruh Sumatera Barat menggunakan filter lokasi, kategori, pendidikan, pengalaman, dan rentang gaji.
+            </p>
+          </div>
+          <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-soft lg:block">
+            <Image
+              src="/images/banners/career-banner.webp"
+              alt="Spanduk karier digital LokerSumbarHub"
+              width={1400}
+              height={700}
+              className="h-auto w-full"
+            />
+          </div>
         </div>
       </div>
       <div className="container-main py-8 sm:py-10">

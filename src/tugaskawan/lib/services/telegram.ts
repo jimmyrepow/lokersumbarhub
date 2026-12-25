@@ -29,20 +29,12 @@ export function formatLeadMessage(lead: LeadNotification): string {
   ].join("\n");
 }
 
-export async function sendTelegramMessage(
+async function sendToChat(
+  token: string,
+  chatId: string,
   text: string,
-  chatIdOverride?: string,
   extra?: Record<string, unknown>,
 ): Promise<TelegramNotificationResult> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = String(chatIdOverride || "").trim();
-  if (!token) {
-    return { ok: false, skipped: true, reason: "TELEGRAM_BOT_TOKEN belum diisi" };
-  }
-  if (!chatId) {
-    return { ok: false, skipped: true, reason: "Chat ID tujuan kosong" };
-  }
-
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
@@ -77,6 +69,44 @@ export async function sendTelegramMessage(
       reason: error instanceof Error ? error.message : "Telegram request error",
     };
   }
+}
+
+export async function sendTelegramMessage(
+  text: string,
+  chatIdOverride?: string,
+  extra?: Record<string, unknown>,
+): Promise<TelegramNotificationResult> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    return { ok: false, skipped: true, reason: "TELEGRAM_BOT_TOKEN belum diisi" };
+  }
+
+  const explicitChatId = String(chatIdOverride || "").trim();
+  let targets: string[] = [];
+  if (explicitChatId) {
+    targets = [explicitChatId];
+  } else {
+    try {
+      targets = await getAdminChatIds();
+    } catch {
+      targets = [];
+    }
+  }
+  if (targets.length === 0) {
+    return {
+      ok: false,
+      skipped: true,
+      reason: explicitChatId ? "Chat ID tujuan kosong" : "Belum ada admin Telegram yang terdaftar",
+    };
+  }
+
+  let lastReason = "Telegram request error";
+  for (const chatId of targets) {
+    const result = await sendToChat(token, chatId, text, extra);
+    if (result.ok) return result;
+    if (result.reason) lastReason = result.reason;
+  }
+  return { ok: false, skipped: false, reason: lastReason };
 }
 
 export async function sendTelegramToAdmins(text: string): Promise<void> {

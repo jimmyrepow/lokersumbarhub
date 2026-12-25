@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -24,7 +25,6 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Logo } from "@/components/brand/logo";
-import { RumahGadangIllustration } from "@/components/illustrations/rumah-gadang";
 import { JobCard, CompanyAvatar } from "@/components/jobs/job-card";
 import { JobSearchBar } from "@/components/jobs/job-search-bar";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -60,6 +60,8 @@ export const metadata: Metadata = pageMetadata({
   title: "Loker Sumbar - Lowongan Kerja Padang dan Sumatera Barat",
   description:
     "LokerSumbarHub by SUMBARHUB: cari lowongan kerja, informasi karier, dan peluang kerja di Padang serta seluruh kabupaten/kota Sumatera Barat.",
+  image: "/og-lokersumbarhub.webp",
+  imageAlt: "LokerSumbarHub — Temukan Peluang, Bangun Karier",
 });
 
 export default function LokerHomePage() {
@@ -111,8 +113,15 @@ export default function LokerHomePage() {
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-primary" /> Waspada lowongan palsu</span>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[580px]">
-            <RumahGadangIllustration />
+          <div className="mx-auto w-full max-w-[580px] overflow-hidden rounded-2xl">
+            <Image
+              src="/images/hero/loker-hero.webp"
+              alt="Ilustrasi rekrutmen karier LokerSumbarHub bernuansa Minangkabau"
+              width={1400}
+              height={876}
+              priority
+              className="h-auto w-full"
+            />
           </div>
         </div>
 

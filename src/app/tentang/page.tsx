@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -32,6 +33,14 @@ export default function TentangPage() {
           </div>
           <div className="flex justify-center">
             <div className="card-base flex w-full max-w-md flex-col gap-4 p-8">
+              <Image
+                src="/images/brand/emblem.webp"
+                alt="Emblem LokerSumbarHub: perisai biru, mahkota, koper putih, dan orbit oranye"
+                width={900}
+                height={600}
+                priority
+                className="mx-auto h-24 w-auto object-contain"
+              />
               <HubLogo href="/" />
               <p className="text-sm font-semibold text-brand-navy">One Hub. Two Solutions.</p>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -53,6 +62,15 @@ export default function TentangPage() {
 
       <section className="py-16">
         <div className="container-main">
+          <div className="mb-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+            <Image
+              src="/images/about/about-ecosystem.webp"
+              alt="Ilustrasi ekosistem digital karier dan pendidikan SUMBARHUB di Sumatera Barat"
+              width={1400}
+              height={700}
+              className="h-auto w-full"
+            />
+          </div>
           <div className="grid gap-6 md:grid-cols-3">
             {[
               { Icon: Sparkles, title: "Satu Ekosistem", text: "Satu domain, satu sistem utama, dan satu database dengan pemisahan modul serta hak akses yang jelas untuk setiap layanan." },

@@ -10,6 +10,7 @@ import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { getArticleBySlug, getPublishedArticles } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
+import { sanitizeArticleHtml } from "@/lib/sanitize-html";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -81,7 +82,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           <div className="mb-8 flex h-44 items-center justify-center rounded-xl" style={{ backgroundColor: article.coverColor }}>
             <span className="font-heading text-2xl font-extrabold text-white/40">LokerSumbarHub</span>
           </div>
-          <div className="prose-sumbar space-y-5 text-sm leading-8 text-ink sm:text-[15px]" dangerouslySetInnerHTML={{ __html: article.content }} />
+          <div className="prose-sumbar space-y-5 text-sm leading-8 text-ink sm:text-[15px]" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.content) }} />
           <div className="mt-10 rounded-xl bg-brand-pale p-5 text-sm text-ink-secondary">
             <p className="font-semibold text-brand-navy">Siap mencari peluang kerja di Sumatera Barat?</p>
             <Link href="/lowongan" className="btn-primary mt-3 py-2.5 text-xs">Cari Lowongan Sekarang</Link>

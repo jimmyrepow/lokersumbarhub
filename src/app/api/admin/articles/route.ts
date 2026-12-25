@@ -2,13 +2,14 @@ import { fail, handleError, ok, readJson } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { getDb, mutateDb } from "@/lib/db";
 import { logAdminAction, makeUniqueSlug } from "@/lib/queries";
+import { sanitizeArticleHtml } from "@/lib/sanitize-html";
 import { z } from "zod";
 
 const articleSchema = z.object({
   id: z.string().optional(),
   title: z.string().trim().min(5, "Judul minimal 5 karakter").max(200),
   excerpt: z.string().trim().min(10).max(400),
-  content: z.string().trim().min(30),
+  content: z.string().trim().min(30).max(50000),
   categoryId: z.string().min(1),
   author: z.string().trim().min(2).default("Tim Redaksi LokerSumbarHub"),
   status: z.enum(["draft", "published", "scheduled"]).default("draft"),
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
       slug,
       title: data.title,
       excerpt: data.excerpt,
-      content: data.content,
+      content: sanitizeArticleHtml(data.content),
       categoryId: data.categoryId,
       coverColor: "#1255A0",
       author: data.author,
@@ -60,7 +61,7 @@ export async function PATCH(request: Request) {
       const target = db.articles.find((a) => a.id === data.id);
       if (!target) return;
       updated = true;
-      Object.assign(target, data, { updatedAt: new Date().toISOString() });
+      Object.assign(target, data, { content: sanitizeArticleHtml(data.content), updatedAt: new Date().toISOString() });
       if (data.status === "published" && !target.publishedAt) target.publishedAt = new Date().toISOString();
     });
     if (!updated) return fail("Artikel tidak ditemukan.", 404);

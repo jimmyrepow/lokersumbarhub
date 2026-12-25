@@ -24,6 +24,7 @@ export function ReviewForm({
     setStatus(null);
     try {
       const body = new FormData();
+      body.append("token", token);
       body.append("file", file);
       const response = await fetch("/api/tugaskawan/review/upload", { method: "POST", body });
       const data = await readClientJson<{ ok: boolean; url?: string; error?: string }>(response);
@@ -44,7 +45,7 @@ export function ReviewForm({
     setLoading(true);
     setStatus(null);
     try {
-      const response = await fetch(`/api/review/${encodeURIComponent(token)}`, {
+      const response = await fetch(`/api/tugaskawan/review/${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

@@ -41,7 +41,7 @@ export const loginSchema = z.object({
       (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^[a-z0-9._-]+$/.test(v),
       "Format username atau email tidak valid",
     ),
-  password: z.string().min(1, "Kata sandi wajib diisi"),
+  password: z.string().min(1, "Kata sandi wajib diisi").max(200),
 });
 
 export const jobPostSchema = z.object({

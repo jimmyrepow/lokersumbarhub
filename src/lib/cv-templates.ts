@@ -197,7 +197,7 @@ export function parseCvDraft(raw: string): CvData | null {
     city: asString(obj.city),
     website: asString(obj.website),
     summary: asString(obj.summary),
-    photo: typeof obj.photo === "string" && obj.photo.startsWith("data:image/") ? obj.photo : "",
+    photo: typeof obj.photo === "string" && /^data:image\/(png|jpeg|webp);base64,/i.test(obj.photo) ? obj.photo : "",
     experiences: experiences.length ? experiences : EMPTY_CV_DATA.experiences,
     educations: educations.length ? educations : EMPTY_CV_DATA.educations,
     projects: projects.length ? projects : EMPTY_CV_DATA.projects,
@@ -295,11 +295,13 @@ function mainSections(data: CvData): string {
 export function buildCvBodyHtml(data: CvData): string {
   const name = esc(data.fullName || "Nama Lengkap");
   const role = data.headline.trim() ? `<p class="role">${esc(data.headline)}</p>` : "";
+  const rawPhoto = data.photo.trim();
+  const photoSrc = /^(data:image\/(png|jpeg|webp);base64,|https?:\/\/)/i.test(rawPhoto) ? esc(rawPhoto) : "";
   const contact = contactLine(data);
 
   if (data.template === "profesional-biru") {
-    const photo = data.photo
-      ? `<img class="cv-photo" src="${data.photo}" alt="Foto ${name}" />`
+    const photo = photoSrc
+      ? `<img class="cv-photo" src="${photoSrc}" alt="Foto ${name}" />`
       : "";
     const sideContacts = contactLines(data);
     const side = `<aside class="cv-side">

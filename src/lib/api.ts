@@ -27,9 +27,16 @@ export function rateLimit(key: string, limit = 30, windowMs = 60000): boolean {
 }
 
 export function getClientIp(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return request.headers.get("x-real-ip") ?? "local";
+  if (forwarded) {
+    // Use the last address added by the proxy; client-supplied leading values can be spoofed.
+    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last) return last.slice(0, 64);
+  }
+  return "local";
 }
 
 export function ok<T>(data: T, status = 200) {

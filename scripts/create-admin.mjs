@@ -7,9 +7,23 @@ import { PrismaClient } from "@prisma/client";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV_FILE = path.join(ROOT, ".env");
 const LOCAL_DB_FILE = path.join(ROOT, "data", "db.json");
-const USERNAME = "admin";
-const PASSWORD = "admin123";
+let USERNAME = "admin";
+let PASSWORD = "admin123";
 const ADMIN_USER_ID = "usr-admin";
+
+function resolveCredentials() {
+  USERNAME = (process.env.ADMIN_USERNAME || "admin").trim() || "admin";
+  const envPassword = (process.env.ADMIN_PASSWORD || "").trim();
+  if (envPassword.length >= 8) {
+    PASSWORD = envPassword;
+    return;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_PASSWORD wajib diisi minimal 8 karakter di produksi.");
+  }
+  console.warn("Peringatan: ADMIN_PASSWORD belum diatur, memakai fallback admin123 untuk pengembangan.");
+  PASSWORD = "admin123";
+}
 
 function loadEnv() {
   try {
@@ -171,6 +185,7 @@ function ensureSingleAdminUser(db) {
 
 async function main() {
   loadEnv();
+  resolveCredentials();
   const prisma = new PrismaClient();
   try {
     const admins = await prisma.admin.findMany({ orderBy: { createdAt: "asc" } });
@@ -223,7 +238,7 @@ async function main() {
       }
     }
 
-    console.log(`Selesai. Kredensial tunggal: ${USERNAME} / ${PASSWORD}`);
+    console.log(`Selesai. Kredensial admin tunggal: ${USERNAME} (kata sandi dari ADMIN_PASSWORD di .env).`);
   } finally {
     await prisma.$disconnect();
   }

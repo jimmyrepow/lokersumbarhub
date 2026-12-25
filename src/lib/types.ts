@@ -48,6 +48,7 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   lastLoginAt?: string | null;
+  sessionVersion?: number;
 }
 
 export interface JobSeekerProfile {

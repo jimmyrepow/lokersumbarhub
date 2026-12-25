@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
 
 export const SITE_NAME = "SUMBARHUB";
-export const DEFAULT_OG_IMAGE = "/og-image.svg";
+export const DEFAULT_OG_IMAGE = "/og-image.webp";
 export const DEFAULT_DESCRIPTION =
   "Satu platform untuk informasi karier dan dukungan akademik di Sumatera Barat: LokerSumbarHub untuk lowongan kerja, TugasKawan untuk pendampingan akademik dan layanan kreatif.";
 

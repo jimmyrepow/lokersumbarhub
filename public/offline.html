@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Offline | LokerSumbarHub</title>
+    <title>Tidak Ada Koneksi | SUMBARHUB</title>
     <style>
       * { box-sizing: border-box; }
       body {
@@ -19,19 +19,18 @@
       }
       .card {
         width: 100%;
-        max-width: 420px;
+        max-width: 520px;
         background: #fff;
         border: 1px solid #e5eaf1;
-        border-radius: 16px;
-        padding: 32px 24px;
-        text-align: center;
+        border-radius: 14px;
+        padding: 28px 24px;
         box-shadow: 0 12px 32px -8px rgba(16, 45, 92, 0.14);
       }
       .badge {
         width: 56px;
         height: 56px;
         margin: 0 auto 16px;
-        border-radius: 16px;
+        border-radius: 12px;
         background: #1255a0;
         color: #fff;
         display: flex;
@@ -40,28 +39,63 @@
         font-weight: 800;
         font-size: 20px;
       }
-      h1 { font-size: 20px; margin: 0 0 8px; color: #102d5c; }
-      p { font-size: 14px; line-height: 1.6; color: #64748b; margin: 0 0 20px; }
-      button {
+      h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; color: #102d5c; }
+      p { font-size: 14px; line-height: 1.65; color: #475569; margin: 0 0 16px; }
+      ul {
+        margin: 0 0 20px;
+        padding-left: 20px;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      li + li { margin-top: 6px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      button, .home-link {
         appearance: none;
-        border: 0;
-        border-radius: 12px;
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #1255a0;
+        border-radius: 9px;
         background: #1255a0;
         color: #fff;
-        padding: 12px 20px;
+        padding: 10px 16px;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
+        text-decoration: none;
       }
-      button:hover { background: #102d5c; }
+      button:hover, .home-link:hover { background: #102d5c; }
+      button:focus-visible, .home-link:focus-visible {
+        outline: 3px solid #f2a13a;
+        outline-offset: 3px;
+      }
+      .home-link { background: #fff; color: #1255a0; }
+      .home-link:hover { color: #fff; }
+      @media (max-width: 480px) {
+        body { padding: 16px; }
+        .card { padding: 24px 20px; }
+        .actions { flex-direction: column; }
+        button, .home-link { width: 100%; }
+      }
     </style>
   </head>
   <body>
-    <div class="card">
-      <div class="badge">LS</div>
-      <h1>Anda sedang offline</h1>
-      <p>Halaman ini belum tersimpan di perangkat. Sambungkan kembali internet untuk memuat lowongan terbaru dari LokerSumbarHub.</p>
-      <button onclick="location.reload()">Coba Muat Ulang</button>
-    </div>
+    <main class="card">
+      <div class="badge" aria-hidden="true">SH</div>
+      <h1>Koneksi internet terputus</h1>
+      <p>SUMBARHUB memerlukan internet untuk memuat lowongan terbaru, mengirim lamaran, dan mengirim formulir konsultasi. Halaman yang diminta belum tersedia secara offline.</p>
+      <p>Yang bisa Anda lakukan:</p>
+      <ul>
+        <li>Periksa Wi-Fi atau data seluler, lalu sambungkan kembali.</li>
+        <li>Setelah tersambung, tekan “Coba muat ulang”.</li>
+        <li>Jangan tutup atau muat ulang formulir yang belum terkirim jika Anda masih perlu menyalin isinya.</li>
+      </ul>
+      <div class="actions">
+        <button type="button" onclick="location.reload()">Coba muat ulang</button>
+        <a class="home-link" href="/">Kembali ke beranda</a>
+      </div>
+    </main>
   </body>
 </html>

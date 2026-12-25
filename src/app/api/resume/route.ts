@@ -32,6 +32,17 @@ export async function POST(request: Request) {
     if (data.mimeType !== "application/pdf" && !data.fileName.toLowerCase().endsWith(".pdf")) {
       return fail("Hanya berkas PDF yang diperbolehkan.", 422);
     }
+    const base64 = data.dataUrl.slice("data:application/pdf;base64,".length);
+    if (!base64 || !/^[A-Za-z0-9+/=\s]+$/.test(base64)) {
+      return fail("Isi berkas PDF tidak valid.", 422);
+    }
+    const decoded = Buffer.from(base64, "base64");
+    if (decoded.length === 0 || decoded.length > 5242880) {
+      return fail("Ukuran berkas PDF maksimal 5 MB.", 422);
+    }
+    if (decoded.subarray(0, 5).toString("latin1") !== "%PDF-") {
+      return fail("Berkas bukan PDF yang valid.", 422);
+    }
     const id = `res-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const storagePath = saveResumeFile(id, data.dataUrl);
     const resume: Resume = {
@@ -39,7 +50,7 @@ export async function POST(request: Request) {
       userId: user.id,
       fileName: data.fileName.replace(/[^a-zA-Z0-9._\-\s]/g, "_"),
       mimeType: "application/pdf",
-      size: data.size,
+      size: decoded.length,
       storagePath,
       ...(isRemoteDb() ? { dataUrl: data.dataUrl } : {}),
       createdAt: new Date().toISOString(),

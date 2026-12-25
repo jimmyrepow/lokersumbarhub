@@ -15,6 +15,7 @@ type SessionUser = { id: string; email: string; role: "job_seeker" | "employer" 
 const navItems = [
   { href: "/", label: "Beranda" },
   { href: "/loker", label: "Loker" },
+  { href: "/panduan", label: "Panduan" },
   { href: "/tugaskawan", label: "TugasKawan" },
   { href: "/tentang", label: "Tentang" },
   { href: "/kontak", label: "Kontak" },

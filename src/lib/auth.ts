@@ -22,6 +22,7 @@ export type SessionPayload = {
   role: Role;
   exp: number;
   nonce: string;
+  ver: number;
 };
 
 export function createSessionToken(user: User): string {
@@ -30,6 +31,7 @@ export function createSessionToken(user: User): string {
     role: user.role,
     exp: Date.now() + SESSION_TTL_MS,
     nonce: generateToken(8),
+    ver: user.sessionVersion ?? 0,
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const signature = signPayload(encoded, getSecret());
@@ -80,6 +82,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const db = getDb();
   const user = db.users.find((u) => u.id === payload.userId);
   if (!user || user.status !== "active" || user.role !== payload.role) return null;
+  if (payload.ver !== (user.sessionVersion ?? 0)) return null;
   return user;
 }
 
