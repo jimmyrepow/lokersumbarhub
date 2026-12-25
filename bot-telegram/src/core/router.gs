@@ -176,6 +176,11 @@ function handleUpdate(update) {
     handleChatId(ctx);
     return;
   }
+  if (cmd === "/role" || cmd === "/cekdrole") {
+    registerSubscriber(ctx);
+    handleRole(ctx);
+    return;
+  }
 
   try {
     registerSubscriber(ctx);
@@ -192,7 +197,7 @@ function handleUpdate(update) {
   if (!text) return;
 
   if (text === "💬 Konsultasi" || cmd === "/konsultasi") {
-    handleStart(ctx);
+    handlePublicStart(ctx);
     return;
   }
   if (text === "🆔 Chat ID" || text === "🆔 Chat ID Saya") {

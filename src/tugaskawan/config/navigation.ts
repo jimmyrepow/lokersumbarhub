@@ -24,6 +24,7 @@ export function buildNavItems(profile: SiteConfig = site): NavItem[] {
       children: [
         { href: "/tugaskawan/#keunggulan", label: "Kenapa TugasKawan" },
         { href: "/tugaskawan/#alur", label: "Cara Pemesanan" },
+        { href: "/panduan", label: "Panduan Pengguna" },
         { href: "/tugaskawan/#harga", label: "Harga & Estimasi" },
         { href: "/tugaskawan/#testimoni", label: "Testimoni" },
         { href: "/tugaskawan/#faq", label: "Pertanyaan Umum (FAQ)" },
@@ -72,6 +73,7 @@ export const navLinks: NavLink[] = navItems.map((item) => ({
 
 export const footerExploreLinks: NavLink[] = [
   { href: links.home, label: "Beranda" },
+  { href: "/panduan", label: "Panduan Pengguna" },
   { href: links.services, label: "Layanan" },
   { href: links.portfolio, label: "Portofolio" },
   { href: links.process, label: "Cara Pemesanan" },

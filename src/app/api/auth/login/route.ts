@@ -9,11 +9,15 @@ export async function POST(request: Request) {
     if (!rateLimit(`login:${getClientIp(request)}`, 15, 60000)) {
       return fail("Terlalu banyak percobaan masuk. Tunggu satu menit sebelum mencoba lagi.", 429);
     }
-    const { email, password } = loginSchema.parse(await readJson(request));
+    const { username, password } = loginSchema.parse(await readJson(request));
     await preloadDb();
-    const user = getDb().users.find((u) => u.email.toLowerCase() === email);
+    const user = getDb().users.find((u) => {
+      const name = (u.username || "").toLowerCase();
+      const email = u.email.toLowerCase();
+      return name === username || email === username;
+    });
     if (!user || !verifyPassword(password, user.passwordHash)) {
-      return fail("Email atau kata sandi tidak sesuai.", 401);
+      return fail("Username atau kata sandi tidak sesuai.", 401);
     }
     if (user.status !== "active") {
       return fail("Akun Anda sedang ditangguhkan. Hubungi administrator untuk informasi lebih lanjut.", 403);

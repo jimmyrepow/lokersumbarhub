@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
       { source: "/loker/kontak", destination: "/kontak", permanent: true },
       { source: "/loker/lapor", destination: "/lapor", permanent: true },
       { source: "/review/:token", destination: "/tugaskawan/review/:token", permanent: true },
+      { source: "/lupa-password", destination: "/login", permanent: false },
+      { source: "/reset-password", destination: "/login", permanent: false },
       { source: "/portfolio", destination: "/tugaskawan/portfolio", permanent: true },
       { source: "/tugaskawan/layanan/olah-data", destination: "/tugaskawan/layanan/data", permanent: true },
     ];

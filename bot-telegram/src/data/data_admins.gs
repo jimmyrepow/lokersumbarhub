@@ -39,14 +39,32 @@ function bindAdminIdentity(chatId, username) {
   );
 }
 
+function isPrivateChat_(ctx) {
+  return !!(ctx && ctx.chat && ctx.chat.type === "private");
+}
+
+function adminIdentityCandidates_(ctx) {
+  var ids = [];
+  var userId = (ctx && ctx.from && ctx.from.id) ? String(ctx.from.id) : "";
+  if (userId) ids.push(userId);
+  // chatId hanya dipakai di chat privat (chatId = User ID).
+  // Di grup, chatId milik grup sehingga tidak boleh memberi admin ke semua anggota.
+  if (isPrivateChat_(ctx) && ctx.chatId) {
+    var chatId = String(ctx.chatId);
+    if (ids.indexOf(chatId) === -1) ids.push(chatId);
+  }
+  return ids;
+}
+
+function getUserRole(ctx) {
+  return isAdmin(ctx) ? "admin" : "user";
+}
+
 function isAdmin(ctx) {
-  var username = normalizeHandle(ctx.from && ctx.from.username);
-  var chatId = String(ctx.chatId || "");
-  var userId = (ctx.from && ctx.from.id) ? String(ctx.from.id) : null;
-  var candidates = [];
-  [chatId, userId].forEach(function (id) {
-    if (id && candidates.indexOf(id) === -1) candidates.push(id);
-  });
+  var username = normalizeHandle(ctx && ctx.from && ctx.from.username);
+  var chatId = String((ctx && ctx.chatId) || "");
+  var userId = (ctx && ctx.from && ctx.from.id) ? String(ctx.from.id) : null;
+  var candidates = adminIdentityCandidates_(ctx);
 
   try {
     var cache = CacheService.getScriptCache();

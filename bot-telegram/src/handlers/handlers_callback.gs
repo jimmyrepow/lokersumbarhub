@@ -43,7 +43,7 @@ function handlePromoCallback_(ctx, messageId, data) {
     return true;
   }
   if (data === "p:preview") {
-    handleStart(ctx);
+    handlePublicStart(ctx);
     return true;
   }
   if (data === "p:on" || data === "p:off") {

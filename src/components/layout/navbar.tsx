@@ -15,6 +15,7 @@ type SessionUser = { id: string; email: string; role: "job_seeker" | "employer" 
 const navItems = [
   { href: "/", label: "Beranda" },
   { href: "/loker", label: "Loker" },
+  { href: "/tools", label: "Tools Karier" },
   { href: "/panduan", label: "Panduan" },
   { href: "/tugaskawan", label: "TugasKawan" },
   { href: "/tentang", label: "Tentang" },
@@ -36,8 +37,6 @@ const lokerPaths = [
   "/informasi",
   "/login",
   "/register",
-  "/lupa-password",
-  "/reset-password",
   "/verifikasi-email",
 ];
 
@@ -119,7 +118,7 @@ export function Navbar() {
       <div className="container-main flex h-[72px] items-center justify-between gap-4">
         <HubLogo />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigasi utama">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -135,7 +134,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {user ? (
             <div className="relative" ref={menuRef}>
               <button
@@ -186,7 +185,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-brand-navy transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-brand-navy transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary xl:hidden"
           aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
           aria-expanded={mobileOpen}
           aria-controls="navigasi-seluler"
@@ -196,7 +195,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <nav id="navigasi-seluler" aria-label="Navigasi seluler" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white lg:hidden">
+        <nav id="navigasi-seluler" aria-label="Navigasi seluler" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white xl:hidden">
           <div className="container-main flex flex-col gap-1 py-4">
             {navItems.map((item) => (
               <Link

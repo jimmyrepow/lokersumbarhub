@@ -12,8 +12,6 @@ const DISALLOWED_PATHS = [
   "/tugaskawan/review/",
   "/login",
   "/register",
-  "/lupa-password",
-  "/reset-password",
   "/verifikasi-email",
 ];
 

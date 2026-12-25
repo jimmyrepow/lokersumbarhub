@@ -44,6 +44,7 @@ export function Footer() {
             <li><Link href="/perusahaan" className="hover:text-white">Direktori Perusahaan</Link></li>
             <li><Link href="/artikel" className="hover:text-white">Artikel & Tips Karier</Link></li>
             <li><Link href="/cv-builder" className="hover:text-white">Buat CV Online (Gratis)</Link></li>
+            <li><Link href="/tools" className="hover:text-white">Tools Karier Gratis</Link></li>
             <li><Link href="/tentang" className="hover:text-white">Tentang Kami</Link></li>
             <li><Link href="/lapor" className="hover:text-white">Lapor Lowongan Mencurigakan</Link></li>
           </ul>

@@ -31,16 +31,13 @@ export const registerEmployerSchema = z
   });
 
 export const loginSchema = z.object({
-  email: z
+  username: z
     .string()
     .trim()
-    .min(3, "Username atau email wajib diisi")
-    .max(120)
+    .min(3, "Username minimal 3 karakter")
+    .max(60, "Username maksimal 60 karakter")
     .toLowerCase()
-    .refine(
-      (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^[a-z0-9._-]+$/.test(v),
-      "Format username atau email tidak valid",
-    ),
+    .refine((v) => /^[a-z0-9._-]+$/.test(v), "Format username tidak valid"),
   password: z.string().min(1, "Kata sandi wajib diisi").max(200),
 });
 

@@ -130,6 +130,7 @@ function ensureSingleAdminUser(db) {
     const created = new Date().toISOString();
     primary = {
       id: ADMIN_USER_ID,
+      username: USERNAME,
       email: USERNAME,
       passwordHash: hashLokerPassword(PASSWORD),
       role: "admin",
@@ -147,6 +148,7 @@ function ensureSingleAdminUser(db) {
       reassignUserId(db, oldId, ADMIN_USER_ID);
       changed = true;
     }
+    if (primary.username !== USERNAME) { primary.username = USERNAME; changed = true; }
     if (primary.email !== USERNAME) { primary.email = USERNAME; changed = true; }
     if (primary.role !== "admin") { primary.role = "admin"; changed = true; }
     if (primary.status !== "active") { primary.status = "active"; changed = true; }

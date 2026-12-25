@@ -1,5 +1,22 @@
-require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
-require("dotenv").config({ path: require("path").join(__dirname, ".env") });
+const fs = require("node:fs");
+const path = require("node:path");
+
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  for (const line of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!m || process.env[m[1]] !== undefined) continue;
+    let value = m[2].trim();
+    if ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    process.env[m[1]] = value;
+  }
+}
+
+loadEnvFile(path.join(__dirname, "..", ".env"));
+loadEnvFile(path.join(__dirname, ".env"));
 
 const { randomBytes } = require("node:crypto");
 const { createClient } = require("@supabase/supabase-js");
@@ -7,7 +24,7 @@ const { createClient } = require("@supabase/supabase-js");
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
-const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
+const SITE_URL = (process.env.BOT_SITE_URL || process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 // Admin utama di DB (BotAdmin). ENV hanya fallback darurat bila DB kosong/error.
 const ENV_ADMIN_IDS = (process.env.ADMIN_CHAT_IDS || process.env.TELEGRAM_CHAT_ID || "")
   .split(",")
@@ -22,16 +39,23 @@ let DEFAULT_INSTAGRAM_URL = "";
 let DEFAULT_WHATSAPP = "";
 let DEFAULT_PROMO = "";
 
+const PUBLIC_SITE_URL = /^https:\/\//i.test(SITE_URL) && isTelegramSafeUrl(SITE_URL)
+  ? SITE_URL
+  : "";
+
 const missingConfig = [
   !TOKEN && "TELEGRAM_BOT_TOKEN",
   !SUPABASE_URL && "SUPABASE_URL atau NEXT_PUBLIC_SUPABASE_URL",
   !SERVICE_KEY && "SUPABASE_SERVICE_ROLE_KEY atau SUPABASE_SECRET_KEY",
-  !SITE_URL && "SITE_URL atau NEXT_PUBLIC_SITE_URL",
 ].filter(Boolean);
 
 if (missingConfig.length) {
   console.error(`Konfigurasi bot belum lengkap di .env: ${missingConfig.join(", ")}`);
   process.exit(1);
+}
+
+if (!PUBLIC_SITE_URL) {
+  console.warn("SITE_URL bukan origin HTTPS publik; tautan website Telegram dinonaktifkan. Set BOT_SITE_URL atau SITE_URL di .env untuk mengaktifkannya.");
 }
 
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
@@ -59,9 +83,6 @@ function profileWhatsapp(value) {
 }
 
 async function loadBotProfileConfig() {
-  if (!/^https:\/\//i.test(SITE_URL) || !isTelegramSafeUrl(SITE_URL)) {
-    throw new Error("SITE_URL harus berupa origin website HTTPS publik.");
-  }
   const { data: settingsRows, error: settingsError } = await supabase
     .from("BotSetting")
     .select("key,value")
@@ -101,10 +122,12 @@ async function loadBotProfileConfig() {
   PROFILE_PATH = row.path;
   DEFAULT_INSTAGRAM_URL = profileInstagramUrl(instagram);
   DEFAULT_WHATSAPP = profileWhatsapp(whatsapp);
-  DEFAULT_PROMO = row.promo.trim().replace(
-    /(Website\s*:\s*)\/[A-Za-z0-9/_-]*/i,
-    `$1${SITE_URL}${PROFILE_PATH}`,
-  );
+  DEFAULT_PROMO = PUBLIC_SITE_URL
+    ? row.promo.trim().replace(
+        /(Website\s*:\s*)\/[A-Za-z0-9/_-]*/i,
+        `$1${PUBLIC_SITE_URL}${PROFILE_PATH}`,
+      )
+    : row.promo.trim();
 }
 
 const pendingReview = new Map();
@@ -1361,7 +1384,7 @@ async function reviewsText() {
   if (error) return `Gagal memuat review: ${error.message}`;
   if (!data?.length) return "Belum ada permintaan review.";
   const lines = data.map((item, index) =>
-    `${index + 1}. ${escapeHtml(item.clientName)} · ${item.channel} · ${item.status}\nTautan: ${siteUrlForTelegram(`/review/${item.token}`) || `${SITE_URL}/review/${item.token}`}\nID: ${item.id}`,
+    `${index + 1}. ${escapeHtml(item.clientName)} · ${item.channel} · ${item.status}\nTautan: ${siteUrlForTelegram(`/tugaskawan/review/${item.token}`) || `/tugaskawan/review/${item.token}`}\nID: ${item.id}`,
   );
   return `🔗 Permintaan review:\n\n${lines.join("\n\n")}`;
 }
@@ -1387,7 +1410,7 @@ async function handleRequest(ctx, text) {
     ctx,
     [
       `✅ Permintaan review untuk ${escapeHtml(clientName)} dibuat.`,
-      `Tautan: ${siteUrlForTelegram(`/review/${token}`) || `${SITE_URL}/review/${token}`}`,
+      `Tautan: ${siteUrlForTelegram(`/tugaskawan/review/${token}`) || `/tugaskawan/review/${token}`}`,
       "",
       "Kirim tautan ini ke klien, atau balas pesan bot ini dengan foto + caption review untuk langsung menyimpannya.",
     ].join("\n"),
@@ -1613,6 +1636,11 @@ async function main() {
   const me = await telegram("getMe");
   botUsername = me.username;
   const webhook = await telegram("getWebhookInfo");
+  if (webhook.url && process.env.BOT_USE_POLLING !== "1") {
+    console.log(`Bot menggunakan webhook Apps Script aktif: ${webhook.url}`);
+    console.log("Set BOT_USE_POLLING=1 untuk memaksa mode long polling (menonaktifkan webhook).");
+    return;
+  }
   if (webhook.url) {
     await telegram("deleteWebhook", { drop_pending_updates: false });
     console.warn("Webhook Telegram dinonaktifkan untuk menggunakan long polling; update tertunda tetap dipertahankan.");

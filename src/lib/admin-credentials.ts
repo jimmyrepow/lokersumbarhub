@@ -27,6 +27,7 @@ export function ensureSingleAdminUser(db: Database): boolean {
     const created = new Date().toISOString();
     primary = {
       id: ADMIN_USER_ID,
+      username: ADMIN_USERNAME,
       email: ADMIN_USERNAME,
       passwordHash: hashPassword(ADMIN_PASSWORD),
       role: "admin",
@@ -42,6 +43,10 @@ export function ensureSingleAdminUser(db: Database): boolean {
       const oldId = primary.id;
       primary.id = ADMIN_USER_ID;
       reassignUserId(db, oldId, ADMIN_USER_ID);
+      changed = true;
+    }
+    if (primary.username !== ADMIN_USERNAME) {
+      primary.username = ADMIN_USERNAME;
       changed = true;
     }
     if (primary.email !== ADMIN_USERNAME) {
