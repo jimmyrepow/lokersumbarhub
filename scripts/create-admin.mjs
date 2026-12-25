@@ -1,10 +1,15 @@
-import { randomBytes, scryptSync } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
 
-const ENV_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ENV_FILE = path.join(ROOT, ".env");
+const LOCAL_DB_FILE = path.join(ROOT, "data", "db.json");
+const USERNAME = "admin";
+const PASSWORD = "admin123";
+const ADMIN_USER_ID = "usr-admin";
 
 function loadEnv() {
   try {
@@ -22,40 +27,170 @@ function loadEnv() {
   }
 }
 
-function hashPassword(password) {
+function derive(password, salt) {
+  return scryptSync(password, salt, 64);
+}
+
+function hashLokerPassword(password) {
   const salt = randomBytes(16).toString("hex");
-  const derived = scryptSync(password, salt, 64).toString("hex");
-  return `scrypt$${salt}$${derived}`;
+  return `${salt}:${derive(password, salt).toString("hex")}`;
+}
+
+function verifyLokerPassword(password, stored) {
+  const parts = String(stored || "").split(":");
+  if (parts.length !== 2) return false;
+  const expected = Buffer.from(parts[1], "hex");
+  const actual = derive(password, parts[0]);
+  return expected.length === actual.length && timingSafeEqual(actual, expected);
+}
+
+function hashTugaskawanPassword(password) {
+  const salt = randomBytes(16).toString("hex");
+  return `scrypt$${salt}$${derive(password, salt).toString("hex")}`;
+}
+
+function verifyTugaskawanPassword(password, stored) {
+  const parts = String(stored || "").split("$");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const expected = Buffer.from(parts[2], "hex");
+  const actual = derive(password, parts[1]);
+  return expected.length === actual.length && timingSafeEqual(actual, expected);
+}
+
+function reassignUserId(db, from, to) {
+  for (const item of db.profiles || []) if (item.userId === from) item.userId = to;
+  for (const item of db.companies || []) if (item.ownerId === from) item.ownerId = to;
+  for (const item of db.resumes || []) if (item.userId === from) item.userId = to;
+  for (const item of db.applications || []) if (item.userId === from) item.userId = to;
+  for (const item of db.savedJobs || []) if (item.userId === from) item.userId = to;
+  for (const item of db.notifications || []) if (item.userId === from) item.userId = to;
+  for (const item of db.adminLogs || []) if (item.adminId === from) item.adminId = to;
+}
+
+function ensureSingleAdminUser(db) {
+  let changed = false;
+  const users = Array.isArray(db.users) ? db.users : [];
+  let primary = users.find((u) => u.id === ADMIN_USER_ID)
+    || users.find((u) => String(u.email || "").toLowerCase() === USERNAME)
+    || users.find((u) => u.role === "admin");
+
+  if (!primary) {
+    const created = new Date().toISOString();
+    primary = {
+      id: ADMIN_USER_ID,
+      email: USERNAME,
+      passwordHash: hashLokerPassword(PASSWORD),
+      role: "admin",
+      status: "active",
+      emailVerified: true,
+      createdAt: created,
+      updatedAt: created,
+    };
+    db.users = [primary];
+    changed = true;
+  } else {
+    if (primary.id !== ADMIN_USER_ID) {
+      const oldId = primary.id;
+      primary.id = ADMIN_USER_ID;
+      reassignUserId(db, oldId, ADMIN_USER_ID);
+      changed = true;
+    }
+    if (primary.email !== USERNAME) { primary.email = USERNAME; changed = true; }
+    if (primary.role !== "admin") { primary.role = "admin"; changed = true; }
+    if (primary.status !== "active") { primary.status = "active"; changed = true; }
+    if (!primary.emailVerified) { primary.emailVerified = true; changed = true; }
+    if (primary.verificationToken || primary.resetToken || primary.resetTokenExpires) {
+      primary.verificationToken = null;
+      primary.resetToken = null;
+      primary.resetTokenExpires = null;
+      changed = true;
+    }
+    if (!verifyLokerPassword(PASSWORD, primary.passwordHash)) {
+      primary.passwordHash = hashLokerPassword(PASSWORD);
+      changed = true;
+    }
+  }
+
+  const extras = db.users.filter((u) => u.id !== primary.id);
+  if (extras.length > 0) {
+    for (const user of extras) reassignUserId(db, user.id, primary.id);
+    db.users = [primary];
+    changed = true;
+  }
+
+  for (const log of db.adminLogs || []) {
+    if (log.adminEmail !== USERNAME) { log.adminEmail = USERNAME; changed = true; }
+  }
+  for (const notification of db.notifications || []) {
+    if (notification.id === "ntf-demo-1" && notification.title !== "Selamat datang, Admin") {
+      notification.title = "Selamat datang, Admin";
+      notification.message = "Akun admin aktif. Kelola lowongan, verifikasi perusahaan, dan konten di panel admin.";
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 async function main() {
   loadEnv();
-  const username = (process.argv[2] || process.env.ADMIN_USERNAME || "").trim();
-  const password = process.argv[3] || process.env.ADMIN_PASSWORD || "";
-
-  if (!username || !password) {
-    console.error("Usage: npm run admin:create -- <username> <password>");
-    process.exit(1);
-  }
-  if (username.length < 3 || password.length < 8) {
-    console.error("Username minimal 3 karakter, password minimal 8 karakter.");
-    process.exit(1);
-  }
-
   const prisma = new PrismaClient();
   try {
-    const admin = await prisma.admin.upsert({
-      where: { username },
-      update: { passwordHash: hashPassword(password) },
-      create: { username, passwordHash: hashPassword(password) },
-    });
-    console.log(`Admin "${admin.username}" siap dipakai (id: ${admin.id}).`);
+    const admins = await prisma.admin.findMany({ orderBy: { createdAt: "asc" } });
+    const primary = admins.find((a) => a.username === USERNAME) || admins[0];
+    if (!primary) {
+      await prisma.admin.create({ data: { username: USERNAME, passwordHash: hashTugaskawanPassword(PASSWORD) } });
+      console.log("TugasKawan: admin dibuat.");
+    } else {
+      const valid = verifyTugaskawanPassword(PASSWORD, primary.passwordHash);
+      if (primary.username !== USERNAME || !valid) {
+        await prisma.admin.update({
+          where: { id: primary.id },
+          data: { username: USERNAME, passwordHash: valid ? primary.passwordHash : hashTugaskawanPassword(PASSWORD) },
+        });
+      }
+      console.log("TugasKawan: admin siap dipakai.");
+    }
+    const extras = admins.filter((a) => a.id !== primary?.id).map((a) => a.id);
+    if (extras.length > 0) {
+      await prisma.admin.deleteMany({ where: { id: { in: extras } } });
+      console.log(`TugasKawan: ${extras.length} admin lain dihapus.`);
+    }
+
+    const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
+    if (row && row.data && typeof row.data === "object" && Array.isArray(row.data.users)) {
+      const data = structuredClone(row.data);
+      if (ensureSingleAdminUser(data)) {
+        await prisma.lokerStore.update({
+          where: { id: "default" },
+          data: { data, version: row.version + 1 },
+        });
+        console.log("LokerSumbarHub (remote): akun disatukan menjadi admin.");
+      } else {
+        console.log("LokerSumbarHub (remote): sudah sesuai.");
+      }
+    } else {
+      console.log("LokerSumbarHub (remote): lokerStore belum ada, akan dibuat saat aplikasi berjalan.");
+    }
+
+    if (existsSync(LOCAL_DB_FILE)) {
+      const db = JSON.parse(readFileSync(LOCAL_DB_FILE, "utf8"));
+      if (ensureSingleAdminUser(db)) {
+        const tmp = `${LOCAL_DB_FILE}.${process.pid}.tmp`;
+        writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
+        renameSync(tmp, LOCAL_DB_FILE);
+        console.log("LokerSumbarHub (lokal): akun disatukan menjadi admin.");
+      } else {
+        console.log("LokerSumbarHub (lokal): sudah sesuai.");
+      }
+    }
+
+    console.log(`Selesai. Kredensial tunggal: ${USERNAME} / ${PASSWORD}`);
   } finally {
     await prisma.$disconnect();
   }
 }
 
 main().catch((error) => {
-  console.error("Gagal membuat admin:", error.message);
+  console.error("Gagal menyiapkan admin:", error.message);
   process.exit(1);
 });

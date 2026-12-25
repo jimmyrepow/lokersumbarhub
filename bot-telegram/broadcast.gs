@@ -132,10 +132,9 @@ function autoBroadcastTick() {
 
     var now = wibNow_();
     var nowMinutes = hhmmToMinutes_(now.time);
-    var nowHour = Math.floor(nowMinutes / 60);
-    var targetHour = Math.floor(targetTime.minutes / 60);
-    // Trigger harian boleh jalan di menit mana saja pada jam target.
-    if (nowHour < targetHour) return { ok: true, skipped: 'not_time', now: now.time, target: targetTime.text };
+    // Trigger harian bisa jalan beberapa menit lebih awal dari jam target.
+    // Beri toleransi 75 menit, lalu guard tanggal menjamin 1x per hari.
+    if (nowMinutes + 75 < targetTime.minutes) return { ok: true, skipped: 'not_time', now: now.time, target: targetTime.text };
     if (!promo.autoBroadcastEnabled) return { ok: true, skipped: 'disabled' };
     if (String(promo.autoBroadcastLastDate || '') === now.date) return { ok: true, skipped: 'already_sent_today' };
     // Guard kedua di Script Properties: tetap aman walau update DB gagal / eksekusi terputus.

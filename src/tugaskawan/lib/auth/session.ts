@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { ensureSingleAdmin } from "./bootstrap";
 
 export const SESSION_COOKIE = "tk_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -75,6 +76,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   if (!session) return null;
 
   try {
+    await ensureSingleAdmin();
     const admin = await prisma.admin.findUnique({
       where: { id: session.id },
       select: { id: true, username: true },

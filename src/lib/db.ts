@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { isRemoteDb } from "./db-mode";
 import { prisma } from "./prisma";
 import { createSeedDatabase } from "./seed";
+import { ensureSingleAdminUser } from "./admin-credentials";
 import { saveResumeFile } from "./resume-storage";
 import type { Database } from "./types";
 
@@ -28,7 +29,11 @@ function isValidDatabase(parsed: unknown): parsed is Database {
 
 function prepare(db: Database): Database {
   if (!Array.isArray(db.resumes)) db.resumes = [];
-  if (!isRemoteDb()) migrateInlineResumes(db);
+  const adminChanged = ensureSingleAdminUser(db);
+  if (!isRemoteDb()) {
+    migrateInlineResumes(db);
+    if (adminChanged) persistSync(db);
+  }
   return db;
 }
 
@@ -58,8 +63,18 @@ function persistSync(db: Database) {
 async function loadRemote(): Promise<Database> {
   const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
   if (row && isValidDatabase(row.data)) {
-    remoteVersion = row.version;
-    cache = prepare(structuredClone(row.data) as Database);
+    const data = structuredClone(row.data) as Database;
+    if (ensureSingleAdminUser(data)) {
+      const version = row.version + 1;
+      await prisma.lokerStore.update({
+        where: { id: "default" },
+        data: { data: data as unknown as Prisma.InputJsonValue, version },
+      });
+      remoteVersion = version;
+    } else {
+      remoteVersion = row.version;
+    }
+    cache = prepare(data);
     return cache;
   }
 

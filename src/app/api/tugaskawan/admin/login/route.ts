@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ensureSingleAdmin } from "@/tugaskawan/lib/auth/bootstrap";
 import { verifyPassword } from "@/tugaskawan/lib/auth/password";
 import { createSessionToken, getSessionCookieOptions, SESSION_COOKIE } from "@/tugaskawan/lib/auth/session";
 import { handleApiError, jsonError, readJson, str } from "@/tugaskawan/lib/http/json";
@@ -10,6 +11,7 @@ const MAX_ATTEMPTS = 12;
 
 export async function POST(req: Request) {
   try {
+    await ensureSingleAdmin();
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     const now = Date.now();
     const entry = attempts.get(ip);

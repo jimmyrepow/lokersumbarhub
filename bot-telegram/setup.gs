@@ -138,10 +138,10 @@ function cleanupExtraTriggersOnce_() {
   // Self-heal sekali: buang trigger lama/duplikat yang membuat bot mengirim pesan sendiri.
   try {
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty("TRIGGERS_CLEANED_V2") === "1") return;
+    if (props.getProperty("TRIGGERS_CLEANED_V3") === "1") return;
     // Aman: jangan pernah menghapus semua trigger di saat yang sama dengan
     // install ulang, dan jangan ubah guard siaran harian.
-    if (props.getProperty("SKIP_TRIGGER_CLEANUP") === "1") { props.setProperty("TRIGGERS_CLEANED_V2", "1"); return; }
+    if (props.getProperty("SKIP_TRIGGER_CLEANUP") === "1") { props.setProperty("TRIGGERS_CLEANED_V3", "1"); return; }
     if (props.getProperty("TRIGGER_RESETTING") === "1") return; // sedang direset
     var triggers = ScriptApp.getProjectTriggers();
     var keptTick = false;
@@ -158,7 +158,7 @@ function cleanupExtraTriggersOnce_() {
       if (fn) { ScriptApp.deleteTrigger(t); removed++; return; }
       if (!fn && type && type.indexOf("CLOCK") !== -1) { ScriptApp.deleteTrigger(t); removed++; }
     });
-    props.setProperty("TRIGGERS_CLEANED_V2", "1");
+    props.setProperty("TRIGGERS_CLEANED_V3", "1");
     Logger.log("cleanupExtraTriggersOnce_ removed=" + removed + " keptTick=" + keptTick);
   } catch (e) {
     Logger.log("cleanupExtraTriggersOnce_ error: " + e);

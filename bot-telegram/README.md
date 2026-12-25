@@ -50,10 +50,18 @@ Fallback promo/Instagram/WhatsApp dari profil hanya dipakai bila baris `BotPromo
    - `setupTestSendStart()` (kirim tes promo sesuai profil ke admin)
    - `setupSetWebhook()` (pasang webhook Telegram)
    - `setupWebhookInfo()` (pastikan webhook aktif)
+   - `setupInstallAutoBroadcastTrigger()` (pasang trigger siaran harian)
 
 ## Perintah Bot
 - Publik: `/start`, `/chatid`
 - Admin: `/menu`, `/promosi`, `/broadcast`, `/admins`, `/adminadd`, `/adminremove`, `/leads`, `/reviews`, `/testimoni`, `/request`, `/batal`
+
+## Siaran Harian (Auto Broadcast)
+- Pesan promo dikirim **1x sehari** pada jam di `BotPromo.autoBroadcastTime` (WIB). Jam diatur dari web admin atau `/promosi time 12:00`.
+- Trigger-nya **satu** saja: `autoBroadcastTick` harian pada jam itu. Jangan pasang trigger lain.
+- Bila jam diubah, trigger ikut pindah sendiri pada tick berikutnya.
+- Bila pesan dobel, jalankan `setupStopAllTriggersExceptBroadcast()` (menu "Reset Semua Trigger") lalu `setupDiagnose()`.
+- Bila siaran hari ini sudah terkirim tapi ingin kirim ulang, jalankan `setupResetTickGuard()` (menu "Reset Penanda Siaran Hari Ini").
 
 ## Catatan
 - Webhook hanya menerima update saat deployment Apps Script aktif.

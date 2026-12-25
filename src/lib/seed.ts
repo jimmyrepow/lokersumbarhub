@@ -1,5 +1,6 @@
 import { ARTICLE_CATEGORIES, CATEGORIES, LOCATIONS } from "./constants";
 import type { Article, Company, Database, Job, JobSeekerProfile, User, WebsiteSettings } from "./types";
+import { ADMIN_PASSWORD, ADMIN_USER_ID, ADMIN_USERNAME, ensureSingleAdminUser } from "./admin-credentials";
 import { hashPassword } from "./auth-crypto";
 import { slugify } from "./utils";
 
@@ -11,30 +12,10 @@ export function createSeedDatabase(): Database {
 
   const users: User[] = [
     {
-      id: "usr-admin",
-      email: "admin@demo.id",
-      passwordHash: hashPassword("Admin1234!"),
+      id: ADMIN_USER_ID,
+      email: ADMIN_USERNAME,
+      passwordHash: hashPassword(ADMIN_PASSWORD),
       role: "admin",
-      status: "active",
-      emailVerified: true,
-      createdAt: created,
-      updatedAt: created,
-    },
-    {
-      id: "usr-seeker-demo",
-      email: "pencari@demo.id",
-      passwordHash: hashPassword("Demo1234!"),
-      role: "job_seeker",
-      status: "active",
-      emailVerified: true,
-      createdAt: created,
-      updatedAt: created,
-    },
-    {
-      id: "usr-employer-demo",
-      email: "perusahaan@demo.id",
-      passwordHash: hashPassword("Demo1234!"),
-      role: "employer",
       status: "active",
       emailVerified: true,
       createdAt: created,
@@ -44,7 +25,7 @@ export function createSeedDatabase(): Database {
 
   const profiles: JobSeekerProfile[] = [
     {
-      userId: "usr-seeker-demo",
+      userId: ADMIN_USER_ID,
       fullName: "Aisyah Putri (Akun Demo)",
       phone: "0812-0000-0001",
       address: "Jl. Contoh No. 10, Padang",
@@ -72,7 +53,7 @@ export function createSeedDatabase(): Database {
   const companies: Company[] = [
     {
       id: "cmp-demo-1",
-      ownerId: "usr-employer-demo",
+      ownerId: ADMIN_USER_ID,
       name: "[Demo] PT Contoh Layanan Kantor",
       slug: "demo-pt-contoh-layanan-kantor",
       industry: "Administrasi & Layanan Bisnis",
@@ -91,7 +72,7 @@ export function createSeedDatabase(): Database {
     },
     {
       id: "cmp-demo-2",
-      ownerId: "usr-employer-demo",
+      ownerId: ADMIN_USER_ID,
       name: "[Demo] CV Sinar Minang Digital",
       slug: "demo-cv-sinar-minang-digital",
       industry: "Teknologi Informasi",
@@ -707,7 +688,7 @@ export function createSeedDatabase(): Database {
     updatedAt: created,
   };
 
-  return {
+  const db: Database = {
     users,
     profiles,
     companies,
@@ -721,11 +702,11 @@ export function createSeedDatabase(): Database {
     notifications: [
       {
         id: "ntf-demo-1",
-        userId: "usr-seeker-demo",
-        title: "Selamat datang di LokerSumbarHub",
-        message: "Akun demo aktif. Jelajahi lowongan, simpan pekerjaan, dan coba fitur lamaran.",
+        userId: ADMIN_USER_ID,
+        title: "Selamat datang, Admin",
+        message: "Akun admin aktif. Kelola lowongan, verifikasi perusahaan, dan konten di panel admin.",
         type: "system",
-        link: "/lowongan",
+        link: "/admin",
         read: false,
         createdAt: created,
       },
@@ -737,4 +718,6 @@ export function createSeedDatabase(): Database {
     settings,
     searchHistory: {},
   };
+  ensureSingleAdminUser(db);
+  return db;
 }

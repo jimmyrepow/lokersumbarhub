@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, UserRound } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { useToast } from "@/components/ui/toast";
 import { safeRedirect } from "@/lib/utils";
@@ -41,21 +41,15 @@ function LoginForm() {
     }
   }
 
-  function fillDemo(role: "seeker" | "employer" | "admin") {
-    if (role === "admin") setForm({ email: "admin@demo.id", password: "Admin1234!" });
-    else if (role === "employer") setForm({ email: "perusahaan@demo.id", password: "Demo1234!" });
-    else setForm({ email: "pencari@demo.id", password: "Demo1234!" });
-  }
-
   return (
     <AuthShell title="Masuk ke Akun Anda" subtitle="Kelola lamaran, lowongan tersimpan, atau proses rekrutmen Anda.">
       {error && <div className="mb-4 rounded-xl border border-danger/30 bg-[#FDECEE] p-3 text-sm text-danger">{error}</div>}
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label-base">Alamat Email</label>
+          <label className="label-base">Username / Email</label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-            <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-base pl-10" placeholder="nama@email.com" />
+            <UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input required type="text" autoComplete="username" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-base pl-10" placeholder="admin" />
           </div>
         </div>
         <div>
@@ -74,18 +68,8 @@ function LoginForm() {
         <button type="submit" disabled={busy} className="btn-primary w-full">{busy ? "Memproses…" : "Masuk"}</button>
       </form>
 
-      <div className="mt-6 rounded-xl border border-brand-light bg-brand-pale p-4">
-        <p className="text-xs font-bold text-brand-navy">Akun Demo untuk Pengujian</p>
-        <p className="mt-1 text-[11px] text-ink-secondary">Klik untuk mengisi otomatis kredensial contoh:</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => fillDemo("seeker")} className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-primary hover:border-brand-primary">Pencari Kerja</button>
-          <button type="button" onClick={() => fillDemo("employer")} className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-primary hover:border-brand-primary">Perusahaan</button>
-          <button type="button" onClick={() => fillDemo("admin")} className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-primary hover:border-brand-primary">Admin</button>
-        </div>
-      </div>
-
       <p className="mt-6 text-center text-sm text-ink-secondary">
-        Belum punya akun? <Link href="/register" className="font-semibold text-brand-primary hover:underline">Daftar sekarang</Link>
+        Pendaftaran akun baru sedang ditutup. Hubungi administrator untuk akses.
       </p>
     </AuthShell>
   );
