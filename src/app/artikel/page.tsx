@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { getPublishedArticles } from "@/lib/queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/artikel" },
   title: "Artikel & Tips Karier",
   description: "Tips membuat CV, persiapan wawancara kerja, panduan karier untuk fresh graduate, dan informasi ketenagakerjaan di Sumatera Barat.",
 };

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { links } from "@/tugaskawan/config/links";
-import { navItems, type NavItem, type NavLink } from "@/tugaskawan/config/navigation";
+import { buildNavItems, type NavItem, type NavLink } from "@/tugaskawan/config/navigation";
+import type { SiteConfig } from "@/tugaskawan/config/site";
 
 function basePath(href: string): string {
   return href.split("#")[0];
@@ -67,11 +68,14 @@ export function NavbarLinks({
   pathname,
   open,
   onNavigate,
+  profile,
 }: {
   pathname: string;
   open: boolean;
   onNavigate: () => void;
+  profile: SiteConfig;
 }) {
+  const navItems = buildNavItems(profile);
   const [dropdown, setDropdown] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 

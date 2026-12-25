@@ -3,10 +3,10 @@ import Link from "next/link";
 import { FooterColumn } from "@/tugaskawan/components/layout/FooterColumn";
 import { brandImages } from "@/tugaskawan/config/images";
 import { links } from "@/tugaskawan/config/links";
-import { footerContactLinks, footerExploreLinks } from "@/tugaskawan/config/navigation";
-import { site } from "@/tugaskawan/config/site";
+import { buildFooterContactLinks, footerExploreLinks } from "@/tugaskawan/config/navigation";
+import { site, type SiteConfig } from "@/tugaskawan/config/site";
 
-export function Footer() {
+export function Footer({ profile = site }: { profile?: SiteConfig }) {
   return (
     <footer className="bg-[#0D1B32] text-[#FFF5DF]">
       <div className="container-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -34,7 +34,7 @@ export function Footer() {
         </div>
 
         <FooterColumn title="Jelajahi" links={footerExploreLinks} />
-        <FooterColumn title="Kontak" links={footerContactLinks} />
+        <FooterColumn title="Kontak" links={buildFooterContactLinks(profile)} />
 
         <div>
           <h3 className="text-sm font-bold tracking-wide uppercase text-[#FFF5DF]/90">

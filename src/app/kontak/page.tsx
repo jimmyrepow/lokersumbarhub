@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { site as tugaskawanSite } from "@/tugaskawan/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/kontak" },
   title: "Kontak",
   description:
     "Hubungi LokerSumbarHub untuk informasi karier dan lowongan kerja, atau TugasKawan untuk konsultasi pendampingan akademik dan layanan kreatif di Sumatera Barat.",

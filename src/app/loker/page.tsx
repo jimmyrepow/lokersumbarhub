@@ -55,6 +55,7 @@ const categoryIcons: Record<string, typeof FileText> = {
 };
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/loker" },
   title: "Loker Sumbar – Lowongan Kerja Padang dan Sumatera Barat",
   description:
     "LokerSumbarHub by SUMBARHUB: cari lowongan kerja, informasi karier, dan peluang kerja di Padang serta seluruh kabupaten/kota Sumatera Barat.",

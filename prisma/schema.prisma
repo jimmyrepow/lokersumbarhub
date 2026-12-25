@@ -104,6 +104,23 @@ model BotPromo {
   updatedAt               DateTime @updatedAt
 }
 
+model BotProfileConfig {
+  profile    String   @id
+  brand      String
+  shortBrand String
+  path       String
+  instagram  String
+  whatsapp   String
+  promo      String   @db.Text
+  updatedAt  DateTime @updatedAt
+}
+
+model BotSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 model BotBroadcast {
   id             String    @id @default(cuid())
   title          String

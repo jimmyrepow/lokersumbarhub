@@ -14,7 +14,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const company = getCompanyBySlug(slug);
-  return { title: company ? company.name : "Perusahaan tidak ditemukan", description: company?.description.slice(0, 155) };
+  return {
+    alternates: { canonical: `/perusahaan/${slug}` }, title: company ? company.name : "Perusahaan tidak ditemukan", description: company?.description.slice(0, 155) };
 }
 
 export default async function CompanyDetailPage({ params }: Props) {

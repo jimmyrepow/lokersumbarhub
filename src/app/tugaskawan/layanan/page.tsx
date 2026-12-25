@@ -10,7 +10,8 @@ import { links } from "@/tugaskawan/config/links";
 import { PageSection } from "@/tugaskawan/components/ui/PageSection";
 import { SectionHeading } from "@/tugaskawan/components/ui/SectionHeading";
 
-export const metadata: Metadata = { title: "Layanan" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/tugaskawan/layanan" }, title: "Layanan" };
 
 export default function LayananPage() {
   return (

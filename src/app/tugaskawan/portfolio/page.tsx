@@ -5,7 +5,8 @@ import { PortfolioGallerySection } from "@/tugaskawan/components/sections/Portfo
 import { links } from "@/tugaskawan/config/links";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Portfolio" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/tugaskawan/portfolio" }, title: "Portfolio" };
 
 export default function PortfolioPage() {
   return (

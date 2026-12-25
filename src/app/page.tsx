@@ -13,6 +13,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { HubLogo } from "@/components/brand/hub-logo";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
   description:
     "Satu tempat untuk menemukan peluang karier dan mendapatkan dukungan akademik serta layanan kreatif di Sumatera Barat.",

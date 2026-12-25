@@ -10,7 +10,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = getDb().categories.find((c) => c.slug === slug);
-  return { title: category ? `Lowongan ${category.name} Sumatera Barat` : "Kategori tidak ditemukan" };
+  return {
+    alternates: { canonical: `/kategori/${slug}` }, title: category ? `Lowongan ${category.name} Sumatera Barat` : "Kategori tidak ditemukan" };
 }
 
 export default async function CategoryPage({ params }: Props) {

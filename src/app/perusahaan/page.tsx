@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { getPublicCompanies } from "@/lib/queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/perusahaan" },
   title: "Direktori Perusahaan",
   description: "Jelajahi direktori perusahaan di LokerSumbarHub, lihat industri, lokasi, status verifikasi, dan lowongan aktifnya di Sumatera Barat.",
 };

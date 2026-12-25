@@ -10,7 +10,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const loc = getDb().locations.find((l) => l.slug === slug);
-  return { title: loc ? `Lowongan Kerja ${loc.name} Sumatera Barat` : "Lokasi tidak ditemukan" };
+  return {
+    alternates: { canonical: `/lokasi/${slug}` }, title: loc ? `Lowongan Kerja ${loc.name} Sumatera Barat` : "Lokasi tidak ditemukan" };
 }
 
 export default async function LocationPage({ params }: Props) {

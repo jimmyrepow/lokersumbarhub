@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/lowongan" },
   title: "Temukan Lowongan Kerja",
   description: "Cari lowongan kerja di seluruh kabupaten dan kota Sumatera Barat. Filter berdasarkan lokasi, kategori, pendidikan, gaji, dan jenis pekerjaan.",
 };

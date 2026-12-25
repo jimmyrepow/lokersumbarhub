@@ -10,8 +10,13 @@ export type SiteConfig = {
   siteUrl: string;
 };
 
-const instagram = (process.env.TUGASKAWAN_INSTAGRAM || "tugaskawan.id").replace(/^@/, "");
-const whatsapp = (process.env.TUGASKAWAN_WHATSAPP || "6283186076296").replace(/[^\d]/g, "");
+// Nilai default = isi tabel BotProfileConfig (profil "tugaskawan") di database.
+// Nilai aktif dibaca dari database lewat getSiteProfile() di server.
+export const DEFAULT_TUGASKAWAN_INSTAGRAM = "tugaskawan.id";
+export const DEFAULT_TUGASKAWAN_WHATSAPP = "6283186076296";
+
+const instagram = DEFAULT_TUGASKAWAN_INSTAGRAM;
+const whatsapp = DEFAULT_TUGASKAWAN_WHATSAPP;
 
 export const site: SiteConfig = {
   name: "TugasKawan",

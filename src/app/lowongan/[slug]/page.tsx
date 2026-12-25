@@ -28,7 +28,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = getJobBySlug(slug);
-  if (!job || job.status !== "approved") return { title: "Lowongan tidak ditemukan" };
+  if (!job || job.status !== "approved") return {
+    alternates: { canonical: `/lowongan/${slug}` }, title: "Lowongan tidak ditemukan" };
   const company = getCompanyById(job.companyId);
   return {
     title: `${job.title} di ${company?.name ?? "Perusahaan"} — ${job.location}`,

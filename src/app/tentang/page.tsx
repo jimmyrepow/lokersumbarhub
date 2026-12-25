@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { HubLogo } from "@/components/brand/hub-logo";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tentang" },
   title: "Tentang SUMBARHUB",
   description:
     "SUMBARHUB adalah platform layanan digital untuk pencari kerja, mahasiswa, dan masyarakat Sumatera Barat, dengan dua produk: LokerSumbarHub dan TugasKawan.",

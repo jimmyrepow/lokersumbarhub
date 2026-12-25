@@ -41,7 +41,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: legalPages[slug]?.title ?? "Informasi" };
+  return {
+    alternates: { canonical: `/informasi/${slug}` }, title: legalPages[slug]?.title ?? "Informasi" };
 }
 
 export default async function LegalPage({ params }: Props) {

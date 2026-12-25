@@ -1,4 +1,4 @@
-import { site } from "@/tugaskawan/config/site";
+import { site, type SiteConfig } from "@/tugaskawan/config/site";
 
 export const links = {
   home: "/tugaskawan",
@@ -12,8 +12,8 @@ export const links = {
   instagram: `https://www.instagram.com/${site.instagram}/`,
 } as const;
 
-export function getWhatsappLink(message: string): string | null {
-  if (!site.whatsapp) return null;
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+export function getWhatsappLink(message: string, profile: SiteConfig = site): string | null {
+  if (!profile.whatsapp) return null;
+  return `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 

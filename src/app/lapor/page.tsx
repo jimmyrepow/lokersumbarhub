@@ -3,6 +3,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { ReportForm } from "@/components/forms/report-form";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/lapor" },
   title: "Lapor Lowongan Mencurigakan",
   description: "Laporkan lowongan mencurigakan atau penipuan rekrutmen di Sumatera Barat agar LokerSumbarHub tetap aman.",
 };

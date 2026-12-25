@@ -5,6 +5,7 @@ import { links } from "@/tugaskawan/config/links";
 import { site } from "@/tugaskawan/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tugaskawan/kontak" },
   title: "Kontak TugasKawan",
   description: "Hubungi TugasKawan by SUMBARHUB untuk konsultasi pendampingan akademik, desain presentasi, olah data, dan layanan digital di Padang & Sumatera Barat.",
 };
