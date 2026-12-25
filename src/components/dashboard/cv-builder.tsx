@@ -250,7 +250,7 @@ export function CvBuilder({ profile, email: initialEmail = "" }: { profile: JobS
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="space-y-5">
           <section className="card-base space-y-4 p-5 sm:p-6">
             <div>

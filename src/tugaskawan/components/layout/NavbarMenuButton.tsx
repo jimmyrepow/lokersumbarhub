@@ -9,7 +9,8 @@ export function NavbarMenuButton({
 }) {
   return (
     <button
-      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d9cebb] text-brand-navy lg:hidden"
+      type="button"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-brand-navy transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
       onClick={onToggle}
       aria-label={open ? "Tutup menu" : "Buka menu"}
       aria-expanded={open}

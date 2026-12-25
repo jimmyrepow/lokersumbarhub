@@ -16,8 +16,8 @@ export function HubLogo({ className, light = false, href = "/" }: HubLogoProps) 
         <span className={cn("font-heading text-[18px] font-extrabold tracking-tight sm:text-[20px]", light ? "text-white" : "text-brand-navy")}>
           SUMBAR<span className="text-brand-primary">HUB</span>
         </span>
-        <span className={cn("mt-1 text-[9px] font-semibold uppercase tracking-[0.16em]", light ? "text-brand-light/80" : "text-ink-secondary")}>
-          One Hub · Two Solutions
+        <span className={cn("mt-1 text-[11px] font-medium tracking-wide", light ? "text-brand-light/80" : "text-ink-secondary")}>
+          Satu platform · Dua layanan
         </span>
       </span>
     </span>

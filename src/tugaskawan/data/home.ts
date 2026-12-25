@@ -2,7 +2,7 @@ import type { Feature, Highlight, Step } from "@/tugaskawan/types/content";
 
 export const heroHighlights: Highlight[] = [
   { key: "5+", value: "Kategori layanan" },
-  { key: "Online", value: "Proses fleksibel" },
+  { key: "Daring", value: "Proses fleksibel" },
   { key: "Rapi", value: "Hasil siap pakai" },
 ];
 
@@ -37,7 +37,7 @@ export const processSteps: Step[] = [
 export const homeBenefits: Feature[] = [
   {
     title: "Berbagai layanan",
-    description: "Lima kategori kebutuhan yang sering muncul, dari tugas sampai project kreatif.",
+    description: "Lima kategori kebutuhan, dari tugas sampai pekerjaan kreatif.",
   },
   {
     title: "Sesuai kebutuhan",
@@ -45,6 +45,6 @@ export const homeBenefits: Feature[] = [
   },
   {
     title: "Komunikasi mudah",
-    description: "Semua proses bisa dilakukan online lewat WhatsApp atau Instagram.",
+    description: "Konsultasi dan pengiriman berkas dapat dilakukan lewat WhatsApp atau Instagram.",
   },
 ];

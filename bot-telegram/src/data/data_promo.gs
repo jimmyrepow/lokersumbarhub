@@ -1,0 +1,133 @@
+// Akses data Supabase: BotPromo, kanal promo, dan subscriber.
+
+function promoMessageWithWebsiteUrl_(message) {
+  var site = String(CFG.SITE_URL || "").replace(/\/+$/, "");
+  return String(message || "").replace(
+    /(Website\s*:\s*)\/([A-Za-z0-9/_-]*)/gi,
+    function (_, label, path) {
+      return label + site + "/" + String(path || "").replace(/^\/+/, "");
+    }
+  );
+}
+
+function getPromo() {
+  var res = sbSelect("BotPromo", "select=*&id=eq.default&limit=1");
+  if (!res.ok) {
+    throw new Error("Gagal membaca konfigurasi BotPromo: " + res.error);
+  }
+  if (Array.isArray(res.data) && res.data[0]) {
+    return Object.assign({}, res.data[0], {
+      message: promoMessageWithWebsiteUrl_(res.data[0].message)
+    });
+  }
+  if (!CFG.DEFAULT_PROMO || !CFG.DEFAULT_INSTAGRAM_URL || !CFG.DEFAULT_WHATSAPP) {
+    throw new Error(
+      "Profil bot dari Supabase belum lengkap; BotPromo tidak dapat dibuat."
+    );
+  }
+  var payload = {
+    id: "default",
+    message: CFG.DEFAULT_PROMO,
+    ctaUrl: null,
+    instagramUrl: CFG.DEFAULT_INSTAGRAM_URL,
+    whatsapp: CFG.DEFAULT_WHATSAPP,
+    enabled: true,
+    autoBroadcastEnabled: false,
+    autoBroadcastTime: "12:00",
+    autoBroadcastLastDate: null,
+    autoBroadcastTemplateId: null,
+    updatedAt: nowIso()
+  };
+  var up = sbUpsert("BotPromo", payload, "id");
+  if (!up.ok) {
+    throw new Error("Gagal membuat konfigurasi BotPromo: " + up.error);
+  }
+  if (!Array.isArray(up.data) || !up.data[0]) {
+    throw new Error("Supabase tidak mengembalikan BotPromo setelah upsert.");
+  }
+  return Object.assign({}, up.data[0], {
+    message: promoMessageWithWebsiteUrl_(up.data[0].message)
+  });
+}
+
+function upsertPromo(patch) {
+  var current = getPromo();
+  var payload = Object.assign({}, current, patch || {}, {
+    id: "default",
+    updatedAt: nowIso()
+  });
+  delete payload.createdAt;
+  var res = sbUpsert("BotPromo", payload, "id");
+  if (!res.ok) {
+    throw new Error("Gagal memperbarui konfigurasi BotPromo: " + res.error);
+  }
+  if (!Array.isArray(res.data) || !res.data[0]) {
+    throw new Error("Supabase tidak mengembalikan BotPromo setelah pembaruan.");
+  }
+  return res.data[0];
+}
+
+function promoChannels(promo) {
+  promo = promo || {};
+  return {
+    instagramUrl: normalizeInstagramUrl(promo.instagramUrl),
+    whatsapp: normalizeWhatsapp(promo.whatsapp || CFG.DEFAULT_WHATSAPP),
+    ctaUrl: promo.ctaUrl && isTelegramSafeUrl(promo.ctaUrl)
+      ? promo.ctaUrl
+      : null
+  };
+}
+
+function registerSubscriber(ctx) {
+  if (!ctx || !ctx.chatId) return;
+  try {
+    // Throttle agar tidak menulis DB setiap update.
+    var cache = CacheService.getScriptCache();
+    var ck = "sub:" + scopeKey(ctx.chatId, ctx.threadId);
+    if (cache.get(ck)) return;
+    cache.put(ck, "1", 300);
+  } catch (e) {}
+
+  var key = scopeKey(ctx.chatId, ctx.threadId);
+  var payload = {
+    id: randomId("sub"),
+    key: key,
+    chatId: String(ctx.chatId),
+    messageThreadId: ctx.threadId || null,
+    isTopic: !!ctx.isTopic,
+    chatTitle: (ctx.chat && ctx.chat.title) || null,
+    firstName: (ctx.from && ctx.from.first_name) || null,
+    username: normalizeHandle(ctx.from && ctx.from.username),
+    type: (ctx.chat && ctx.chat.type) || "private",
+    lastSeenAt: nowIso(),
+    createdAt: nowIso()
+  };
+  var up = sbUpsert("BotSubscriber", payload, "key");
+  if (!up.ok) {
+    var upd = sbUpdate(
+      "BotSubscriber",
+      "key=eq." + encodeURIComponent(key),
+      {
+        chatId: payload.chatId,
+        messageThreadId: payload.messageThreadId,
+        isTopic: payload.isTopic,
+        chatTitle: payload.chatTitle,
+        firstName: payload.firstName,
+        username: payload.username,
+        type: payload.type,
+        lastSeenAt: payload.lastSeenAt
+      }
+    );
+    if (!(upd.ok && Array.isArray(upd.data) && upd.data.length)) {
+      sbInsert("BotSubscriber", [payload], false);
+    }
+  }
+}
+
+function removeSubscriberChat(chatId) {
+  if (!chatId) return;
+  sbDelete(
+    "BotSubscriber",
+    "chatId=eq." + encodeURIComponent(String(chatId))
+  );
+}

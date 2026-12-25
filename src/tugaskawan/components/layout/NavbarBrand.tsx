@@ -18,9 +18,9 @@ export function NavbarBrand() {
       <span className="flex flex-col">
         <span className="font-display text-[22px] font-bold tracking-tight text-brand-navy">
           {site.name}
-          <span className="text-[#F27A35]">.</span>
+          <span className="text-brand-primary">.</span>
         </span>
-        <span className="mt-1 text-[10px] font-semibold tracking-[0.16em] text-[#6a7687] uppercase">
+        <span className="mt-1 text-[11px] font-medium tracking-wide text-ink-secondary">
           by {site.parentBrand}
         </span>
       </span>

@@ -93,7 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="manifest" href="/manifest.webmanifest" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("tugaskawan-theme");if(t==="light"||t==="dark")document.documentElement.dataset.tkTheme=t}catch{}`,
+            __html: `try{var s=localStorage.getItem("sumbarhub-theme");if(s==="light"||s==="dark")document.documentElement.dataset.shTheme=s;var t=localStorage.getItem("tugaskawan-theme");if(t==="light"||t==="dark")document.documentElement.dataset.tkTheme=t}catch{}`,
           }}
         />
       </head>

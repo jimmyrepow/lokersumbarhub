@@ -6,6 +6,7 @@ import { useHeaderScroll } from "@/components/layout/use-header-scroll";
 import { NavbarBrand } from "@/tugaskawan/components/layout/NavbarBrand";
 import { NavbarLinks } from "@/tugaskawan/components/layout/NavbarLinks";
 import { NavbarMenuButton } from "@/tugaskawan/components/layout/NavbarMenuButton";
+import { ThemeToggle } from "@/tugaskawan/components/layout/ThemeToggle";
 import type { SiteConfig } from "@/tugaskawan/config/site";
 import { cn } from "@/lib/utils";
 
@@ -26,14 +27,17 @@ export function Navbar({ profile }: { profile: SiteConfig }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b border-[#d9cebb]/70 bg-[#FFF5DF]/95 backdrop-blur-md transition-shadow duration-200",
+        "sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md transition-shadow duration-200",
         scrolled && "shadow-sm"
       )}
     >
       <nav className="container-shell flex h-[72px] items-center justify-between gap-4" aria-label="Navigasi TugasKawan">
         <NavbarBrand />
-        <NavbarMenuButton open={open} onToggle={() => setOpen((value) => !value)} />
         <NavbarLinks pathname={pathname} open={open} onNavigate={closeMenu} profile={profile} />
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <NavbarMenuButton open={open} onToggle={() => setOpen((value) => !value)} />
+        </div>
       </nav>
     </header>
   );

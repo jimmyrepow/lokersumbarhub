@@ -19,7 +19,7 @@ export async function ConsultationSection({
         <div>
           <SectionHeading
             label="Mulai diskusi"
-            title="Siap mulai project Anda?"
+            title="Siap memulai pekerjaan Anda?"
             description={description}
           />
           {points.length > 0 && (

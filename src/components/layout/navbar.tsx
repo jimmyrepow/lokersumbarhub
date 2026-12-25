@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, BriefcaseBusiness, LayoutDashboard, LogOut, Menu, ShieldCheck, User, X } from "lucide-react";
 import { HubLogo } from "@/components/brand/hub-logo";
 import { useHeaderScroll } from "@/components/layout/use-header-scroll";
+import { SiteThemeToggle } from "@/components/layout/site-theme-toggle";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -124,7 +125,7 @@ export function Navbar() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                "rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors",
                 isActive(item.href) ? "bg-brand-soft text-brand-primary" : "text-ink-secondary hover:bg-surface-soft hover:text-brand-primary"
               )}
             >
@@ -179,10 +180,12 @@ export function Navbar() {
           )}
         </div>
 
+        <SiteThemeToggle />
+
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-brand-navy lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-brand-navy transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
           aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
           aria-expanded={mobileOpen}
           aria-controls="navigasi-seluler"

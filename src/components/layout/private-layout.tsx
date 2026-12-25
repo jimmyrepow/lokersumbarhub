@@ -1,3 +1,3 @@
 export function PrivateLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <div className="sh-theme min-h-screen">{children}</div>;
 }

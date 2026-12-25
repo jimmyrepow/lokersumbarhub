@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { links } from "@/tugaskawan/config/links";
 import { buildNavItems, type NavItem, type NavLink } from "@/tugaskawan/config/navigation";
 import type { SiteConfig } from "@/tugaskawan/config/site";
-import { ThemeToggle } from "@/tugaskawan/components/layout/ThemeToggle";
 
 function basePath(href: string): string {
   return href.split("#")[0];
@@ -113,7 +112,7 @@ export function NavbarLinks({
       ref={containerRef}
       className={`${
         open ? "flex" : "hidden"
-      } absolute left-0 top-[72px] max-h-[calc(100dvh-72px)] w-full flex-col gap-1 overflow-y-auto border-b border-[#d9cebb] bg-[#FFF5DF] p-5 shadow-lg lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:overflow-visible`}
+      } absolute left-0 top-[72px] max-h-[calc(100dvh-72px)] w-full flex-col gap-1 overflow-y-auto border-b border-line bg-white p-5 shadow-sm lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:overflow-visible`}
     >
       {navItems.map((item) => {
         const active = itemIsActive(item, pathname);
@@ -126,8 +125,8 @@ export function NavbarLinks({
               key={item.label}
               href={item.href}
               onClick={closeAll}
-              className={`rounded-lg px-3 py-2 text-[15px] font-medium transition hover:text-[#F27A35] ${
-                active ? "text-[#F27A35]" : "text-brand-navy"
+              className={`rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors hover:text-brand-primary ${
+                active ? "text-brand-primary" : "text-brand-navy"
               }`}
             >
               {item.label}
@@ -147,8 +146,8 @@ export function NavbarLinks({
               onClick={() => toggle(item.label)}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              className={`flex w-full items-center justify-between gap-1.5 rounded-lg px-3 py-2 text-left text-[15px] font-medium transition hover:text-[#F27A35] lg:w-auto ${
-                active || isOpen ? "text-[#F27A35]" : "text-brand-navy"
+              className={`flex w-full items-center justify-between gap-1.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium transition-colors hover:text-brand-primary lg:w-auto ${
+                active || isOpen ? "text-brand-primary" : "text-brand-navy"
               }`}
             >
               <span>{item.label}</span>
@@ -158,14 +157,14 @@ export function NavbarLinks({
             <div
               className={`${
                 isOpen ? "block" : "hidden"
-              } mt-1 rounded-xl border border-[#d9cebb] bg-white/95 p-2 shadow-lg lg:absolute lg:left-0 lg:top-full lg:z-50 lg:mt-1 lg:min-w-[230px]`}
+              } mt-1 rounded-xl border border-line bg-white/95 p-2 shadow-sm lg:absolute lg:left-0 lg:top-full lg:z-50 lg:mt-1 lg:min-w-[230px]`}
             >
               {(item.children || []).map((child) =>
                 renderLink(
                   child,
                   closeAll,
-                  `block rounded-lg px-3 py-2 text-[14px] font-medium text-brand-navy transition hover:bg-[#FFF5DF] hover:text-[#F27A35] ${
-                    linkIsActive(child, pathname) ? "text-[#F27A35]" : ""
+                  `block rounded-lg px-3 py-2.5 text-[15px] font-medium text-brand-navy transition-colors hover:bg-brand-soft hover:text-brand-primary ${
+                    linkIsActive(child, pathname) ? "text-brand-primary" : ""
                   }`,
                 ),
               )}
@@ -173,10 +172,6 @@ export function NavbarLinks({
           </div>
         );
       })}
-
-      <div className="mt-2 flex justify-end px-3 lg:mt-0 lg:px-1">
-        <ThemeToggle />
-      </div>
 
       <Link
         href={links.consultation}

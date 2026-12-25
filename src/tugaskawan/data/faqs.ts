@@ -3,38 +3,38 @@ import type { FaqItem } from "@/tugaskawan/types/content";
 export const faqs: FaqItem[] = [
   {
     q: "Layanan apa saja yang tersedia?",
-    a: "Tersedia lima kategori: Bantuan Akademik, Website & Programming, Data Processing, Dokumen & Desain, serta Multimedia & Kreatif. Jelaskan kebutuhan Anda di form konsultasi, lalu kami bantu arahkan kategorinya.",
+    a: "Tersedia lima kategori: Bantuan Akademik, Website dan Aplikasi, Olah Data, Dokumen dan Desain, serta Multimedia dan Kreatif. Jelaskan kebutuhan Anda di formulir konsultasi, lalu kami bantu memilih layanan yang sesuai.",
   },
   {
     q: "Bagaimana cara memesan?",
-    a: "Cukup tulis detail kebutuhan di form konsultasi. Setelah itu lanjutkan percakapan melalui WhatsApp atau Instagram agar kami bisa menindaklanjuti.",
+    a: "Tuliskan kebutuhan Anda di formulir konsultasi. Setelah itu, lanjutkan percakapan melalui WhatsApp atau Instagram.",
   },
   {
     q: "Bisa konsultasi dulu sebelum memesan?",
-    a: "Bisa. Gunakan kolom detail pada form untuk menjelaskan kebutuhan, lalu kami bantu arahkan kategori dan cakupan pekerjaan yang paling sesuai.",
+    a: "Bisa. Jelaskan kebutuhan Anda pada formulir. Kami akan membantu menentukan jenis dan cakupan pekerjaan sebelum Anda memesan.",
   },
   {
     q: "Berapa biayanya?",
-    a: "Biaya disesuaikan dengan jenis pekerjaan, kompleksitas, dan tenggat waktu. Kami belum mencantumkan angka tetap agar estimasi bisa dibuat lebih tepat setelah kebutuhan Anda jelas.",
+    a: "Biaya bergantung pada jenis pekerjaan, tingkat kesulitan, dan tenggat waktu. Kami akan menyampaikan perkiraan setelah memahami kebutuhan Anda.",
   },
   {
     q: "Apakah revisi termasuk?",
-    a: "Termasuk selama masih dalam batas cakupan yang disepakati di awal. Jelaskan preferensi dan contoh referensi sejak awal agar hasil lebih dekat dengan harapan Anda.",
+    a: "Revisi mengikuti batas pekerjaan yang disepakati di awal. Sampaikan kebutuhan dan contoh yang Anda inginkan sebelum pekerjaan dimulai.",
   },
   {
     q: "Berapa lama pengerjaannya?",
-    a: "Waktu pengerjaan bergantung pada kompleksitas dan antrean project. Perkiraan waktu akan disampaikan setelah detail pekerjaan diterima dan cakupannya disetujui bersama.",
+    a: "Waktu pengerjaan bergantung pada tingkat kesulitan dan antrean pekerjaan. Perkiraan waktu akan disampaikan setelah kebutuhan dan cakupan pekerjaan disepakati.",
   },
   {
     q: "Bisa meminta layanan yang tidak ada dalam daftar?",
-    a: "Bisa. Selama masih berkaitan dengan akademik, website, data, dokumen/desain, atau multimedia, tulis permintaan Anda pada kolom detail.",
+    a: "Bisa. Jika berkaitan dengan akademik, website, data, dokumen, desain, atau multimedia, tuliskan permintaan Anda pada formulir.",
   },
   {
     q: "File atau data dikirim seperti apa?",
-    a: "Kirim file pendukung melalui kanal komunikasi yang digunakan setelah form diisi. Pastikan file mudah dibuka dan sertakan catatan singkat mengenai bagian yang perlu dibantu.",
+    a: "Setelah mengisi formulir, kirim berkas pendukung melalui WhatsApp atau Instagram. Pastikan berkas dapat dibuka dan sertakan catatan bagian yang perlu dibantu.",
   },
   {
-    q: "Pengerjaannya bisa dilakukan online?",
-    a: "Ya. Seluruh proses konsultasi, pengiriman file, revisi, dan serah terima hasil dapat dilakukan secara online.",
+    q: "Bisa dilakukan dari jarak jauh?",
+    a: "Bisa. Konsultasi, pengiriman berkas, revisi, dan penyerahan hasil dapat dilakukan melalui internet.",
   },
 ];

@@ -13,15 +13,15 @@ export async function PortfolioPreviewSection() {
         <SectionHeading
           label="Contoh hasil"
           title="Gambaran hasil pekerjaan"
-          description="Beberapa contoh dari kumpulan demo project. Lihat halaman portfolio untuk filter dan detail lainnya."
+          description="Lihat beberapa contoh pekerjaan. Buka halaman portofolio untuk melihat semua contoh."
         />
-        <TextLink href={links.portfolio}>Lihat semua portfolio</TextLink>
+        <TextLink href={links.portfolio}>Lihat semua portofolio</TextLink>
       </div>
       <div className="mt-10">
         <PortfolioGrid limit={3} items={items} />
       </div>
       <p className="mt-6 text-center text-[13px] text-[#7a8698]">
-        Contoh di atas adalah demo ilustrasi, bukan pekerjaan klien.
+        Contoh di atas merupakan ilustrasi, bukan hasil pekerjaan klien.
       </p>
     </PageSection>
   );

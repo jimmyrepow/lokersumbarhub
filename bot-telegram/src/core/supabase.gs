@@ -40,7 +40,9 @@ function sbRequest(method, path, options) {
       try { res.data = JSON.parse(res.text); } catch (e) { res.data = res.text; }
     }
     if (!res.ok) {
-      var msg = (res.data && (res.data.message || res.data.error_description || res.data.error || res.data.hint)) || res.text || ("HTTP " + res.status);
+      var d = res.data || {};
+      var msg = d.message || d.error_description || d.error ||
+        d.hint || res.text || ("HTTP " + res.status);
       res.error = String(msg);
     }
   } catch (e) {
@@ -58,8 +60,11 @@ function sbSelect(table, query) {
 }
 
 function sbInsert(table, rows, upsert) {
+  var prefer = upsert
+    ? "resolution=merge-duplicates,return=representation"
+    : "return=representation";
   return sbRequest("post", "/rest/v1/" + encodeURIComponent(table), {
-    headers: { "Prefer": upsert ? "resolution=merge-duplicates,return=representation" : "return=representation" },
+    headers: { "Prefer": prefer },
     payload: rows
   });
 }
@@ -97,7 +102,10 @@ function sbStorageUpload(bucket, path, blob, upsert) {
     return res;
   }
   try {
-    var url = sbUrl("/storage/v1/object/" + encodeURIComponent(bucket) + "/" + path.split("/").map(encodeURIComponent).join("/"));
+    var safePath = path.split("/").map(encodeURIComponent).join("/");
+    var url = sbUrl(
+      "/storage/v1/object/" + encodeURIComponent(bucket) + "/" + safePath
+    );
     var http = UrlFetchApp.fetch(url, {
       method: "post",
       headers: {
@@ -116,7 +124,10 @@ function sbStorageUpload(bucket, path, blob, upsert) {
       res.error = text || ("HTTP " + res.status);
       return res;
     }
-    res.publicUrl = sbUrl("/storage/v1/object/public/" + encodeURIComponent(bucket) + "/" + path.split("/").map(encodeURIComponent).join("/"));
+    res.publicUrl = sbUrl(
+      "/storage/v1/object/public/" + encodeURIComponent(bucket) + "/" +
+        safePath
+    );
   } catch (e) {
     res.error = String(e && e.message ? e.message : e);
   }

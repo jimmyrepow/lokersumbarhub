@@ -38,11 +38,11 @@ export function buildNavItems(profile: SiteConfig = site): NavItem[] {
         { href: "/tugaskawan/layanan#service-akademik", label: "Bantuan Akademik" },
         { href: "/tugaskawan/layanan#service-data", label: "Olah Data & SPSS" },
         { href: "/tugaskawan/layanan#service-desain", label: "Makalah, PPT & Desain" },
-        { href: "/tugaskawan/layanan#service-web", label: "Website & Programming" },
+        { href: "/tugaskawan/layanan#service-web", label: "Website dan Aplikasi" },
         { href: "/tugaskawan/layanan#service-multimedia", label: "Multimedia & Kreatif" },
       ],
     },
-    { href: links.portfolio, label: "Portfolio", matchPath: "/tugaskawan/portfolio" },
+    { href: links.portfolio, label: "Portofolio", matchPath: "/tugaskawan/portfolio" },
     {
       href: links.consultation,
       label: "Kontak",
@@ -73,7 +73,7 @@ export const navLinks: NavLink[] = navItems.map((item) => ({
 export const footerExploreLinks: NavLink[] = [
   { href: links.home, label: "Beranda" },
   { href: links.services, label: "Layanan" },
-  { href: links.portfolio, label: "Portfolio" },
+  { href: links.portfolio, label: "Portofolio" },
   { href: links.process, label: "Cara Pemesanan" },
   { href: links.faq, label: "FAQ Lengkap" },
 ];

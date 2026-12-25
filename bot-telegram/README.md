@@ -5,6 +5,41 @@ Bot Telegram ini **berbasis Apps Script + webhook** (tanpa VPS/polling) dan mela
 Script ID Apps Script yang dipakai folder ini:
 - `1BzZDSQcioGgGoMdOAz0dugn85OQw575g1pcWU0p6q-DlfXq3azLsvCkO` (lihat `.clasp.json`)
 
+## Struktur Modul (`src/`)
+Semua file `.gs` dipecah per tanggung jawab agar mudah dirawat. Baris kode dijaga maksimal ~120 karakter.
+
+```text
+src/
+├─ config/
+│  └─ config.gs            # Script Properties, profil aktif, validasi URL
+├─ core/
+│  ├─ main.gs              # Entry point doGet/doPost, dedupe update
+│  ├─ router.gs            # Routing pesan, command, callback, my_chat_member
+│  ├─ keyboards.gs         # Semua keyboard reply/inline
+│  ├─ bot.gs               # Utilitas teks, URL, WhatsApp, Instagram
+│  ├─ context.gs           # Context chat, kirim/edit pesan, pending state
+│  ├─ tg.gs                # Lapis Telegram API
+│  └─ supabase.gs          # Lapis Supabase REST/Storage
+├─ data/
+│  ├─ data_promo.gs        # BotPromo, kanal promo, subscriber
+│  ├─ data_admins.gs       # BotAdmin, cek/tambah/ubah/hapus admin
+│  ├─ data_broadcast.gs    # Target subscriber & template broadcast
+│  └─ data_content.gs      # Lead, review request, testimoni
+├─ handlers/
+│  ├─ handlers_public.gs   # /start, /menu, /chatid
+│  ├─ handlers_admin.gs    # Daftar admin & /promosi
+│  ├─ handlers.gs          # Lead, review, testimoni, /request, foto review
+│  ├─ handlers_pending.gs  # Input teks dari state pending
+│  ├─ handlers_callback.gs # Tombol inline & throttle klik
+│  ├─ broadcast.gs         # Broadcast manual & editor template
+│  └─ auto_broadcast.gs    # Siaran harian otomatis
+└─ setup/
+   ├─ setup.gs             # Set webhook, diagnosa, tes kirim
+   └─ triggers.gs          # Pasang/reset trigger siaran harian
+```
+
+> Webhook memakai `HtmlService` agar Apps Script mengembalikan HTTP `200` langsung. `ContentService` memicu `302` yang ditolak webhook Telegram.
+
 ## Profil Layanan (`BotSetting.BOT_PROFILE`)
 Identitas aktif wajib dibaca dari Supabase: `BotSetting.BOT_PROFILE` memilih baris di `BotProfileConfig`, yang menjadi sumber brand, path, Instagram, WhatsApp, dan promo awal. Instagram/WhatsApp TugasKawan mengikuti key `TUGASKAWAN_INSTAGRAM` dan `TUGASKAWAN_WHATSAPP` agar sama dengan website. Bot tidak memiliki daftar profil atau teks promo cadangan di kode. Bila setting/profil tidak ada atau Supabase gagal, webhook menolak memproses update dan `setupDiagnose()` menampilkan penyebabnya; bot tidak diam-diam berpindah ke profil lain.
 

@@ -17,7 +17,6 @@ import {
   MapPin,
   Megaphone,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Truck,
   Users,
@@ -88,23 +87,17 @@ export default function LokerHomePage() {
   return (
     <SiteShell>
       <JsonLd data={breadcrumbJsonLd([{ name: "Beranda", path: "/" }, { name: "LokerSumbarHub" }])} />
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-pale via-white to-surface-soft">
-        <div className="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-brand-light/30 blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 top-64 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl" />
-
-        <div className="container-main relative grid items-center gap-10 pb-14 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-16">
+      <section className="border-b border-line bg-brand-pale">
+        <div className="container-main grid items-center gap-8 pb-12 pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:pb-16 lg:pt-14">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-light bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-primary shadow-soft">
-              <Sparkles className="h-3.5 w-3.5 text-brand-orange" />
-              LokerSumbarHub by SUMBARHUB · Job Portal Sumatera Barat
-            </div>
-            <h1 className="mt-5 font-heading text-[34px] font-extrabold leading-[1.15] text-brand-navy sm:text-[44px] lg:text-[52px]">
+            <p className="text-sm font-semibold text-brand-primary">LokerSumbarHub · Lowongan kerja Sumatera Barat</p>
+            <h1 className="mt-4 font-heading text-3xl font-bold leading-tight text-brand-navy sm:text-4xl lg:text-5xl">
               {db.settings.heroHeadline}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary">
               {db.settings.heroSubtext}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/lowongan" className="btn-primary px-6 py-3.5">
                 Cari Lowongan <ArrowRight className="h-4 w-4" />
               </Link>
@@ -112,10 +105,10 @@ export default function LokerHomePage() {
                 Pasang Lowongan
               </Link>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-secondary">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-secondary">
               <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-success" /> Moderasi lowongan</span>
-              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-brand-primary" /> 19 Kabupaten/Kota</span>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-orange" /> Anti penipuan kerja</span>
+              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-brand-primary" /> 19 kabupaten/kota</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-primary" /> Waspada lowongan palsu</span>
             </div>
           </div>
           <div className="mx-auto w-full max-w-[580px]">
@@ -123,10 +116,10 @@ export default function LokerHomePage() {
           </div>
         </div>
 
-        <div className="container-main relative -mt-4 pb-14 lg:pb-20">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-brand-navy">Mulai pencarianmu</h2>
-            <span className="text-xs text-ink-secondary">Temukan peluang sesuai lokasi dan keahlianmu</span>
+        <div className="container-main pb-12 lg:pb-16">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-heading text-lg font-bold text-brand-navy">Cari berdasarkan lokasi atau bidang</h2>
+            <span className="text-sm text-ink-secondary">Pilih yang sesuai dengan kebutuhan Anda</span>
           </div>
           <JobSearchBar />
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
@@ -228,16 +221,15 @@ export default function LokerHomePage() {
 
       <section className="py-16 sm:py-20">
         <div className="container-main">
-          <div className="relative overflow-hidden rounded-2xl bg-brand-navy p-6 sm:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-primary/40 blur-3xl" />
+          <div className="overflow-hidden rounded-card bg-brand-navy p-6 sm:p-8">
             <div className="relative flex flex-wrap items-end justify-between gap-4">
               <div>
-                <Badge variant="orange" className="mb-3"><Sparkles className="h-3 w-3" /> Sorotan</Badge>
+                <p className="mb-2 text-sm font-semibold text-brand-light">Lowongan pilihan</p>
                 <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">Lowongan Unggulan</h2>
-                <p className="mt-2 max-w-xl text-sm text-brand-light/85">Pilihan peluang yang ditampilkan lebih menonjol untuk membantumu menemukan posisi yang tepat lebih cepat.</p>
+                <p className="mt-2 max-w-xl text-base leading-relaxed text-brand-light/85">Lowongan ini ditampilkan agar lebih mudah ditemukan. Periksa kualifikasi dan batas pendaftaran sebelum melamar.</p>
               </div>
-              <Link href="/lowongan?sort=relevansi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-orange hover:underline">
-                Jelajahi unggulan <ArrowRight className="h-4 w-4" />
+              <Link href="/lowongan?sort=relevansi" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:underline">
+                Lihat semua lowongan unggulan <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <div className="relative mt-7 grid gap-4 md:grid-cols-2">

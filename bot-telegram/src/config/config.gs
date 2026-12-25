@@ -159,14 +159,22 @@ var CFG = (function () {
       throw new Error("Supabase URL dan service key wajib dikonfigurasi.");
     }
     var settings = {};
-    dbRows("/rest/v1/BotSetting?select=key,value&key=in.(BOT_PROFILE,TUGASKAWAN_INSTAGRAM,TUGASKAWAN_WHATSAPP)").forEach(function (row) {
-      if (row && row.key) settings[String(row.key)] = row.value == null ? "" : String(row.value).trim();
+    var settingPath = "/rest/v1/BotSetting?select=key,value" +
+      "&key=in.(BOT_PROFILE,TUGASKAWAN_INSTAGRAM,TUGASKAWAN_WHATSAPP)";
+    dbRows(settingPath).forEach(function (row) {
+      if (!row || !row.key) return;
+      settings[String(row.key)] = row.value == null
+        ? ""
+        : String(row.value).trim();
     });
     var profile = String(settings.BOT_PROFILE || "").toLowerCase();
     if (!/^[a-z0-9_-]{1,50}$/.test(profile)) {
       throw new Error("BotSetting.BOT_PROFILE kosong atau tidak valid.");
     }
-    var rows = dbRows("/rest/v1/BotProfileConfig?select=profile,brand,shortBrand,path,instagram,whatsapp,promo&profile=eq." + encodeURIComponent(profile) + "&limit=1");
+    var profilePath = "/rest/v1/BotProfileConfig?select=" +
+      "profile,brand,shortBrand,path,instagram,whatsapp,promo" +
+      "&profile=eq." + encodeURIComponent(profile) + "&limit=1";
+    var rows = dbRows(profilePath);
     var row = rows.length ? rows[0] : null;
     if (!row || String(row.profile || "").toLowerCase() !== profile) {
       throw new Error("BotProfileConfig tidak ditemukan untuk profil aktif: " + profile + ".");

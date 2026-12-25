@@ -10,9 +10,9 @@ export function TestimonialsSection({ testimonials }: { testimonials: PublicTest
     <PageSection id="testimoni" tone="cream">
       <SectionHeading
         centered
-        label="Kata klien"
-        title="Cerita dari yang sudah dibantu"
-        description="Review asli dari klien yang pernah berkonsultasi dan memesan layanan kami."
+        label="Ulasan"
+        title="Pendapat pengguna layanan"
+        description="Masukan dari pengguna yang telah memakai layanan TugasKawan."
       />
       <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {testimonials.map((item) => (

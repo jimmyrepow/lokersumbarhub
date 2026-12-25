@@ -113,10 +113,213 @@ input[type="radio"] {
   @apply rounded-r-xl border-l-4 border-brand-orange bg-[#FFFCF5] px-4 py-3 text-ink-secondary;
 }
 
+:root {
+  --sh-bg: #F5F7FA;
+  --sh-bg-soft: #F5F7FA;
+  --sh-surface: #FFFFFF;
+  --sh-surface-raised: #EEF2F7;
+  --sh-text: #172B4D;
+  --sh-muted: #64748B;
+  --sh-line: #E5EAF1;
+  --sh-brand-primary: #1255A0;
+  --sh-brand-primary-text: #1255A0;
+  --sh-brand-navy: #102D5C;
+  --sh-brand-soft: #EAF3FC;
+  --sh-brand-pale: #F5F9FF;
+  --sh-brand-light: #B7D9F5;
+  --sh-orange: #F69A0B;
+  --sh-orange-hover: #E18806;
+  --sh-orange-text: #FFFFFF;
+  --sh-success: #16A36A;
+  --sh-success-soft: #E7F7F0;
+  --sh-danger: #DC3545;
+  --sh-danger-soft: #FDECEE;
+  --sh-warning: #B45309;
+  --sh-warning-text: #8A5A00;
+  --sh-warning-soft: #FFF8E9;
+  --sh-warning-border: #F6D99B;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-sh-theme]) {
+    --sh-bg: #0B1220;
+    --sh-bg-soft: #101A2B;
+    --sh-surface: #172337;
+    --sh-surface-raised: #1E2D43;
+    --sh-text: #E2E8F0;
+    --sh-muted: #A3B1C4;
+    --sh-line: #344256;
+    --sh-brand-primary: #2563EB;
+    --sh-brand-primary-text: #93C5FD;
+    --sh-brand-navy: #10213A;
+    --sh-brand-soft: #1B3453;
+    --sh-brand-pale: #14263F;
+    --sh-brand-light: #BFD7F1;
+    --sh-orange: #FBBF24;
+    --sh-orange-hover: #FCD34D;
+    --sh-orange-text: #172337;
+    --sh-success: #4ADE80;
+    --sh-success-soft: #123322;
+    --sh-danger: #FCA5A5;
+    --sh-danger-soft: #3B2028;
+    --sh-warning: #FCD34D;
+    --sh-warning-text: #FDE68A;
+    --sh-warning-soft: #3B3015;
+    --sh-warning-border: #715B25;
+  }
+
+  html:not([data-sh-theme]) .sh-theme { color-scheme: dark; }
+}
+
+html[data-sh-theme="dark"] {
+  --sh-bg: #0B1220;
+  --sh-bg-soft: #101A2B;
+  --sh-surface: #172337;
+  --sh-surface-raised: #1E2D43;
+  --sh-text: #E2E8F0;
+  --sh-muted: #A3B1C4;
+  --sh-line: #344256;
+  --sh-brand-primary: #2563EB;
+  --sh-brand-primary-text: #93C5FD;
+  --sh-brand-navy: #10213A;
+  --sh-brand-soft: #1B3453;
+  --sh-brand-pale: #14263F;
+  --sh-brand-light: #BFD7F1;
+  --sh-orange: #FBBF24;
+  --sh-orange-hover: #FCD34D;
+  --sh-orange-text: #172337;
+  --sh-success: #4ADE80;
+  --sh-success-soft: #123322;
+  --sh-danger: #FCA5A5;
+  --sh-danger-soft: #3B2028;
+  --sh-warning: #FCD34D;
+  --sh-warning-text: #FDE68A;
+  --sh-warning-soft: #3B3015;
+  --sh-warning-border: #715B25;
+}
+
+.sh-theme {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: var(--sh-bg);
+  color: var(--sh-text);
+  color-scheme: light;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
+html[data-sh-theme="light"] .sh-theme { color-scheme: light; }
+html[data-sh-theme="dark"] .sh-theme { color-scheme: dark; }
+
+.sh-theme :is(.bg-surface, .bg-surface-soft) { background-color: var(--sh-bg-soft); }
+.sh-theme :is(.bg-white, [class~="bg-white/70"], [class~="bg-white/80"], [class~="bg-white/90"], [class~="bg-white/95"]) {
+  background-color: var(--sh-surface);
+}
+.sh-theme :is(.bg-brand-soft, .bg-brand-pale) { background-color: var(--sh-brand-soft); }
+.sh-theme .bg-brand-primary { background-color: var(--sh-brand-primary); }
+.sh-theme .bg-brand-navy { background-color: var(--sh-brand-navy); }
+.sh-theme .bg-brand-orange { background-color: var(--sh-orange); }
+.sh-theme .text-ink { color: var(--sh-text); }
+.sh-theme .text-ink-secondary,
+.sh-theme .text-ink-muted { color: var(--sh-muted); }
+.sh-theme .text-brand-navy { color: var(--sh-text); }
+.sh-theme .text-brand-primary { color: var(--sh-brand-primary-text); }
+.sh-theme .text-brand-light { color: var(--sh-brand-light); }
+.sh-theme .text-brand-orange { color: var(--sh-orange); }
+.sh-theme .text-success { color: var(--sh-success); }
+.sh-theme .text-danger { color: var(--sh-danger); }
+.sh-theme .text-warning { color: var(--sh-warning); }
+.sh-theme .border-line,
+.sh-theme .border-brand-light { border-color: var(--sh-line); }
+.sh-theme .border-brand-orange { border-color: var(--sh-orange); }
+.sh-theme .border-warning { border-color: var(--sh-warning-border); }
+.sh-theme .bg-success { background-color: var(--sh-success); }
+.sh-theme .bg-danger { background-color: var(--sh-danger); }
+.sh-theme .bg-warning { background-color: var(--sh-warning); }
+.sh-theme .card-base {
+  border-radius: 0.875rem;
+  border-color: var(--sh-line);
+  background-color: var(--sh-surface);
+  box-shadow: 0 1px 3px rgb(16 45 92 / 7%);
+}
+.sh-theme :is(.btn-primary, .btn-orange, .btn-outline, .btn-ghost) {
+  min-height: 44px;
+  border-radius: 0.625rem;
+  box-shadow: none;
+  transition-duration: 150ms;
+}
+.sh-theme .btn-orange { background-color: var(--sh-orange); color: var(--sh-orange-text); }
+.sh-theme .btn-orange:hover { background-color: var(--sh-orange-hover); }
+.sh-theme .btn-outline { border-color: var(--sh-line); background-color: var(--sh-surface); }
+.sh-theme .btn-outline:hover { background-color: var(--sh-brand-soft); }
+.sh-theme .section-subtitle { font-size: 1rem; line-height: 1.6; }
+.sh-theme .input-base {
+  border-color: var(--sh-line);
+  background-color: var(--sh-surface);
+  color: var(--sh-text);
+}
+.sh-theme .input-base::placeholder { color: var(--sh-muted); }
+.sh-theme .input-base:focus { border-color: var(--sh-brand-primary); --tw-ring-color: color-mix(in srgb, var(--sh-brand-primary) 20%, transparent); }
+.sh-theme :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--sh-brand-primary); }
+.sh-theme ::selection { background-color: var(--sh-brand-soft); color: var(--sh-text); }
+
+.sh-theme :is(
+  [class~="text-[#142746]"],
+  [class~="text-[#425168]"],
+  [class~="text-[#556277]"],
+  [class~="text-[#4b5a70]"]
+) { color: var(--sh-text); }
+.sh-theme :is(
+  [class~="text-[#6a7687]"],
+  [class~="text-[#7a8698]"],
+  [class~="text-[#8a93a1]"],
+  [class~="text-[#5f6b7a]"]
+) { color: var(--sh-muted); }
+.sh-theme :is([class~="text-[#B45309]"], [class~="text-[#8A5A00]"], [class~="text-[#8A5A00]/90"]) {
+  color: var(--sh-warning-text);
+}
+.sh-theme :is(
+  [class~="text-[#B4470F]"],
+  [class~="text-[#c45516]"],
+  [class~="text-[#d9651f]"]
+) { color: var(--sh-brand-primary-text); }
+.sh-theme :is(
+  [class~="bg-[#FFF5DF]"],
+  [class~="bg-[#FFFCF5]"],
+  [class~="bg-[#FFF7E6]"],
+  [class~="bg-[#FFF8E9]"]
+) { background-color: var(--sh-warning-soft); }
+.sh-theme [class~="bg-[#FEF3C7]"] { background-color: var(--sh-warning-soft); }
+.sh-theme [class~="bg-[#E7F7F0]"] { background-color: var(--sh-success-soft); }
+.sh-theme [class~="bg-[#FDECEE]"] { background-color: var(--sh-danger-soft); }
+.sh-theme [class~="bg-[#EEF2F7]"] { background-color: var(--sh-surface-raised); }
+.sh-theme :is([class~="bg-slate-200"], [class~="bg-slate-300"]) { background-color: var(--sh-line); }
+.sh-theme [class~="bg-slate-500"] { background-color: var(--sh-muted); }
+.sh-theme [class~="border-[#F6D99B]"] { border-color: var(--sh-warning-border); }
+.sh-theme :is(
+  [class~="from-brand-pale"][class~="via-white"][class~="to-surface-soft"]
+) { background-image: linear-gradient(to bottom, var(--sh-brand-pale), var(--sh-surface), var(--sh-bg-soft)); }
+.sh-theme [class~="from-brand-pale"][class~="to-white"] {
+  background-image: linear-gradient(to bottom right, var(--sh-brand-pale), var(--sh-surface));
+}
+.sh-theme [class~="from-brand-soft"][class~="to-brand-pale"] {
+  background-image: linear-gradient(to bottom right, var(--sh-brand-soft), var(--sh-brand-pale));
+}
+.sh-theme [class~="from-[#FFFCF5]"][class~="to-white"] {
+  background-image: linear-gradient(to bottom right, var(--sh-bg-soft), var(--sh-surface));
+}
+.sh-theme [class~="from-[#1255A0]"][class~="to-[#102D5C]"] {
+  background-image: linear-gradient(to bottom right, var(--sh-brand-primary), var(--sh-brand-navy));
+}
+.sh-theme [class~="hover:bg-[#E18806]"]:hover { background-color: var(--sh-orange-hover); }
+.sh-theme [class~="hover:bg-[#FDECEE]"]:hover { background-color: var(--sh-danger-soft); }
+.sh-theme [class~="focus-visible:ring-brand-primary"] { --tw-ring-color: var(--sh-brand-primary); }
+.sh-theme [class~="focus-visible:ring-offset-2"] { --tw-ring-offset-color: var(--sh-bg); }
+
 /* Identitas terpisah untuk modul TugasKawan (TugasKawan by SUMBARHUB) */
 .tk-scope {
   --tk-bg: #F5F7FA;
-  --tk-bg-soft: #EAF3FC;
+  --tk-bg-soft: #F0F4F8;
   --tk-surface: #FFFFFF;
   --tk-surface-raised: #FFFFFF;
   --tk-ink: #172B4D;
@@ -127,7 +330,7 @@ input[type="radio"] {
   --tk-accent-contrast: #FFFFFF;
   --tk-success: #1F7A44;
   --tk-danger: #B33A2B;
-  --tk-hero-gradient: linear-gradient(180deg, #F5F9FF 0%, #EAF3FC 100%);
+  --tk-hero-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 100%);
   background: var(--tk-bg);
   color: var(--tk-ink);
   color-scheme: light;
@@ -176,29 +379,18 @@ html[data-tk-theme="dark"] .tk-scope {
   color-scheme: dark;
 }
 
-.tk-scope::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(currentColor 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.035;
-}
-.tk-scope .font-display { font-family: var(--font-space-grotesk), var(--font-plus-jakarta-sans), system-ui, sans-serif; }
-.tk-scope h1, .tk-scope h2, .tk-scope h3, .tk-scope h4, .tk-scope h5, .tk-scope h6 { font-family: var(--font-space-grotesk), var(--font-plus-jakarta-sans), system-ui, sans-serif; }
+.tk-scope .font-display { font-family: var(--font-plus-jakarta-sans), var(--font-inter), system-ui, sans-serif; }
+.tk-scope h1, .tk-scope h2, .tk-scope h3, .tk-scope h4, .tk-scope h5, .tk-scope h6 { font-family: var(--font-plus-jakarta-sans), var(--font-inter), system-ui, sans-serif; }
 .tk-scope .container-shell { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-6 lg:px-8; }
-.tk-scope .section-label { @apply inline-flex items-center gap-3 text-[12px] font-bold tracking-[0.22em] uppercase; color: var(--tk-accent); }
-.tk-scope .section-label::before { content: ""; @apply inline-block h-[2px] w-8 rounded-full; background: var(--tk-accent); }
-.tk-scope .section-title { @apply text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em]; color: var(--tk-ink); font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
+.tk-scope .section-label { @apply inline-flex items-center text-sm font-semibold; color: var(--tk-accent); }
+.tk-scope .section-title { @apply text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em]; color: var(--tk-ink); font-family: var(--font-plus-jakarta-sans), var(--font-inter), system-ui, sans-serif; }
 .tk-scope .section-desc { @apply mt-4 max-w-2xl text-[16px] leading-7; color: var(--tk-muted); }
-.tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-[0_8px_20px_rgba(18,85,160,0.22)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(18,85,160,0.28)] active:translate-y-0 active:scale-[0.98]; background: var(--tk-accent); color: var(--tk-accent-contrast); }
+.tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-colors duration-150; min-height: 44px; border-radius: 0.625rem; background: var(--tk-accent); color: var(--tk-accent-contrast); }
 .tk-scope .btn-primary:hover { background: var(--tk-accent-hover); }
-.tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-full border bg-transparent px-6 py-3 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]; border-color: var(--tk-line); color: var(--tk-ink); }
+.tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-xl border bg-transparent px-6 py-3 text-sm font-semibold transition-colors duration-150; min-height: 44px; border-radius: 0.625rem; border-color: var(--tk-line); color: var(--tk-ink); }
 .tk-scope .btn-outline:hover { border-color: var(--tk-accent); background: var(--tk-bg-soft); }
-.tk-scope .card { @apply rounded-2xl border backdrop-blur-[2px] shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out; border-color: var(--tk-line); background: var(--tk-surface); }
-.tk-scope .card-hover { @apply hover:-translate-y-1 hover:shadow-soft; }
+.tk-scope .card { @apply rounded-card border shadow-sm; border-color: var(--tk-line); background: var(--tk-surface); }
+.tk-scope .card-hover { transition: border-color 150ms ease; }
 .tk-scope .card-hover:hover { border-color: var(--tk-accent); }
 .tk-scope .input { @apply w-full rounded-xl border px-4 py-3 text-[15px] outline-none transition-all duration-200 focus:ring-4; border-color: var(--tk-line); background: var(--tk-surface); color: var(--tk-ink); }
 .tk-scope .input::placeholder { color: var(--tk-muted); }
@@ -221,8 +413,10 @@ html[data-tk-theme="dark"] .tk-scope {
 
 .tk-scope :is(.text-brand-navy, .text-brand-primary) { color: var(--tk-ink); }
 .tk-scope .text-brand-primary { color: var(--tk-accent); }
+.tk-scope :is(.text-ink-secondary, .text-ink-muted) { color: var(--tk-muted); }
 .tk-scope .bg-brand-soft,
 .tk-scope .bg-brand-pale { background-color: var(--tk-bg-soft); }
+.tk-scope :is(.bg-surface, .bg-surface-soft) { background-color: var(--tk-bg-soft); }
 .tk-scope .border-brand-light,
 .tk-scope .border-line { border-color: var(--tk-line); }
 
