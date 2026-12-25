@@ -35,7 +35,7 @@ export default function TentangPage() {
             <div className="card-base flex w-full max-w-md flex-col gap-4 p-8">
               <Image
                 src="/logo.webp"
-                alt="Emblem LokerSumbarHub: perisai biru, mahkota, koper putih, dan orbit oranye"
+                alt="Emblem SUMBARHUB: perisai biru, mahkota, koper putih, dan orbit oranye"
                 width={512}
                 height={512}
                 priority

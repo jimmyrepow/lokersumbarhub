@@ -105,6 +105,10 @@ function tgGetChat(chatId) {
   return tgCall("getChat", { chat_id: chatId });
 }
 
+function tgGetChatMember(chatId, userId) {
+  return tgCall("getChatMember", { chat_id: chatId, user_id: userId });
+}
+
 function tgGetMe() {
   return tgCall("getMe", {});
 }

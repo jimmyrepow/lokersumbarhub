@@ -115,12 +115,15 @@ function subscriberListText_(items, render) {
 }
 
 function handleTopicsHome(ctx, messageId) {
-  var subs = listSubscribers(80);
+  var subs = getKnownSubscribers();
   var privates = subs.filter(function (s) { return s.type === "private"; });
   var groups = subs.filter(function (s) {
     return (s.type === "group" || s.type === "supergroup") && !s.isTopic;
   });
   var topics = subs.filter(function (s) { return !!s.isTopic; });
+  var groupIds = {};
+  groups.forEach(function (g) { groupIds[String(g.chatId)] = true; });
+  topics.forEach(function (t) { groupIds[String(t.chatId)] = true; });
   var rows = [];
   topics.slice(0, 12).forEach(function (t) {
     var label = String(t.chatTitle || t.chatId).slice(0, 18) +
@@ -163,10 +166,24 @@ function handleTopicsHome(ctx, messageId) {
     });
   }
   lines.push("");
+  lines.push("Grup terdeteksi: " + Object.keys(groupIds).length + ". Topik terdeteksi: " + topics.length + ".");
+  lines.push("");
   lines.push(
-    "Catatan: Telegram tidak memberi daftar topik otomatis. " +
-      "Pastikan bot ada di grup & kirim /start di tiap topik."
+    "Catatan: daftar topik diambil otomatis dari aktivitas grup dan disimpan di database. " +
+      "Topik General ikut terkirim lewat target grup."
   );
+  var groupList = Object.keys(groupIds);
+  var notAdmin = [];
+  groupList.slice(0, 5).forEach(function (cid) {
+    if (botIsAdminInChat_(cid) === false) notAdmin.push(cid);
+  });
+  if (notAdmin.length) {
+    lines.push("");
+    lines.push(
+      "⚠️ Bot belum admin di grup: " + notAdmin.join(", ") +
+        ". Jadikan bot admin atau matikan privacy mode di BotFather agar pesan semua topik diterima otomatis."
+    );
+  }
   showScreen(ctx, messageId, lines.join("\n"), ik(rows));
 }
 
@@ -202,6 +219,7 @@ function sendBroadcastTargets_(targets, promo) {
       failed++;
       if (errors.length < 5) errors.push(target.chatId + ": " + err);
     }
+    Utilities.sleep(60);
   });
   return { sent: sent, failed: failed, errors: errors };
 }

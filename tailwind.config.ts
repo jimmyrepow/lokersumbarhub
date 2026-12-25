@@ -5,6 +5,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        background: "hsl(var(--studio-background) / <alpha-value>)",
+        foreground: "hsl(var(--studio-foreground) / <alpha-value>)",
+        card: {
+          DEFAULT: "hsl(var(--studio-card) / <alpha-value>)",
+          foreground: "hsl(var(--studio-card-foreground) / <alpha-value>)",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--studio-popover) / <alpha-value>)",
+          foreground: "hsl(var(--studio-popover-foreground) / <alpha-value>)",
+        },
+        primary: {
+          DEFAULT: "hsl(var(--studio-primary) / <alpha-value>)",
+          foreground: "hsl(var(--studio-primary-foreground) / <alpha-value>)",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--studio-secondary) / <alpha-value>)",
+          foreground: "hsl(var(--studio-secondary-foreground) / <alpha-value>)",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--studio-muted) / <alpha-value>)",
+          foreground: "hsl(var(--studio-muted-foreground) / <alpha-value>)",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--studio-accent) / <alpha-value>)",
+          foreground: "hsl(var(--studio-accent-foreground) / <alpha-value>)",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--studio-destructive) / <alpha-value>)",
+          foreground: "hsl(var(--studio-destructive-foreground) / <alpha-value>)",
+        },
+        border: "hsl(var(--studio-border) / <alpha-value>)",
+        input: "hsl(var(--studio-input) / <alpha-value>)",
+        ring: "hsl(var(--studio-ring) / <alpha-value>)",
         brand: {
           primary: "#1255A0",
           navy: "#102D5C",
@@ -30,6 +63,9 @@ const config: Config = {
         danger: "#DC3545",
       },
       fontFamily: {
+        body: ["var(--font-inter)", '"Inter"', "system-ui", "sans-serif"],
+        headline: ["var(--font-plus-jakarta-sans)", '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        code: ["monospace"],
         heading: ["var(--font-plus-jakarta-sans)", '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
         display: ["var(--font-space-grotesk)", '"Space Grotesk"', "system-ui", "sans-serif"],
         sans: ["var(--font-inter)", '"Inter"', "system-ui", "-apple-system", "sans-serif"],

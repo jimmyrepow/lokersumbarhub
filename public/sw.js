@@ -1,5 +1,5 @@
 /* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "sumbarhub-cache-v5";
+const CACHE_NAME = "sumbarhub-cache-v6";
 const PRECACHE_URLS = [
   "/offline.html",
   "/logo.webp",
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // Never cache API responses or authenticated dashboard pages.
-  const privatePaths = ["/api/", "/admin", "/dashboard", "/employer", "/tugaskawan/admin", "/login", "/register", "/lupa-password", "/reset-password", "/verifikasi-email"];
+  const privatePaths = ["/api/", "/admin", "/dashboard", "/employer", "/tugaskawan/admin", "/login", "/register", "/verifikasi-email"];
   if (privatePaths.some((prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`))) return;
 
   if (request.mode === "navigate") {

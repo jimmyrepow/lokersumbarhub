@@ -8,6 +8,28 @@ function listSubscribers(limit) {
   return (res.ok && Array.isArray(res.data)) ? res.data : [];
 }
 
+function normalizeSubscriberThreadId_(rawThread, isTopic, chatId) {
+  if (!isTopic || !rawThread) return null;
+  var thread = Number(rawThread);
+  if (!isFinite(thread) || thread <= 1) return null;
+  // message_thread_id hanya bermakna untuk grup/supergroup (ID negatif).
+  if (String(chatId).indexOf("-") !== 0) return null;
+  return thread;
+}
+
+function dedupeTargets_(list) {
+  var seen = {};
+  var out = [];
+  (list || []).forEach(function (t) {
+    if (!t || !t.chatId) return;
+    var key = String(t.chatId) + ":" + (t.threadId || 0);
+    if (seen[key]) return;
+    seen[key] = true;
+    out.push(t);
+  });
+  return out;
+}
+
 function getKnownSubscribers() {
   var query = "select=chatId,messageThreadId,isTopic,chatTitle,firstName," +
     "username,type,lastSeenAt&order=lastSeenAt.desc&limit=1000";
@@ -18,19 +40,18 @@ function getKnownSubscribers() {
   rows.forEach(function (r) {
     if (!r || !r.chatId) return;
     var chatId = String(r.chatId);
-    var threadId = (r.isTopic && r.messageThreadId)
-      ? Number(r.messageThreadId)
-      : null;
-    if (r.isTopic && (!threadId || threadId <= 0)) return;
-    if (threadId && chatId.indexOf("-") !== 0) return;
+    var type = r.type || (chatId.indexOf("-") === 0 ? "supergroup" : "private");
+    var threadId = type === "private"
+      ? null
+      : normalizeSubscriberThreadId_(r.messageThreadId, r.isTopic, chatId);
     var key = chatId + ":" + (threadId || 0);
     if (seen[key]) return;
     seen[key] = true;
     out.push({
       chatId: chatId,
       threadId: threadId,
-      isTopic: !!r.isTopic,
-      type: r.type || (chatId.indexOf("-") === 0 ? "supergroup" : "private"),
+      isTopic: !!threadId,
+      type: type,
       chatTitle: r.chatTitle || null,
       firstName: r.firstName || null,
       username: r.username || null,
@@ -44,7 +65,7 @@ function findChatTarget_(rows, id) {
   var matches = rows.filter(function (r) {
     return String(r.chatId) === id && !r.isTopic;
   });
-  if (matches.length) return matches;
+  if (matches.length) return dedupeTargets_(matches);
   return [{
     chatId: id,
     threadId: null,
@@ -57,7 +78,7 @@ function findTopicTarget_(rows, id, thread) {
   var matches = rows.filter(function (r) {
     return String(r.chatId) === id && Number(r.threadId) === thread;
   });
-  if (matches.length) return matches;
+  if (matches.length) return dedupeTargets_(matches);
   return [{
     chatId: id,
     threadId: thread,
@@ -66,22 +87,65 @@ function findTopicTarget_(rows, id, thread) {
   }];
 }
 
-function addGroupBaseTargets_(base, rows, seenGroups, requireTopic) {
+function groupBaseTargets_(rows, onlyGroupsWithTopics) {
+  var groupsWithTopics = {};
   rows.forEach(function (r) {
-    var isGroup = r.type !== "private";
-    var shouldAdd = requireTopic
-      ? (isGroup && r.isTopic && !seenGroups[String(r.chatId)])
-      : (r.isTopic && !seenGroups[String(r.chatId)]);
-    if (!shouldAdd) return;
-    seenGroups[String(r.chatId)] = true;
-    base.push({
-      chatId: String(r.chatId),
+    if (r.type !== "private" && r.isTopic) {
+      groupsWithTopics[String(r.chatId)] = r;
+    }
+  });
+  var seen = {};
+  var out = [];
+  rows.forEach(function (r) {
+    if (r.type === "private" || r.isTopic) return;
+    var chatId = String(r.chatId);
+    if (onlyGroupsWithTopics && !groupsWithTopics[chatId]) return;
+    if (seen[chatId]) return;
+    seen[chatId] = true;
+    out.push({
+      chatId: chatId,
       threadId: null,
+      isTopic: false,
       type: r.type || "supergroup",
-      chatTitle: r.chatTitle || null
+      chatTitle: r.chatTitle || null,
+      firstName: r.firstName || null,
+      username: r.username || null,
+      lastSeenAt: r.lastSeenAt || null
     });
   });
-  return base;
+  Object.keys(groupsWithTopics).forEach(function (chatId) {
+    if (seen[chatId]) return;
+    seen[chatId] = true;
+    var sample = groupsWithTopics[chatId];
+    out.push({
+      chatId: chatId,
+      threadId: null,
+      isTopic: false,
+      type: sample.type || "supergroup",
+      chatTitle: sample.chatTitle || null,
+      firstName: null,
+      username: null,
+      lastSeenAt: sample.lastSeenAt || null
+    });
+  });
+  return out;
+}
+
+function groupTargets_(rows) {
+  var out = groupBaseTargets_(rows, false);
+  rows.forEach(function (r) {
+    if (r.type !== "private" && r.isTopic) out.push(r);
+  });
+  return dedupeTargets_(out);
+}
+
+function topicTargets_(rows) {
+  // General topic (ID 1) dikirim lewat target grup tanpa message_thread_id.
+  var out = groupBaseTargets_(rows, true);
+  rows.forEach(function (r) {
+    if (r.isTopic) out.push(r);
+  });
+  return dedupeTargets_(out);
 }
 
 function getSubscribers(scope, targetChatId, targetThreadId) {
@@ -98,31 +162,28 @@ function getSubscribers(scope, targetChatId, targetThreadId) {
     if (!/^-?\d{5,20}$/.test(id2) || !isFinite(thread) || thread <= 0) {
       return [];
     }
+    // Topic General (1) = kirim ke grup tanpa message_thread_id.
+    if (thread <= 1) return findChatTarget_(rows, id2);
     return findTopicTarget_(rows, id2, thread);
   }
 
   var v = normalizeScope(scope);
   if (v === "private") {
-    return rows.filter(function (r) { return r.type === "private"; });
+    return dedupeTargets_(rows.filter(function (r) {
+      return r.type === "private";
+    }));
   }
   if (v === "groups") {
-    var base = rows.filter(function (r) { return r.type !== "private"; });
-    var seenG = {};
-    base.forEach(function (r) {
-      if (!r.isTopic) seenG[String(r.chatId)] = true;
-    });
-    return addGroupBaseTargets_(base, rows, seenG, true);
+    return groupTargets_(rows);
   }
   if (v === "topics" || v === "group_topic" || v === "group_topics") {
-    return rows.filter(function (r) { return !!r.isTopic; });
+    return topicTargets_(rows);
   }
 
-  var all = rows.slice();
-  var seenBase = {};
-  all.forEach(function (r) {
-    if (!r.isTopic) seenBase[String(r.chatId)] = true;
-  });
-  return addGroupBaseTargets_(all, rows, seenBase, false);
+  return dedupeTargets_(
+    rows.filter(function (r) { return r.type === "private"; })
+      .concat(groupTargets_(rows))
+  );
 }
 
 function listBroadcasts(limit) {

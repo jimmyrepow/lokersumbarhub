@@ -10,6 +10,36 @@ function escapeHtml(text) {
   });
 }
 
+function getBotId_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cached = cache.get("bot:me:id");
+    if (cached) return Number(cached) || null;
+  } catch (e) {}
+  var me = tgGetMe();
+  if (!me || !me.ok || !me.result || !me.result.id) return null;
+  var id = Number(me.result.id);
+  try { CacheService.getScriptCache().put("bot:me:id", String(id), 3600); } catch (e2) {}
+  return id || null;
+}
+
+function botIsAdminInChat_(chatId) {
+  var botId = getBotId_();
+  if (!botId) return null;
+  var ck = "bot:admin:" + String(chatId);
+  try {
+    var cached = CacheService.getScriptCache().get(ck);
+    if (cached === "1") return true;
+    if (cached === "0") return false;
+  } catch (e) {}
+  var res = tgGetChatMember(chatId, botId);
+  if (!res || !res.ok || !res.result) return null;
+  var status = String(res.result.status || "");
+  var isAdmin = status === "administrator" || status === "creator";
+  try { CacheService.getScriptCache().put(ck, isAdmin ? "1" : "0", 300); } catch (e2) {}
+  return isAdmin;
+}
+
 function normalizeHandle(value) {
   var clean = String(value == null ? "" : value)
     .trim()

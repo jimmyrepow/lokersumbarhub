@@ -78,35 +78,22 @@ function promoChannels(promo) {
   };
 }
 
-function registerSubscriber(ctx) {
-  if (!ctx || !ctx.chatId) return;
-  try {
-    // Throttle agar tidak menulis DB setiap update.
-    var cache = CacheService.getScriptCache();
-    var ck = "sub:" + scopeKey(ctx.chatId, ctx.threadId);
-    if (cache.get(ck)) return;
-    cache.put(ck, "1", 300);
-  } catch (e) {}
+function normalizeSubscriberThread_(ctx) {
+  var chatType = (ctx && ctx.chat && ctx.chat.type) || "private";
+  var isGroup = chatType === "group" || chatType === "supergroup";
+  var raw = Number(ctx && ctx.threadId) || 0;
+  // Topic General (ID 1) diperlakukan sebagai target grup utama (tanpa thread).
+  // Topik lain (ID > 1) disimpan sebagai target topik tersendiri.
+  if (isGroup && raw > 1) return { threadId: raw, isTopic: true };
+  return { threadId: null, isTopic: false };
+}
 
-  var key = scopeKey(ctx.chatId, ctx.threadId);
-  var payload = {
-    id: randomId("sub"),
-    key: key,
-    chatId: String(ctx.chatId),
-    messageThreadId: ctx.threadId || null,
-    isTopic: !!ctx.isTopic,
-    chatTitle: (ctx.chat && ctx.chat.title) || null,
-    firstName: (ctx.from && ctx.from.first_name) || null,
-    username: normalizeHandle(ctx.from && ctx.from.username),
-    type: (ctx.chat && ctx.chat.type) || "private",
-    lastSeenAt: nowIso(),
-    createdAt: nowIso()
-  };
+function upsertSubscriber_(payload) {
   var up = sbUpsert("BotSubscriber", payload, "key");
   if (!up.ok) {
     var upd = sbUpdate(
       "BotSubscriber",
-      "key=eq." + encodeURIComponent(key),
+      "key=eq." + encodeURIComponent(payload.key),
       {
         chatId: payload.chatId,
         messageThreadId: payload.messageThreadId,
@@ -122,6 +109,57 @@ function registerSubscriber(ctx) {
       sbInsert("BotSubscriber", [payload], false);
     }
   }
+}
+
+function ensureGroupBaseSubscriber_(ctx) {
+  if (!ctx || !ctx.chatId) return;
+  try {
+    var cache = CacheService.getScriptCache();
+    var ck = "subbase:" + String(ctx.chatId);
+    if (cache.get(ck)) return;
+    cache.put(ck, "1", 600);
+  } catch (e) {}
+  upsertSubscriber_({
+    id: randomId("sub"),
+    key: scopeKey(ctx.chatId, null),
+    chatId: String(ctx.chatId),
+    messageThreadId: null,
+    isTopic: false,
+    chatTitle: (ctx.chat && ctx.chat.title) || null,
+    firstName: null,
+    username: null,
+    type: (ctx.chat && ctx.chat.type) || "supergroup",
+    lastSeenAt: nowIso(),
+    createdAt: nowIso()
+  });
+}
+
+function registerSubscriber(ctx) {
+  if (!ctx || !ctx.chatId) return;
+  var topic = normalizeSubscriberThread_(ctx);
+  try {
+    // Throttle agar tidak menulis DB setiap update.
+    var cache = CacheService.getScriptCache();
+    var ck = "sub:" + scopeKey(ctx.chatId, topic.threadId);
+    if (cache.get(ck)) return;
+    cache.put(ck, "1", 300);
+  } catch (e) {}
+
+  var key = scopeKey(ctx.chatId, topic.threadId);
+  upsertSubscriber_({
+    id: randomId("sub"),
+    key: key,
+    chatId: String(ctx.chatId),
+    messageThreadId: topic.threadId,
+    isTopic: topic.isTopic,
+    chatTitle: (ctx.chat && ctx.chat.title) || null,
+    firstName: (ctx.from && ctx.from.first_name) || null,
+    username: normalizeHandle(ctx.from && ctx.from.username),
+    type: (ctx.chat && ctx.chat.type) || "private",
+    lastSeenAt: nowIso(),
+    createdAt: nowIso()
+  });
+  if (topic.isTopic) ensureGroupBaseSubscriber_(ctx);
 }
 
 function removeSubscriberChat(chatId) {

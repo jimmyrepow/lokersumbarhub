@@ -208,6 +208,78 @@ html[data-sh-theme="dark"] {
   font-family: var(--font-inter), Inter, system-ui, sans-serif;
 }
 
+.studio-tools-theme {
+  --studio-background: 210 40% 98%;
+  --studio-foreground: 222 47% 11%;
+  --studio-card: 0 0% 100%;
+  --studio-card-foreground: 222 47% 11%;
+  --studio-popover: 0 0% 100%;
+  --studio-popover-foreground: 222 47% 11%;
+  --studio-primary: 215 78% 35%;
+  --studio-primary-foreground: 0 0% 100%;
+  --studio-secondary: 210 40% 96%;
+  --studio-secondary-foreground: 222 47% 11%;
+  --studio-muted: 210 40% 96%;
+  --studio-muted-foreground: 215 16% 47%;
+  --studio-accent: 210 40% 96%;
+  --studio-accent-foreground: 222 47% 11%;
+  --studio-destructive: 0 72% 51%;
+  --studio-destructive-foreground: 0 0% 100%;
+  --studio-border: 214 32% 91%;
+  --studio-input: 214 32% 91%;
+  --studio-ring: 215 78% 35%;
+  --radius: 0.75rem;
+  min-height: 100%;
+  background: hsl(var(--studio-background));
+  color: hsl(var(--studio-foreground));
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-sh-theme="light"]) .studio-tools-theme {
+    --studio-background: 222 47% 7%;
+    --studio-foreground: 210 40% 98%;
+    --studio-card: 222 42% 11%;
+    --studio-card-foreground: 210 40% 98%;
+    --studio-popover: 222 42% 11%;
+    --studio-popover-foreground: 210 40% 98%;
+    --studio-primary: 213 94% 68%;
+    --studio-primary-foreground: 222 47% 11%;
+    --studio-secondary: 217 33% 17%;
+    --studio-secondary-foreground: 210 40% 98%;
+    --studio-muted: 217 33% 17%;
+    --studio-muted-foreground: 215 20% 65%;
+    --studio-accent: 217 33% 17%;
+    --studio-accent-foreground: 210 40% 98%;
+    --studio-destructive: 0 63% 42%;
+    --studio-destructive-foreground: 210 40% 98%;
+    --studio-border: 217 33% 20%;
+    --studio-input: 217 33% 20%;
+    --studio-ring: 213 94% 68%;
+  }
+}
+
+html[data-sh-theme="dark"] .studio-tools-theme {
+  --studio-background: 222 47% 7%;
+  --studio-foreground: 210 40% 98%;
+  --studio-card: 222 42% 11%;
+  --studio-card-foreground: 210 40% 98%;
+  --studio-popover: 222 42% 11%;
+  --studio-popover-foreground: 210 40% 98%;
+  --studio-primary: 213 94% 68%;
+  --studio-primary-foreground: 222 47% 11%;
+  --studio-secondary: 217 33% 17%;
+  --studio-secondary-foreground: 210 40% 98%;
+  --studio-muted: 217 33% 17%;
+  --studio-muted-foreground: 215 20% 65%;
+  --studio-accent: 217 33% 17%;
+  --studio-accent-foreground: 210 40% 98%;
+  --studio-destructive: 0 63% 42%;
+  --studio-destructive-foreground: 210 40% 98%;
+  --studio-border: 217 33% 20%;
+  --studio-input: 217 33% 20%;
+  --studio-ring: 213 94% 68%;
+}
+
 html[data-sh-theme="light"] .sh-theme { color-scheme: light; }
 html[data-sh-theme="dark"] .sh-theme { color-scheme: dark; }
 
