@@ -56,9 +56,12 @@ function doPost(e) {
     var msg = update && (update.message || update.edited_message || update.channel_post);
     if (msg && msg.chat && msg.message_id) {
       var fp = "msg:" + msg.chat.id + ":" + msg.message_id + ":" + String(msg.date || "");
-      if (seenUpdate_(fp, 21600)) {
+      // Kunci cepat 10 detik: Telegram kadang kirim dua kali update yang sama
+      // dalam sekejap. Setelah itu kunci 6 jam supaya tidak diproses dua kali.
+      if (seenUpdate_(fp, 10)) {
         return jsonOut({ ok: true, duplicate: true });
       }
+      seenUpdate_(fp, 21600);
     }
 
     handleUpdate(update);
@@ -224,7 +227,7 @@ function handleUpdate(update) {
     var handled = handlePendingAction(ctx, text);
     if (handled) return;
 
-    // PENTING: jangan balas pesan teks biasa (penyebab spam/loop).
+    // PENTING: jangan balas pesan teks biasa di grup/topik (penyebab spam/loop).
     return;
   }
 

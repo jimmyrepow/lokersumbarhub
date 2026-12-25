@@ -142,7 +142,7 @@ input[type="radio"] {
 .tk-scope .container-shell { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-6 lg:px-8; }
 .tk-scope .section-label { @apply inline-flex items-center gap-3 text-[12px] font-bold tracking-[0.22em] text-[#B4470F] uppercase; }
 .tk-scope .section-label::before { content: ""; @apply inline-block h-[2px] w-8 rounded-full bg-[#F27A35]; }
-.tk-scope .section-title { @apply font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em] text-[#142746]; }
+.tk-scope .section-title { @apply text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em] text-[#142746]; font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
 .tk-scope .section-desc { @apply mt-4 max-w-2xl text-[16px] leading-7 text-[#4b5a70]; }
 .tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-full bg-[#F27A35] px-6 py-3 text-sm font-bold text-[#142746] shadow-[0_8px_20px_rgba(242,122,53,0.28)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#e86f2a] hover:shadow-[0_12px_26px_rgba(242,122,53,0.34)] active:translate-y-0 active:scale-[0.98]; }
 .tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-full border border-[#c9bca5] bg-transparent px-6 py-3 text-sm font-bold text-[#142746] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#142746] hover:bg-white/60 active:translate-y-0 active:scale-[0.98]; }

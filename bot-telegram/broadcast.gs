@@ -111,8 +111,21 @@ function hhmmToMinutes_(v) {
   return m ? (Number(m[1]) * 60 + Number(m[2])) : null;
 }
 
+function tickGuardActive_() {
+  // Deteksi "budget" Telegram: belum dikirim hari ini sama sekali.
+  try {
+    var props = PropertiesService.getScriptProperties();
+    return String(props.getProperty("AUTO_BROADCAST_TICK_GUARD") || "") !== "1";
+  } catch (e) { return true; }
+}
+
 function autoBroadcastTick() {
   cleanupExtraTriggersOnce_();
+  // Guard: tidak pernah kirim lebih dari sekali per hari.
+  if (!tickGuardActive_()) {
+    Logger.log('autoBroadcastTick skipped: guard sudah kirim hari ini');
+    return { ok: true, skipped: 'tick_guard' };
+  }
   var lock = LockService.getScriptLock();
   try {
     if (!lock.tryLock(5000)) return { ok: true, skipped: 'locked' };
@@ -137,9 +150,14 @@ function autoBroadcastTick() {
     if (String(props.getProperty('AUTO_BROADCAST_LAST_DATE') || '') === now.date) {
       return { ok: true, skipped: 'already_sent_today_props' };
     }
+    if (!tickGuardActive_()) {
+      return { ok: true, skipped: 'tick_guard_already_sent_today' };
+    }
 
-    // Tandai SEBELUM mengirim agar trigger per menit tidak pernah mengirim ulang saat error/timeout.
+    // Tandai SEBELUM mengirim agar trigger per menit tidak pernah mengirim ulang
+    // saat error/timeout, dan bikin guard global (tidak kirim ulang hari ini).
     props.setProperty('AUTO_BROADCAST_LAST_DATE', now.date);
+    props.setProperty('AUTO_BROADCAST_TICK_GUARD', '1');
     upsertPromo({ autoBroadcastLastDate: now.date });
 
     var template = null;
