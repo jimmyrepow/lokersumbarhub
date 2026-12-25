@@ -5,20 +5,30 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
 import type { WebsiteSettings } from "@/lib/types";
 
-export function AdminSettingsForm({ initial }: { initial: WebsiteSettings }) {
+export function AdminSettingsForm({ initial, initialManifest }: { initial: WebsiteSettings; initialManifest?: Record<string, unknown> }) {
   const { toast } = useToast();
   const router = useRouter();
   const [form, setForm] = useState(initial);
+  const [manifestText, setManifestText] = useState(() => JSON.stringify(initialManifest ?? {}, null, 2));
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    let webManifest: Record<string, unknown>;
+    try {
+      const parsed: unknown = JSON.parse(manifestText);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Manifest harus berupa objek JSON.");
+      webManifest = parsed as Record<string, unknown>;
+    } catch (err) {
+      toast(err instanceof Error ? `Manifest tidak valid: ${err.message}` : "Manifest tidak valid.", "error");
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, webManifest }),
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error);
@@ -79,6 +89,20 @@ export function AdminSettingsForm({ initial }: { initial: WebsiteSettings }) {
             Mode perawatan (maintenance)
           </label>
         </div>
+      </div>
+      <div className="card-base p-6">
+        <h2 className="font-heading text-base font-bold text-brand-navy">Web App Manifest (Tersimpan di Database)</h2>
+        <p className="mt-1 text-xs text-ink-secondary">
+          Disajikan dinamis melalui <code>/manifest.webmanifest</code> dan <code>/manifest.json</code>. Path relatif seperti <code>/icons/icon-192.png</code> akan otomatis disesuaikan dengan domain situs saat disajikan.
+        </p>
+        <textarea
+          rows={12}
+          value={manifestText}
+          onChange={(e) => setManifestText(e.target.value)}
+          spellCheck={false}
+          className="input-base mt-3 font-mono text-xs resize-y"
+          aria-label="JSON Web App Manifest"
+        />
       </div>
       <div className="flex justify-end">
         <button type="submit" disabled={busy} className="btn-primary px-8">{busy ? "Menyimpan…" : "Simpan Pengaturan"}</button>

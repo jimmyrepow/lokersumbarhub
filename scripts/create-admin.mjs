@@ -67,6 +67,44 @@ function reassignUserId(db, from, to) {
   for (const item of db.adminLogs || []) if (item.adminId === from) item.adminId = to;
 }
 
+function defaultWebManifest() {
+  return {
+    name: "SUMBARHUB — Platform Informasi dan Layanan Sumatera Barat",
+    short_name: "SUMBARHUB",
+    description: "Satu tempat untuk menemukan peluang karier (LokerSumbarHub) dan dukungan akademik serta layanan kreatif (TugasKawan) di Sumatera Barat.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#FFFFFF",
+    theme_color: "#1255A0",
+    lang: "id",
+    dir: "ltr",
+    categories: ["business", "jobs", "productivity"],
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
+    ],
+    shortcuts: [
+      { name: "LokerSumbarHub", short_name: "Loker", url: "/loker", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "TugasKawan", short_name: "TugasKawan", url: "/tugaskawan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Cari Lowongan", short_name: "Lowongan", url: "/lowongan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Artikel Karier", short_name: "Artikel", url: "/artikel", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    ],
+  };
+}
+
+function ensureWebManifest(db) {
+  const current = db.webManifest;
+  if (!current || typeof current !== "object" || Array.isArray(current)) {
+    db.webManifest = defaultWebManifest();
+    return true;
+  }
+  return false;
+}
+
 function ensureSingleAdminUser(db) {
   let changed = false;
   const users = Array.isArray(db.users) ? db.users : [];
@@ -159,12 +197,13 @@ async function main() {
     const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
     if (row && row.data && typeof row.data === "object" && Array.isArray(row.data.users)) {
       const data = structuredClone(row.data);
-      if (ensureSingleAdminUser(data)) {
+      const changed = ensureSingleAdminUser(data) || ensureWebManifest(data);
+      if (changed) {
         await prisma.lokerStore.update({
           where: { id: "default" },
           data: { data, version: row.version + 1 },
         });
-        console.log("LokerSumbarHub (remote): akun disatukan menjadi admin.");
+        console.log("LokerSumbarHub (remote): akun/manifest disatukan di database.");
       } else {
         console.log("LokerSumbarHub (remote): sudah sesuai.");
       }
@@ -174,11 +213,11 @@ async function main() {
 
     if (existsSync(LOCAL_DB_FILE)) {
       const db = JSON.parse(readFileSync(LOCAL_DB_FILE, "utf8"));
-      if (ensureSingleAdminUser(db)) {
+      if (ensureSingleAdminUser(db) || ensureWebManifest(db)) {
         const tmp = `${LOCAL_DB_FILE}.${process.pid}.tmp`;
         writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
         renameSync(tmp, LOCAL_DB_FILE);
-        console.log("LokerSumbarHub (lokal): akun disatukan menjadi admin.");
+        console.log("LokerSumbarHub (lokal): akun/manifest disatukan di database.");
       } else {
         console.log("LokerSumbarHub (lokal): sudah sesuai.");
       }

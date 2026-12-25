@@ -17,13 +17,10 @@ function normalizeHandle(value) {
 }
 
 function isTelegramSafeUrl(url) {
-  if (!/^https?:\/\//i.test(url)) return false;
-  try {
-    var host = new URL(url).hostname;
-    return ["localhost", "127.0.0.1", "0.0.0.0", "::1"].indexOf(host) === -1;
-  } catch (e) {
-    return false;
-  }
+  if (!/^https?:\/\//i.test(String(url || ""))) return false;
+  var parsed = parseHttpUrl_(url);
+  if (!parsed) return false;
+  return ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"].indexOf(parsed.hostname) === -1;
 }
 
 function normalizeWhatsapp(value) {
@@ -46,15 +43,12 @@ function normalizeInstagramUrl(value) {
   var withProtocol = /^https?:\/\//i.test(raw)
     ? raw
     : "https://www.instagram.com/" + raw.replace(/^@/, "").replace(/^instagram\.com\//i, "") + "/";
-  try {
-    var url = new URL(withProtocol);
-    if (!/instagram\.com$/i.test(url.hostname) && !/\.instagram\.com$/i.test(url.hostname)) return CFG.DEFAULT_INSTAGRAM_URL;
-    url.protocol = "https:";
-    if (url.pathname.charAt(url.pathname.length - 1) !== "/") url.pathname += "/";
-    return url.toString();
-  } catch (e) {
-    return CFG.DEFAULT_INSTAGRAM_URL;
-  }
+  var parsed = parseHttpUrl_(withProtocol);
+  if (!parsed) return CFG.DEFAULT_INSTAGRAM_URL;
+  if (!/instagram\.com$/i.test(parsed.hostname) && !/\.instagram\.com$/i.test(parsed.hostname)) return CFG.DEFAULT_INSTAGRAM_URL;
+  var pathname = parsed.pathname || "/";
+  if (pathname.charAt(pathname.length - 1) !== "/") pathname += "/";
+  return "https://www.instagram.com" + pathname;
 }
 
 function cfgFallbackHandle() {
@@ -63,13 +57,10 @@ function cfgFallbackHandle() {
 }
 
 function instagramHandleFromUrl(url) {
-  try {
-    var parsed = new URL(normalizeInstagramUrl(url));
-    var part = parsed.pathname.split("/").filter(Boolean)[0];
-    return part ? "@" + part : cfgFallbackHandle();
-  } catch (e) {
-    return cfgFallbackHandle();
-  }
+  var parsed = parseHttpUrl_(normalizeInstagramUrl(url));
+  if (!parsed) return cfgFallbackHandle();
+  var part = parsed.pathname.split("/").filter(Boolean)[0];
+  return part ? "@" + part : cfgFallbackHandle();
 }
 
 function siteUrlForTelegram(path) {

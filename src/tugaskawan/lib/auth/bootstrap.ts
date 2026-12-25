@@ -1,13 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { ADMIN_PASSWORD, ADMIN_USERNAME } from "@/lib/admin-credentials";
-import { hashPassword, verifyPassword } from "./password";
+import { hashPassword } from "./password";
 
 let bootstrapPromise: Promise<void> | null = null;
 
 async function run(): Promise<void> {
   const admins = await prisma.admin.findMany({
     orderBy: { createdAt: "asc" },
-    select: { id: true, username: true, passwordHash: true },
+    select: { id: true, username: true },
   });
 
   const primary = admins.find((a) => a.username === ADMIN_USERNAME) || admins[0];
@@ -19,17 +19,11 @@ async function run(): Promise<void> {
       select: { id: true },
     });
     primaryId = created.id;
-  } else {
-    const validPassword = await verifyPassword(ADMIN_PASSWORD, primary.passwordHash);
-    if (primary.username !== ADMIN_USERNAME || !validPassword) {
-      await prisma.admin.update({
-        where: { id: primary.id },
-        data: {
-          username: ADMIN_USERNAME,
-          passwordHash: validPassword ? primary.passwordHash : await hashPassword(ADMIN_PASSWORD),
-        },
-      });
-    }
+  } else if (primary.username !== ADMIN_USERNAME) {
+    await prisma.admin.update({
+      where: { id: primary.id },
+      data: { username: ADMIN_USERNAME },
+    });
   }
 
   const extras = admins.filter((a) => a.id !== primaryId).map((a) => a.id);

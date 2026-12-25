@@ -1,4 +1,4 @@
-import { hashPassword, verifyPassword } from "./auth-crypto";
+import { hashPassword } from "./auth-crypto";
 import type { Database, User } from "./types";
 
 export const ADMIN_USERNAME = "admin";
@@ -53,10 +53,6 @@ export function ensureSingleAdminUser(db: Database): boolean {
       primary.verificationToken = null;
       primary.resetToken = null;
       primary.resetTokenExpires = null;
-      changed = true;
-    }
-    if (!verifyPassword(ADMIN_PASSWORD, primary.passwordHash)) {
-      primary.passwordHash = hashPassword(ADMIN_PASSWORD);
       changed = true;
     }
   }

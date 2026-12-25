@@ -2,6 +2,7 @@ import { ARTICLE_CATEGORIES, CATEGORIES, LOCATIONS } from "./constants";
 import type { Article, Company, Database, Job, JobSeekerProfile, User, WebsiteSettings } from "./types";
 import { ADMIN_PASSWORD, ADMIN_USER_ID, ADMIN_USERNAME, ensureSingleAdminUser } from "./admin-credentials";
 import { hashPassword } from "./auth-crypto";
+import { defaultWebManifest } from "./manifest";
 import { slugify } from "./utils";
 
 const now = () => new Date().toISOString();
@@ -716,6 +717,7 @@ export function createSeedDatabase(): Database {
     reports: [],
     adminLogs: [],
     settings,
+    webManifest: defaultWebManifest(),
     searchHistory: {},
   };
   ensureSingleAdminUser(db);

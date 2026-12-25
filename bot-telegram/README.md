@@ -6,7 +6,7 @@ Script ID Apps Script yang dipakai folder ini:
 - `1BzZDSQcioGgGoMdOAz0dugn85OQw575g1pcWU0p6q-DlfXq3azLsvCkO` (lihat `.clasp.json`)
 
 ## Profil Layanan (`BotSetting.BOT_PROFILE`)
-Profil tidak diatur di `.env` atau Script Properties. Ubah nilai key `BOT_PROFILE` di tabel `BotSetting`. Instagram dan WhatsApp TugasKawan ada di key `TUGASKAWAN_INSTAGRAM` dan `TUGASKAWAN_WHATSAPP` pada tabel yang sama; identitas per profil ada di tabel `BotProfileConfig`.
+Identitas aktif wajib dibaca dari Supabase: `BotSetting.BOT_PROFILE` memilih baris di `BotProfileConfig`, yang menjadi sumber brand, path, Instagram, WhatsApp, dan promo awal. Instagram/WhatsApp TugasKawan mengikuti key `TUGASKAWAN_INSTAGRAM` dan `TUGASKAWAN_WHATSAPP` agar sama dengan website. Bot tidak memiliki daftar profil atau teks promo cadangan di kode. Bila setting/profil tidak ada atau Supabase gagal, webhook menolak memproses update dan `setupDiagnose()` menampilkan penyebabnya; bot tidak diam-diam berpindah ke profil lain.
 
 | Nilai | Brand | Halaman Website | Instagram Default |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Profil tidak diatur di `.env` atau Script Properties. Ubah nilai key `BOT_PROFIL
 | `lokersumbarhub` | LokerSumbarHub by SUMBARHUB | `/loker` | `@lokersumbarhub` |
 | `sumbarhub` | SUMBARHUB | `/` | `@tugaskawan.id` |
 
-Fallback promo/Instagram/WhatsApp dari profil hanya dipakai bila baris `BotPromo` di database belum ada. Setelah itu semua teks promo, CTA, Instagram, dan WhatsApp dikelola dari database (web admin / menu bot).
+`BotPromo` adalah konfigurasi aktif yang dibaca oleh bot dan dikelola melalui web admin/menu bot. Jika baris tersebut belum ada, bot membuatnya sekali dari `BotProfileConfig` di Supabase; jika pembacaan atau penyimpanan gagal, operasi dilaporkan gagal dan tidak memakai konfigurasi lokal.
 
 ## Fitur
 - `/start` promo publik + tombol WhatsApp/Instagram/Chat ID.
@@ -51,6 +51,11 @@ Fallback promo/Instagram/WhatsApp dari profil hanya dipakai bila baris `BotPromo
    - `setupSetWebhook()` (pasang webhook Telegram)
    - `setupWebhookInfo()` (pastikan webhook aktif)
    - `setupInstallAutoBroadcastTrigger()` (pasang trigger siaran harian)
+
+## Database
+- Jalankan `npm run db:deploy` untuk menerapkan migrasi Prisma, termasuk memastikan setting profil serta baris awal `BotPromo` dan memperbarui data promo lama yang masih berlabel KawanNugas.
+- Jangan membuat `BotSetting` atau `BotProfileConfig` secara manual dari kode bot. Migrasi menyediakan profil awal; perubahan teks promo dan kanal aktif dilakukan di web admin atau menu bot.
+- `SITE_URL` tetap merupakan URL origin untuk membentuk tautan absolut. Profil, kontak, dan isi promo berasal dari Supabase.
 
 ## Perintah Bot
 - Publik: `/start`, `/chatid`

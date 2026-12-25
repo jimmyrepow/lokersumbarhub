@@ -5,6 +5,7 @@ import { isRemoteDb } from "./db-mode";
 import { prisma } from "./prisma";
 import { createSeedDatabase } from "./seed";
 import { ensureSingleAdminUser } from "./admin-credentials";
+import { defaultWebManifest, sanitizeWebManifest } from "./manifest";
 import { saveResumeFile } from "./resume-storage";
 import type { Database } from "./types";
 
@@ -30,9 +31,14 @@ function isValidDatabase(parsed: unknown): parsed is Database {
 function prepare(db: Database): Database {
   if (!Array.isArray(db.resumes)) db.resumes = [];
   const adminChanged = ensureSingleAdminUser(db);
+  let manifestChanged = false;
+  if (!sanitizeWebManifest(db.webManifest)) {
+    db.webManifest = defaultWebManifest();
+    manifestChanged = true;
+  }
   if (!isRemoteDb()) {
     migrateInlineResumes(db);
-    if (adminChanged) persistSync(db);
+    if (adminChanged || manifestChanged) persistSync(db);
   }
   return db;
 }
@@ -64,7 +70,13 @@ async function loadRemote(): Promise<Database> {
   const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
   if (row && isValidDatabase(row.data)) {
     const data = structuredClone(row.data) as Database;
-    if (ensureSingleAdminUser(data)) {
+    const adminChanged = ensureSingleAdminUser(data);
+    let manifestChanged = false;
+    if (!sanitizeWebManifest(data.webManifest)) {
+      data.webManifest = defaultWebManifest();
+      manifestChanged = true;
+    }
+    if (adminChanged || manifestChanged) {
       const version = row.version + 1;
       await prisma.lokerStore.update({
         where: { id: "default" },

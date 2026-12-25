@@ -10,9 +10,9 @@ type PageSectionProps = {
 export function PageSection({ id, tone = "default", className = "", children }: PageSectionProps) {
   const toneClass =
     tone === "cream"
-      ? "bg-[#F7EBD2]"
+      ? "tk-section-soft"
       : tone === "header"
-        ? "border-b border-[#e6dcc8] bg-[#F7EBD2]"
+        ? "tk-section-header border-b"
         : "";
   const padding = tone === "header" ? "py-16" : "py-20";
 

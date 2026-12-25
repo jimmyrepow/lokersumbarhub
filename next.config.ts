@@ -41,14 +41,14 @@ const nextConfig: NextConfig = {
         source: "/manifest.webmanifest",
         headers: [
           { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
-          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=60, stale-while-revalidate=300" },
         ],
       },
       {
         source: "/manifest.json",
         headers: [
           { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
-          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=60, stale-while-revalidate=300" },
         ],
       },
       {

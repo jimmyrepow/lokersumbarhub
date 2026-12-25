@@ -1,9 +1,21 @@
 // Akses data Supabase (tabel Prisma) untuk bot Apps Script.
 
+function promoMessageWithWebsiteUrl_(message) {
+  var site = String(CFG.SITE_URL || "").replace(/\/+$/, "");
+  return String(message || "").replace(/(Website\s*:\s*)\/([A-Za-z0-9/_-]*)/gi, function (_, label, path) {
+    return label + site + "/" + String(path || "").replace(/^\/+/, "");
+  });
+}
+
 function getPromo() {
   var res = sbSelect("BotPromo", "select=*&id=eq.default&limit=1");
-  if (res.ok && Array.isArray(res.data) && res.data[0]) return res.data[0];
-  // buat default bila belum ada
+  if (!res.ok) throw new Error("Gagal membaca konfigurasi BotPromo: " + res.error);
+  if (Array.isArray(res.data) && res.data[0]) {
+    return Object.assign({}, res.data[0], { message: promoMessageWithWebsiteUrl_(res.data[0].message) });
+  }
+  if (!CFG.DEFAULT_PROMO || !CFG.DEFAULT_INSTAGRAM_URL || !CFG.DEFAULT_WHATSAPP) {
+    throw new Error("Profil bot dari Supabase belum lengkap; BotPromo tidak dapat dibuat.");
+  }
   var payload = {
     id: "default",
     message: CFG.DEFAULT_PROMO,
@@ -18,8 +30,11 @@ function getPromo() {
     updatedAt: nowIso()
   };
   var up = sbUpsert("BotPromo", payload, "id");
-  if (up.ok && Array.isArray(up.data) && up.data[0]) return up.data[0];
-  return payload;
+  if (!up.ok) throw new Error("Gagal membuat konfigurasi BotPromo: " + up.error);
+  if (!Array.isArray(up.data) || !up.data[0]) {
+    throw new Error("Supabase tidak mengembalikan BotPromo setelah upsert.");
+  }
+  return Object.assign({}, up.data[0], { message: promoMessageWithWebsiteUrl_(up.data[0].message) });
 }
 
 function upsertPromo(patch) {
@@ -28,7 +43,11 @@ function upsertPromo(patch) {
   // hapus field yang tidak ada di tabel
   delete payload.createdAt;
   var res = sbUpsert("BotPromo", payload, "id");
-  return res.ok ? (Array.isArray(res.data) ? res.data[0] : payload) : null;
+  if (!res.ok) throw new Error("Gagal memperbarui konfigurasi BotPromo: " + res.error);
+  if (!Array.isArray(res.data) || !res.data[0]) {
+    throw new Error("Supabase tidak mengembalikan BotPromo setelah pembaruan.");
+  }
+  return res.data[0];
 }
 
 function promoChannels(promo) {

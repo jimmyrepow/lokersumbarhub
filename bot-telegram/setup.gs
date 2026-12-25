@@ -4,7 +4,12 @@ function setupSetWebhook() {
   var missing = cfgMissing();
   if (missing.length) throw new Error("Config belum lengkap: " + missing.join(", "));
   var webAppUrl = getWebAppUrl_();
-  if (!webAppUrl) throw new Error("Isi Script Property WEBAPP_URL dengan URL Web App deployment (/exec).");
+  if (!webAppUrl) {
+    throw new Error("URL Web App (/exec) tidak ditemukan. Deploy sebagai Web app (Execute as: Me, Who has access: Anyone) lalu jalankan setupSetWebhook() lagi.");
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:[?#]|$)/.test(webAppUrl)) {
+    throw new Error("URL webhook harus URL deployment /exec yang publik, bukan /dev: " + webAppUrl);
+  }
   var url = webAppUrl;
   if (CFG.WEBHOOK_SECRET) {
     url += (url.indexOf("?") === -1 ? "?" : "&") + "secret=" + encodeURIComponent(CFG.WEBHOOK_SECRET);
@@ -12,9 +17,15 @@ function setupSetWebhook() {
   var res = tgCall("setWebhook", {
     url: url,
     allowed_updates: ["message", "edited_message", "channel_post", "callback_query", "my_chat_member"],
-    drop_pending_updates: false
+    drop_pending_updates: true
   });
-  Logger.log(JSON.stringify(res));
+  Logger.log("setWebhook: " + JSON.stringify(res));
+  if (!res.ok) throw new Error("Gagal setWebhook: " + res.desc);
+  var info = setupWebhookInfo();
+  var actual = (info && info.ok && info.result && info.result.url) ? String(info.result.url) : "";
+  if (actual !== url) {
+    throw new Error("Webhook tidak sesuai setelah setWebhook. Aktual: " + actual);
+  }
   return res;
 }
 
@@ -64,8 +75,13 @@ function setupDiagnose() {
     webAppUrl: getWebAppUrl_(),
     scriptId: ScriptApp.getScriptId(),
     hasToken: !!CFG.TOKEN,
-    hasSupabase: !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY)
+    hasSupabase: !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY),
+    profileError: CFG.PROFILE_ERROR || null
   };
+  if (out.missingConfig.length) {
+    Logger.log(JSON.stringify(out, null, 2));
+    return out;
+  }
   out.getMe = setupBotInfo();
   out.webhookInfo = setupWebhookInfo();
   var promo = getPromo();
@@ -108,14 +124,20 @@ function setupTestSendStart() {
 }
 
 function getWebAppUrl_() {
-  var prop = PropertiesService.getScriptProperties().getProperty("WEBAPP_URL");
-  if (prop) return String(prop).trim();
+  var props = PropertiesService.getScriptProperties();
+  var prop = String(props.getProperty("WEBAPP_URL") || "").trim();
+  if (prop && /\/exec(?:[?#]|$)/.test(prop)) return prop;
+  // URL /dev hanya bisa dibuka pemilik (Telegram dapat 401 Unauthorized).
+  // Abaikan /dev dan pakai URL deployment aktif dari Apps Script.
   try {
-    var url = ScriptApp.getService().getUrl();
-    return url ? String(url).trim() : "";
-  } catch (e) {
-    return "";
-  }
+    var url = String(ScriptApp.getService().getUrl() || "").trim();
+    if (url && /\/exec(?:[?#]|$)/.test(url)) {
+      try { props.setProperty("WEBAPP_URL", url); } catch (eSet) {}
+      return url;
+    }
+    if (url) return url;
+  } catch (e) {}
+  return prop;
 }
 
 function setupCleanupLegacyTriggers() {

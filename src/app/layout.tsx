@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
-import { ManifestGuard } from "@/components/seo/manifest-guard";
 import { ToastProvider } from "@/components/ui/toast";
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, METADATA_BASE, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
@@ -85,9 +84,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${plusJakartaSans.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${inter.variable} ${plusJakartaSans.variable} ${spaceGrotesk.variable}`}
+    >
       <head>
-        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("tugaskawan-theme");if(t==="light"||t==="dark")document.documentElement.dataset.tkTheme=t}catch{}`,
+          }}
+        />
       </head>
       <body className="min-h-screen flex flex-col">
         <a
@@ -97,7 +105,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Lewati ke konten utama
         </a>
         <ToastProvider>{children}</ToastProvider>
-        <ManifestGuard />
         <PwaRegister />
       </body>
     </html>

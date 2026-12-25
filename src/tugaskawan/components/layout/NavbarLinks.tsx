@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { links } from "@/tugaskawan/config/links";
 import { buildNavItems, type NavItem, type NavLink } from "@/tugaskawan/config/navigation";
 import type { SiteConfig } from "@/tugaskawan/config/site";
+import { ThemeToggle } from "@/tugaskawan/components/layout/ThemeToggle";
 
 function basePath(href: string): string {
   return href.split("#")[0];
@@ -172,6 +173,10 @@ export function NavbarLinks({
           </div>
         );
       })}
+
+      <div className="mt-2 flex justify-end px-3 lg:mt-0 lg:px-1">
+        <ThemeToggle />
+      </div>
 
       <Link
         href={links.consultation}

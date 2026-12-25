@@ -7,45 +7,26 @@ const { createClient } = require("@supabase/supabase-js");
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
-const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 // Admin utama di DB (BotAdmin). ENV hanya fallback darurat bila DB kosong/error.
 const ENV_ADMIN_IDS = (process.env.ADMIN_CHAT_IDS || process.env.TELEGRAM_CHAT_ID || "")
   .split(",")
   .map((id) => id.trim())
   .filter((id) => /^\d{5,20}$/.test(id));
 const BUCKET = "uploads";
-const DEFAULT_INSTAGRAM_URL = "https://www.instagram.com/kawannugas.id/";
-const DEFAULT_WHATSAPP = "083186076296";
-
-const DEFAULT_PROMO = [
-  "📚 KAWANNUGAS — Bantuan Akademik & Layanan Digital 📍 Padang & Sumatera Barat",
-  "",
-  "Butuh pendampingan makalah, PPT, olah data, atau desain? KawanNugas siap bantu lewat konsultasi, penyuntingan, dan bantuan teknis yang rapi, jelas, dan tepat waktu ✨",
-  "",
-  "📌 Layanan Pendampingan:",
-  "• Konsultasi & penyuntingan makalah, skripsi, jurnal, esai, KTI, laporan",
-  "• Desain & penyempurnaan PPT, modul ajar, resume",
-  "• Olah data SPSS/Excel & visualisasi hasil",
-  "• Desain grafis, ketik/tulis, dan layanan digital",
-  "• Bantuan teknis website & multimedia",
-  "",
-  "✅ Kenapa KawanNugas:",
-  "• Pendampingan & konsultasi, menjaga integritas akademik",
-  "• Respons cepat, komunikasi jelas",
-  "• Hasil rapi, revisi ramah, privasi terjaga",
-  "• Melayani Padang & seluruh Sumatera Barat",
-  "",
-  "📞 Konsultasi:",
-  "WhatsApp : wa.me/6283186076296",
-  "Instagram : @kawannugas.id (https://www.instagram.com/kawannugas.id/)",
-  "",
-  "🕖 OPEN : 07.00 - 23.00 WIB"
-].join("\n");
+let ACTIVE_PROFILE = "";
+let PROFILE_BRAND = "";
+let PROFILE_SHORT_BRAND = "";
+let PROFILE_PATH = "";
+let DEFAULT_INSTAGRAM_URL = "";
+let DEFAULT_WHATSAPP = "";
+let DEFAULT_PROMO = "";
 
 const missingConfig = [
   !TOKEN && "TELEGRAM_BOT_TOKEN",
   !SUPABASE_URL && "SUPABASE_URL atau NEXT_PUBLIC_SUPABASE_URL",
   !SERVICE_KEY && "SUPABASE_SERVICE_ROLE_KEY atau SUPABASE_SECRET_KEY",
+  !SITE_URL && "SITE_URL atau NEXT_PUBLIC_SITE_URL",
 ].filter(Boolean);
 
 if (missingConfig.length) {
@@ -56,6 +37,75 @@ if (missingConfig.length) {
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+
+function profileInstagramUrl(value) {
+  const raw = String(value ?? "").trim();
+  const match = raw.match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?$/i);
+  const handle = match ? match[1] : raw.replace(/^@/, "");
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+    throw new Error("Instagram BotProfileConfig tidak valid.");
+  }
+  return `https://www.instagram.com/${handle}/`;
+}
+
+function profileWhatsapp(value) {
+  let digits = String(value ?? "").replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+  if (!/^\d{8,15}$/.test(digits)) {
+    throw new Error("WhatsApp BotProfileConfig tidak valid.");
+  }
+  return digits;
+}
+
+async function loadBotProfileConfig() {
+  if (!/^https:\/\//i.test(SITE_URL) || !isTelegramSafeUrl(SITE_URL)) {
+    throw new Error("SITE_URL harus berupa origin website HTTPS publik.");
+  }
+  const { data: settingsRows, error: settingsError } = await supabase
+    .from("BotSetting")
+    .select("key,value")
+    .in("key", ["BOT_PROFILE", "TUGASKAWAN_INSTAGRAM", "TUGASKAWAN_WHATSAPP"]);
+  if (settingsError) throw new Error(`Gagal membaca BotSetting: ${settingsError.message}`);
+  const settings = Object.fromEntries((settingsRows || []).map((row) => [row.key, String(row.value ?? "").trim()]));
+  const profile = String(settings.BOT_PROFILE || "").toLowerCase();
+  if (!/^[a-z0-9_-]{1,50}$/.test(profile)) {
+    throw new Error("BotSetting.BOT_PROFILE kosong atau tidak valid.");
+  }
+
+  const { data: row, error: profileError } = await supabase
+    .from("BotProfileConfig")
+    .select("profile,brand,shortBrand,path,instagram,whatsapp,promo")
+    .eq("profile", profile)
+    .maybeSingle();
+  if (profileError) throw new Error(`Gagal membaca BotProfileConfig: ${profileError.message}`);
+  if (!row || row.profile !== profile) {
+    throw new Error(`BotProfileConfig tidak ditemukan untuk profil aktif "${profile}".`);
+  }
+  if (!row.brand?.trim() || !row.shortBrand?.trim() || !row.promo?.trim()) {
+    throw new Error(`BotProfileConfig "${profile}" belum memiliki brand atau promo.`);
+  }
+  if (!/^\/[A-Za-z0-9/_-]*$/.test(String(row.path || ""))) {
+    throw new Error(`BotProfileConfig "${profile}" memiliki path website yang tidak valid.`);
+  }
+
+  const instagram = profile === "tugaskawan" && settings.TUGASKAWAN_INSTAGRAM
+    ? settings.TUGASKAWAN_INSTAGRAM
+    : row.instagram;
+  const whatsapp = profile === "tugaskawan" && settings.TUGASKAWAN_WHATSAPP
+    ? settings.TUGASKAWAN_WHATSAPP
+    : row.whatsapp;
+  ACTIVE_PROFILE = profile;
+  PROFILE_BRAND = row.brand.trim();
+  PROFILE_SHORT_BRAND = row.shortBrand.trim();
+  PROFILE_PATH = row.path;
+  DEFAULT_INSTAGRAM_URL = profileInstagramUrl(instagram);
+  DEFAULT_WHATSAPP = profileWhatsapp(whatsapp);
+  DEFAULT_PROMO = row.promo.trim().replace(
+    /(Website\s*:\s*)\/[A-Za-z0-9/_-]*/i,
+    `$1${SITE_URL}${PROFILE_PATH}`,
+  );
+}
 
 const pendingReview = new Map();
 const pendingAction = new Map();
@@ -340,9 +390,10 @@ function instagramHandleFromUrl(url) {
   try {
     const parsed = new URL(normalizeInstagramUrl(url));
     const part = parsed.pathname.split("/").filter(Boolean)[0];
-    return part ? "@" + part : "@kawannugas.id";
+    return part ? "@" + part : "";
   } catch {
-    return "@kawannugas.id";
+    const fallback = DEFAULT_INSTAGRAM_URL.split("/").filter(Boolean).pop();
+    return fallback ? "@" + fallback : "";
   }
 }
 
@@ -488,7 +539,7 @@ async function handleMenu(ctx, messageId = null) {
   await showScreen(
     ctx,
     messageId,
-    "🛠 Menu Admin KawanNugas\n\nPilih tombol di bawah. Semua perintah /slash tetap tersedia, dan balasan otomatis mengikuti topik grup tempat Anda menekan tombol.",
+    `🛠 Menu Admin ${PROFILE_SHORT_BRAND}\n\nPilih tombol di bawah. Semua perintah /slash tetap tersedia, dan balasan otomatis mengikuti topik grup tempat Anda menekan tombol.`,
     menuKeyboard(),
   );
   await setReplyKeyboard(ctx, true);
@@ -598,7 +649,7 @@ async function addAdminChat(ctx, rest) {
   if (chatId) {
     await send(
       makeContext({ id: Number(chatId), type: "private" }),
-      "✅ Anda sekarang admin bot KawanNugas. Tekan 📊 Menu atau ketik /menu untuk mulai.",
+      `✅ Anda sekarang admin bot ${PROFILE_SHORT_BRAND}. Tekan 📊 Menu atau ketik /menu untuk mulai.`,
     ).catch(() => undefined);
   }
   return {
@@ -1253,8 +1304,8 @@ async function handleCallback(cq) {
     const prompts = {
       promo_text: "✏️ Kirim teks promosi baru (10–3000 karakter):",
       promo_url: "🔗 Kirim URL tombol CTA publik (http/https), atau '-' untuk reset:",
-      promo_wa: "📱 Kirim nomor WhatsApp admin, contoh: 083186076296",
-      promo_ig: "📍 Kirim URL Instagram, contoh: https://www.instagram.com/kawannugas.id/",
+      promo_wa: `📱 Kirim nomor WhatsApp admin, contoh: ${DEFAULT_WHATSAPP}`,
+      promo_ig: `📍 Kirim URL Instagram, contoh: ${DEFAULT_INSTAGRAM_URL}`,
       admin_add: "➕ Kirim @username atau Chat ID admin baru, contoh: @jimmyyran",
       admin_remove: "➖ Kirim Chat ID atau @username admin yang ingin dihapus:",
       request: "📝 Kirim: Nama Klien | Kontak (WA/IG/Telegram)",
@@ -1324,7 +1375,7 @@ async function handleRequest(ctx, text) {
     return send(ctx, "Format: /request Nama Klien | Kontak (WA/IG/Telegram)");
   }
   const token = randomBytes(16).toString("hex");
-  const message = `Halo ${clientName}! Boleh minta review singkat untuk layanan KawanNugas? Terima kasih 🙏`;
+  const message = `Halo ${clientName}! Boleh minta review singkat untuk layanan ${PROFILE_SHORT_BRAND}? Terima kasih 🙏`;
   const { data, error } = await supabase
     .from("ReviewRequest")
     .insert({ token, clientName, contact, channel: "telegram", message, status: "SENT", sentAt: new Date().toISOString() })
@@ -1420,7 +1471,7 @@ async function handleUpdate(update) {
         await send(
           ctx,
           [
-            "👋 Bot KawanNugas aktif di grup ini.",
+            `👋 Bot ${PROFILE_SHORT_BRAND} aktif di grup ini.`,
             "Kirim /start atau /chatid di tiap topik agar topik tercatat sebagai target siaran.",
             "Admin bisa buka panel lewat /menu lalu pilih 📑 Topik.",
           ].join("\n"),
@@ -1483,7 +1534,7 @@ async function handleUpdate(update) {
   if (!admin) {
     if (!isPrivate) return;
     const promo = await getPromo();
-    return send(ctx, "Kirim /start untuk info layanan KawanNugas, atau klik tombol di bawah.", {
+    return send(ctx, `Kirim /start untuk info layanan ${PROFILE_SHORT_BRAND}, atau klik tombol di bawah.`, {
       reply_markup: publicPromoKeyboard(promo),
     });
   }
@@ -1558,6 +1609,7 @@ async function refreshGroupTitles() {
 }
 
 async function main() {
+  await loadBotProfileConfig();
   const me = await telegram("getMe");
   botUsername = me.username;
   const webhook = await telegram("getWebhookInfo");
@@ -1569,7 +1621,7 @@ async function main() {
   await syncEnvAdmins();
   await refreshGroupTitles().catch(() => undefined);
   const admins = await getAdminChatIds();
-  console.log(`Bot aktif: @${botUsername} (${admins.length} admin terdaftar)`);
+  console.log(`Bot aktif: @${botUsername} · ${PROFILE_BRAND} (${admins.length} admin terdaftar)`);
   await startupPing();
 
   let offset = 0;

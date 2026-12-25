@@ -54,9 +54,9 @@ const services = [
     cta: "Lihat layanan",
     points: ["Konsultasi & penyuntingan akademik", "PPT, desain & olah data", "Portfolio dan formulir konsultasi"],
     icon: GraduationCap,
-    visual: "from-[#FFF5DF] to-[#FDE7BE]",
-    chip: "bg-[#FFE7C2] text-[#B4470F]",
-    button: "btn-orange",
+    visual: "from-brand-soft to-brand-pale",
+    chip: "bg-white text-brand-primary",
+    button: "btn-primary",
   },
 ] as const;
 
@@ -100,14 +100,14 @@ export default function HubHomePage() {
                         <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${service.chip}`}>
                           {service.eyebrow}
                         </span>
-                        <h2 className={`mt-4 font-heading text-2xl font-extrabold sm:text-3xl ${service.name === "TugasKawan" ? "text-[#142746]" : "text-white"}`}>
+                        <h2 className={`mt-4 font-heading text-2xl font-extrabold sm:text-3xl ${service.name === "TugasKawan" ? "text-brand-navy" : "text-white"}`}>
                           {service.name}
                         </h2>
-                        <p className={`mt-1 text-sm font-semibold ${service.name === "TugasKawan" ? "text-[#B4470F]" : "text-brand-light"}`}>
+                        <p className={`mt-1 text-sm font-semibold ${service.name === "TugasKawan" ? "text-brand-primary" : "text-brand-light"}`}>
                           {service.tagline}
                         </p>
                       </div>
-                      <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${service.name === "TugasKawan" ? "bg-[#F27A35] text-[#142746]" : "bg-white/15 text-white"}`}>
+                      <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${service.name === "TugasKawan" ? "bg-brand-primary text-white" : "bg-white/15 text-white"}`}>
                         <Icon className="h-7 w-7" />
                       </div>
                     </div>

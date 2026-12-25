@@ -115,42 +115,96 @@ input[type="radio"] {
 
 /* Identitas terpisah untuk modul TugasKawan (TugasKawan by SUMBARHUB) */
 .tk-scope {
-  --tk-bg: #FFF5DF;
-  --tk-bg-soft: #F7EBD2;
-  --tk-ink: #142746;
-  --tk-muted: #5F6B7A;
-  --tk-line: #D9CEBB;
-  --tk-accent: #F27A35;
-  --tk-accent-2: #FFC83D;
+  --tk-bg: #F5F7FA;
+  --tk-bg-soft: #EAF3FC;
+  --tk-surface: #FFFFFF;
+  --tk-surface-raised: #FFFFFF;
+  --tk-ink: #172B4D;
+  --tk-muted: #64748B;
+  --tk-line: #E5EAF1;
+  --tk-accent: #1255A0;
+  --tk-accent-hover: #102D5C;
+  --tk-accent-contrast: #FFFFFF;
+  --tk-success: #1F7A44;
+  --tk-danger: #B33A2B;
+  --tk-hero-gradient: linear-gradient(180deg, #F5F9FF 0%, #EAF3FC 100%);
   background: var(--tk-bg);
   color: var(--tk-ink);
+  color-scheme: light;
   font-family: var(--font-inter), "Plus Jakarta Sans", system-ui, sans-serif;
   overflow-x: clip;
   overflow-clip-margin: 0;
 }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tk-theme]) .tk-scope {
+    --tk-bg: #0F172A;
+    --tk-bg-soft: #172B4D;
+    --tk-surface: #1E293B;
+    --tk-surface-raised: #26354A;
+    --tk-ink: #E2E8F0;
+    --tk-muted: #A3B2C7;
+    --tk-line: #334155;
+    --tk-accent: #60A5FA;
+    --tk-accent-hover: #93C5FD;
+    --tk-accent-contrast: #0F172A;
+    --tk-success: #86EFAC;
+    --tk-danger: #FCA5A5;
+    --tk-hero-gradient: linear-gradient(180deg, #172B4D 0%, #0F172A 100%);
+    color-scheme: dark;
+  }
+}
+
+html[data-tk-theme="light"] .tk-scope {
+  color-scheme: light;
+}
+
+html[data-tk-theme="dark"] .tk-scope {
+  --tk-bg: #0F172A;
+  --tk-bg-soft: #172B4D;
+  --tk-surface: #1E293B;
+  --tk-surface-raised: #26354A;
+  --tk-ink: #E2E8F0;
+  --tk-muted: #A3B2C7;
+  --tk-line: #334155;
+  --tk-accent: #60A5FA;
+  --tk-accent-hover: #93C5FD;
+  --tk-accent-contrast: #0F172A;
+  --tk-success: #86EFAC;
+  --tk-danger: #FCA5A5;
+  --tk-hero-gradient: linear-gradient(180deg, #172B4D 0%, #0F172A 100%);
+  color-scheme: dark;
+}
+
 .tk-scope::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(20, 39, 70, 0.035) 1px, transparent 1px);
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
   background-size: 18px 18px;
+  opacity: 0.035;
 }
 .tk-scope .font-display { font-family: var(--font-space-grotesk), var(--font-plus-jakarta-sans), system-ui, sans-serif; }
 .tk-scope h1, .tk-scope h2, .tk-scope h3, .tk-scope h4, .tk-scope h5, .tk-scope h6 { font-family: var(--font-space-grotesk), var(--font-plus-jakarta-sans), system-ui, sans-serif; }
 .tk-scope .container-shell { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-6 lg:px-8; }
-.tk-scope .section-label { @apply inline-flex items-center gap-3 text-[12px] font-bold tracking-[0.22em] text-[#B4470F] uppercase; }
-.tk-scope .section-label::before { content: ""; @apply inline-block h-[2px] w-8 rounded-full bg-[#F27A35]; }
-.tk-scope .section-title { @apply text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em] text-[#142746]; font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
-.tk-scope .section-desc { @apply mt-4 max-w-2xl text-[16px] leading-7 text-[#4b5a70]; }
-.tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-full bg-[#F27A35] px-6 py-3 text-sm font-bold text-[#142746] shadow-[0_8px_20px_rgba(242,122,53,0.28)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#e86f2a] hover:shadow-[0_12px_26px_rgba(242,122,53,0.34)] active:translate-y-0 active:scale-[0.98]; }
-.tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-full border border-[#c9bca5] bg-transparent px-6 py-3 text-sm font-bold text-[#142746] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#142746] hover:bg-white/60 active:translate-y-0 active:scale-[0.98]; }
-.tk-scope .card { @apply rounded-2xl border border-[var(--tk-line)] bg-white/80 backdrop-blur-[2px] shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out; }
-.tk-scope .card-hover { @apply hover:-translate-y-1 hover:border-[#c9bca5] hover:shadow-soft; }
-.tk-scope .input { @apply w-full rounded-xl border border-[#d8ccb6] bg-[#fffaf0] px-4 py-3 text-[15px] text-[#142746] outline-none transition-all duration-200 placeholder:text-[#8a93a1] focus:border-[#F27A35] focus:ring-4 focus:ring-[#F27A35]/10; }
-.tk-scope .label { @apply mb-1.5 block text-sm font-semibold text-[#142746]; }
-.tk-scope input[type="checkbox"], .tk-scope input[type="radio"] { accent-color: #F27A35; }
+.tk-scope .section-label { @apply inline-flex items-center gap-3 text-[12px] font-bold tracking-[0.22em] uppercase; color: var(--tk-accent); }
+.tk-scope .section-label::before { content: ""; @apply inline-block h-[2px] w-8 rounded-full; background: var(--tk-accent); }
+.tk-scope .section-title { @apply text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em]; color: var(--tk-ink); font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
+.tk-scope .section-desc { @apply mt-4 max-w-2xl text-[16px] leading-7; color: var(--tk-muted); }
+.tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-[0_8px_20px_rgba(18,85,160,0.22)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(18,85,160,0.28)] active:translate-y-0 active:scale-[0.98]; background: var(--tk-accent); color: var(--tk-accent-contrast); }
+.tk-scope .btn-primary:hover { background: var(--tk-accent-hover); }
+.tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-full border bg-transparent px-6 py-3 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]; border-color: var(--tk-line); color: var(--tk-ink); }
+.tk-scope .btn-outline:hover { border-color: var(--tk-accent); background: var(--tk-bg-soft); }
+.tk-scope .card { @apply rounded-2xl border backdrop-blur-[2px] shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out; border-color: var(--tk-line); background: var(--tk-surface); }
+.tk-scope .card-hover { @apply hover:-translate-y-1 hover:shadow-soft; }
+.tk-scope .card-hover:hover { border-color: var(--tk-accent); }
+.tk-scope .input { @apply w-full rounded-xl border px-4 py-3 text-[15px] outline-none transition-all duration-200 focus:ring-4; border-color: var(--tk-line); background: var(--tk-surface); color: var(--tk-ink); }
+.tk-scope .input::placeholder { color: var(--tk-muted); }
+.tk-scope .input:focus { border-color: var(--tk-accent); --tw-ring-color: color-mix(in srgb, var(--tk-accent) 15%, transparent); }
+.tk-scope .label { @apply mb-1.5 block text-sm font-semibold; color: var(--tk-ink); }
+.tk-scope input[type="checkbox"], .tk-scope input[type="radio"] { accent-color: var(--tk-accent); }
 .tk-scope .jf-enter { animation: jf-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .tk-scope .jf-float { animation: jf-float 6s ease-in-out infinite; }
 .tk-scope .jf-reveal {
@@ -163,4 +217,126 @@ input[type="radio"] {
 @keyframes jf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
   .tk-scope .jf-reveal { opacity: 1; transform: none; }
+}
+
+.tk-scope :is(.text-brand-navy, .text-brand-primary) { color: var(--tk-ink); }
+.tk-scope .text-brand-primary { color: var(--tk-accent); }
+.tk-scope .bg-brand-soft,
+.tk-scope .bg-brand-pale { background-color: var(--tk-bg-soft); }
+.tk-scope .border-brand-light,
+.tk-scope .border-line { border-color: var(--tk-line); }
+
+.tk-scope :is(
+  [class~="text-[#142746]"],
+  [class~="text-[#425168]"],
+  [class~="text-[#556277]"],
+  [class~="text-[#4b5a70]"]
+) { color: var(--tk-ink) !important; }
+
+.tk-scope :is(
+  [class~="text-[#6a7687]"],
+  [class~="text-[#7a8698]"],
+  [class~="text-[#8a93a1]"],
+  [class~="text-[#5f6b7a]"],
+  [class~="text-[#8a6a4a]"],
+  [class~="text-[#c9bca5]"]
+) { color: var(--tk-muted) !important; }
+
+.tk-scope :is(
+  [class~="text-[#F27A35]"],
+  [class~="text-[#e86f2a]"],
+  [class~="text-[#d9651f]"],
+  [class~="text-[#c45516]"],
+  [class~="text-[#B4470F]"],
+  [class~="text-[#a84a18]"],
+  [class~="hover:text-[#F27A35]"],
+  [class~="hover:text-[#c45516]"]
+) { color: var(--tk-accent) !important; }
+
+.tk-scope :is(
+  [class~="bg-white"],
+  [class~="bg-white/70"],
+  [class~="bg-white/80"],
+  [class~="bg-white/90"],
+  [class~="bg-white/95"],
+  [class~="bg-[#fffaf0]"],
+  [class~="bg-[#FFF9EE]"],
+  [class~="bg-[#fffaf2]"]
+) { background-color: var(--tk-surface) !important; }
+
+.tk-scope :is(
+  [class~="bg-[#FFF5DF]"],
+  [class~="bg-[#F7EBD2]"],
+  [class~="bg-[#f7ebd2]"],
+  [class~="bg-[#efe6d4]"],
+  [class~="bg-[#FFFCF5]"],
+  [class~="hover:bg-[#FFF5DF]"],
+  [class~="hover:bg-[#f7ebd2]"]
+) { background-color: var(--tk-bg-soft) !important; }
+
+.tk-scope :is(
+  [class~="bg-[#F27A35]/10"],
+  [class~="bg-[#F27A35]/12"],
+  [class~="bg-[#F27A35]/15"]
+) { background-color: color-mix(in srgb, var(--tk-accent) 12%, transparent) !important; }
+
+.tk-scope [class~="hover:bg-white"]:hover,
+.tk-scope [class~="hover:bg-white/60"]:hover {
+  background-color: color-mix(in srgb, var(--tk-surface) 60%, transparent) !important;
+}
+
+.tk-scope :is(
+  [class~="border-[#d9cebb]"],
+  [class~="border-[#d8ccb6]"],
+  [class~="border-[#e6dcc8]"],
+  [class~="border-[#efe6d4]"],
+  [class~="border-[#dccfb5]"],
+  [class~="border-[#eadfca]"],
+  [class~="border-[#c9bca5]"],
+  [class~="border-[#d9cebb]/70"]
+) { border-color: var(--tk-line) !important; }
+
+.tk-scope :is(
+  [class~="bg-[#F27A35]"],
+  [class~="bg-[#e86f2a]"]
+) { background-color: var(--tk-accent) !important; }
+
+.tk-scope [class~="bg-[#F27A35]"] {
+  color: var(--tk-accent-contrast) !important;
+}
+
+.tk-scope [class~="file:bg-[#F27A35]"]::file-selector-button {
+  background-color: var(--tk-accent) !important;
+  color: var(--tk-accent-contrast) !important;
+}
+
+.tk-scope [class~="file:text-[#142746]"]::file-selector-button { color: var(--tk-ink) !important; }
+
+.tk-scope [class~="focus:border-[#F27A35]"] { border-color: var(--tk-accent) !important; }
+.tk-scope [class~="focus:ring-[#F27A35]/10"] { --tw-ring-color: color-mix(in srgb, var(--tk-accent) 10%, transparent) !important; }
+.tk-scope [class~="focus-visible:ring-brand-primary"] { --tw-ring-color: var(--tk-accent) !important; }
+.tk-scope [class~="focus-visible:ring-offset-2"] { --tw-ring-offset-color: var(--tk-bg) !important; }
+
+.tk-scope [class~="border-[#F27A35]/50"],
+.tk-scope [class~="hover:border-[#142746]"] { border-color: var(--tk-accent) !important; }
+
+.tk-scope [class~="bg-[#eaf7ec]"] { background-color: color-mix(in srgb, var(--tk-success) 14%, var(--tk-surface)) !important; }
+.tk-scope :is([class~="text-[#2a7a45]"], [class~="text-[#1f7a44]"], [class~="text-[#1e6b2e]"]) { color: var(--tk-success) !important; }
+.tk-scope [class~="bg-[#fff5f5]"] { background-color: color-mix(in srgb, var(--tk-danger) 12%, var(--tk-surface)) !important; }
+.tk-scope [class~="text-[#b33a2b]"] { color: var(--tk-danger) !important; }
+
+.tk-scope [class~="bg-[linear-gradient(180deg,#FFF5DF_0%,#F6E9CF_100%)]"] {
+  background-image: var(--tk-hero-gradient) !important;
+}
+
+.tk-scope [class~="bg-[#FFF5DF]/95"] { background-color: color-mix(in srgb, var(--tk-bg) 95%, transparent) !important; }
+.tk-scope .tk-nav-surface { background-color: color-mix(in srgb, var(--tk-bg) 95%, transparent); }
+.tk-scope .tk-section-soft { background-color: var(--tk-bg-soft); }
+.tk-scope .tk-section-header {
+  background-color: var(--tk-bg-soft);
+  border-color: var(--tk-line);
+}
+.tk-scope .tk-hero {
+  background-image: var(--tk-hero-gradient);
+  border-color: var(--tk-line);
 }

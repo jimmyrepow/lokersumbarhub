@@ -45,32 +45,6 @@ export function whatsappLink(value?: string | null): string {
   return `https://wa.me/${wa}`;
 }
 
-export const DEFAULT_BOT_PROMO = [
-  `📚 ${site.name.toUpperCase()} BY ${site.parentBrand} — Bantuan Akademik & Layanan Digital 📍 Padang & Sumatera Barat`,
-  "",
-  `Butuh pendampingan makalah, PPT, olah data, atau desain? ${site.name} siap bantu lewat konsultasi, penyuntingan, dan bantuan teknis yang rapi, jelas, dan tepat waktu ✨`,
-  "",
-  "📌 Layanan Pendampingan:",
-  "• Konsultasi & penyuntingan makalah, skripsi, jurnal, esai, KTI, laporan",
-  "• Desain & penyempurnaan PPT, modul ajar, resume",
-  "• Olah data SPSS/Excel & visualisasi hasil",
-  "• Desain grafis, ketik/tulis, dan layanan digital",
-  "• Bantuan teknis website & multimedia",
-  "",
-  `✅ Kenapa ${site.name}:`,
-  "• Pendampingan & konsultasi, menjaga integritas akademik",
-  "• Respons cepat, komunikasi jelas",
-  "• Hasil rapi, revisi ramah, privasi terjaga",
-  "• Melayani Padang & seluruh Sumatera Barat",
-  "",
-  "📞 Konsultasi:",
-  `WhatsApp : ${whatsappLink(DEFAULT_WHATSAPP).replace("https://", "")}`,
-  `Instagram : ${site.instagramHandle} (${DEFAULT_INSTAGRAM_URL})`,
-  `Website : ${site.siteUrl}/tugaskawan`,
-  "",
-  "🕖 OPEN : 07.00 - 23.00 WIB",
-].join("\n");
-
 export type BotStatus = {
   tokenConfigured: boolean;
   adminChatCount: number;

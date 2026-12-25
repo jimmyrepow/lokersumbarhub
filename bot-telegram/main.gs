@@ -3,10 +3,12 @@
 // ==========================================
 
 function doGet() {
+  var missing = cfgMissing();
   return ContentService.createTextOutput(JSON.stringify({
-    ok: true,
-    name: "SUMBARHUB Telegram Bot (" + CFG.BRAND + ")",
-    mode: "apps-script-webhook"
+    ok: missing.length === 0,
+    name: "SUMBARHUB Telegram Bot" + (CFG.BRAND ? " (" + CFG.BRAND + ")" : ""),
+    mode: "apps-script-webhook",
+    error: missing.length ? missing.join("; ") : null
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -36,6 +38,11 @@ function doPost(e) {
     }
     if (!isValidSecret(e)) {
       return jsonOut({ ok: false, error: "forbidden" });
+    }
+    var missing = cfgMissing();
+    if (missing.length) {
+      Logger.log("Bot config unavailable: " + missing.join("; "));
+      return jsonOut({ ok: false, error: "bot_configuration_unavailable", details: missing });
     }
     cleanupExtraTriggersOnce_();
     var update = JSON.parse(e.postData.contents);

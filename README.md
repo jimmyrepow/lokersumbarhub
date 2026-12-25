@@ -164,13 +164,16 @@ Bantuan chat ID: `npm run bot:chatid` menyimpan `TELEGRAM_CHAT_ID` ke root `.env
 
 ## Modul LokerSumbarHub
 
-### Akun Demo (`DATA_MODE=local`)
+### Akun Admin Tunggal
 
-| Peran | Email | Kata sandi |
+| Situs | Username | Kata sandi |
 | --- | --- | --- |
-| Admin | `admin@demo.id` | `Admin1234!` |
-| Pencari Kerja | `pencari@demo.id` | `Demo1234!` |
-| Perusahaan | `perusahaan@demo.id` | `Demo1234!` |
+| LokerSumbarHub (`/login`) | `admin` | `admin123` |
+| TugasKawan (`/tugaskawan/admin/login`) | `admin` | `admin123` |
+
+Kredensial tersimpan sebagai hash di database (`lokerStore.data.users` untuk LokerSumbarHub, tabel `Admin` untuk TugasKawan); kode tidak menimpa kata sandi yang sudah ada saat runtime, sehingga perubahan kata sandi via `/api/auth/password` tetap bertahan. Pendaftaran akun baru ditutup; hanya akun admin yang tersimpan. Jalankan `npm run admin:ensure` untuk menyatukan/mengreset kredensial ke `admin` / `admin123` di kedua database (remote + `data/db.json` lokal).
+
+Web App Manifest juga tersimpan di `lokerStore.data.webManifest` (atau `data/db.json`) dan disajikan dinamis dari database melalui `/manifest.webmanifest` serta `/manifest.json`; dapat diedit di `/admin/pengaturan`. Path relatif otomatis disesuaikan dengan origin request. Catatan: jika Vercel Deployment Protection aktif pada preview, aktifkan bypass publik agar endpoint manifest dapat dijangkau Lighthouse/browser tanpa redirect `vercel.com/sso-api`.
 
 Semua lowongan contoh diberi label **Data Demo**. Reset: hentikan server, hapus `data/db.json` (dan isi `data/resumes/` bila perlu), lalu jalankan ulang.
 

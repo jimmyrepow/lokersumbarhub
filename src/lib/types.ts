@@ -291,5 +291,6 @@ export interface Database {
   reports: JobReport[];
   adminLogs: AdminLog[];
   settings: WebsiteSettings;
+  webManifest: Record<string, unknown>;
   searchHistory: Record<string, string[]>;
 }

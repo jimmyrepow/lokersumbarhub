@@ -1,8 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import {
-  DEFAULT_BOT_PROMO,
-  DEFAULT_INSTAGRAM_URL,
-  DEFAULT_WHATSAPP,
   getBotStatus,
   instagramHandleFromUrl,
   normalizeInstagramUrl,
@@ -12,21 +9,106 @@ import { getAdminChatIds } from "@/tugaskawan/lib/auth/telegram-admins";
 import { sendTelegramMessage, sendTelegramToAdmins } from "@/tugaskawan/lib/services/telegram";
 import { isTelegramSafeUrl } from "@/tugaskawan/lib/validation/admin";
 
+function profileInstagramUrl(value: string): string {
+  const raw = value.trim();
+  const candidate = /^https?:\/\//i.test(raw)
+    ? raw
+    : `https://www.instagram.com/${raw.replace(/^@/, "").replace(/^instagram\.com\//i, "")}/`;
+  const url = new URL(candidate);
+  const segments = url.pathname.split("/").filter(Boolean);
+  if (
+    (!/^(?:www\.)?instagram\.com$/i.test(url.hostname) && !/\.instagram\.com$/i.test(url.hostname)) ||
+    segments.length !== 1 ||
+    !/^[A-Za-z0-9._]{1,30}$/.test(segments[0])
+  ) {
+    throw new Error("Instagram BotProfileConfig tidak valid.");
+  }
+  return `https://www.instagram.com/${segments[0]}/`;
+}
+
+function profileWhatsapp(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+  if (!/^\d{8,15}$/.test(digits)) {
+    throw new Error("WhatsApp BotProfileConfig tidak valid.");
+  }
+  return digits;
+}
+
+async function getActiveProfileDefaults() {
+  const setting = await prisma.botSetting.findUnique({
+    where: { key: "BOT_PROFILE" },
+    select: { value: true },
+  });
+  const profileName = setting?.value.trim().toLowerCase();
+  if (!profileName || !/^[a-z0-9_-]{1,50}$/.test(profileName)) {
+    throw new Error("BotSetting.BOT_PROFILE kosong atau tidak valid.");
+  }
+
+  const profile = await prisma.botProfileConfig.findUnique({ where: { profile: profileName } });
+  if (!profile) throw new Error(`BotProfileConfig untuk profil "${profileName}" tidak ditemukan.`);
+
+  const settings = profileName === "tugaskawan"
+    ? await prisma.botSetting.findMany({
+        where: { key: { in: ["TUGASKAWAN_INSTAGRAM", "TUGASKAWAN_WHATSAPP"] } },
+        select: { key: true, value: true },
+      })
+    : [];
+  const settingMap = new Map(settings.map((item) => [item.key, item.value.trim()]));
+  const instagram = profileName === "tugaskawan"
+    ? settingMap.get("TUGASKAWAN_INSTAGRAM") || profile.instagram
+    : profile.instagram;
+  const whatsapp = profileName === "tugaskawan"
+    ? settingMap.get("TUGASKAWAN_WHATSAPP") || profile.whatsapp
+    : profile.whatsapp;
+  if (!profile.brand.trim() || !profile.shortBrand.trim() || !profile.promo.trim() || profile.promo.length > 3000) {
+    throw new Error(`BotProfileConfig "${profileName}" belum memiliki brand atau promo yang valid.`);
+  }
+  if (!/^\/[A-Za-z0-9/_-]*$/.test(profile.path)) {
+    throw new Error(`BotProfileConfig "${profileName}" memiliki path website yang tidak valid.`);
+  }
+  const siteUrl = getBotStatus().siteUrl.replace(/\/+$/, "");
+  const message = profile.promo.replace(
+    /(Website\s*:\s*)\/[A-Za-z0-9/_-]*/i,
+    `$1${siteUrl}${profile.path}`,
+  );
+
+  return {
+    message,
+    instagramUrl: profileInstagramUrl(instagram),
+    whatsapp: profileWhatsapp(whatsapp),
+  };
+}
+
+function promoWithAbsoluteWebsiteUrl<T extends { message: string }>(promo: T): T {
+  const siteUrl = getBotStatus().siteUrl.replace(/\/+$/, "");
+  return {
+    ...promo,
+    message: promo.message.replace(
+      /(Website\s*:\s*)\/([A-Za-z0-9/_-]*)/i,
+      (_, label: string, path: string) => `${label}${siteUrl}/${path.replace(/^\/+/, "")}`,
+    ),
+  };
+}
+
 export async function getOrCreatePromo() {
   const existing = await prisma.botPromo.findUnique({ where: { id: "default" } });
-  if (existing) return existing;
-  return prisma.botPromo.upsert({
+  if (existing) return promoWithAbsoluteWebsiteUrl(existing);
+  const defaults = await getActiveProfileDefaults();
+  const promo = await prisma.botPromo.upsert({
     where: { id: "default" },
     update: {},
     create: {
       id: "default",
-      message: DEFAULT_BOT_PROMO,
-      ctaUrl: DEFAULT_INSTAGRAM_URL,
-      instagramUrl: DEFAULT_INSTAGRAM_URL,
-      whatsapp: DEFAULT_WHATSAPP,
+      message: defaults.message,
+      ctaUrl: defaults.instagramUrl,
+      instagramUrl: defaults.instagramUrl,
+      whatsapp: defaults.whatsapp,
       enabled: true,
     },
   });
+  return promoWithAbsoluteWebsiteUrl(promo);
 }
 
 type PromoChannels = {
@@ -36,18 +118,18 @@ type PromoChannels = {
 };
 
 export function getPromoButtonUrl(promo: PromoChannels): string {
-  const wa = whatsappLink(promo.whatsapp || DEFAULT_WHATSAPP);
+  const wa = promo.whatsapp ? whatsappLink(promo.whatsapp) : null;
   if (wa) return wa;
   if (promo.ctaUrl && isTelegramSafeUrl(promo.ctaUrl)) return promo.ctaUrl;
-  return normalizeInstagramUrl(promo.instagramUrl);
+  return promo.instagramUrl ? normalizeInstagramUrl(promo.instagramUrl) : "";
 }
 
 export function buildPromoKeyboard(promo: PromoChannels) {
   const rows: { text: string; url: string }[][] = [];
-  const wa = whatsappLink(promo.whatsapp || DEFAULT_WHATSAPP);
-  const instagramUrl = normalizeInstagramUrl(promo.instagramUrl);
+  const wa = promo.whatsapp ? whatsappLink(promo.whatsapp) : null;
+  const instagramUrl = promo.instagramUrl ? normalizeInstagramUrl(promo.instagramUrl) : null;
   if (wa) rows.push([{ text: "💬 Chat WhatsApp Admin", url: wa }]);
-  rows.push([{ text: `📍 Instagram ${instagramHandleFromUrl(instagramUrl)}`, url: instagramUrl }]);
+  if (instagramUrl) rows.push([{ text: `📍 Instagram ${instagramHandleFromUrl(instagramUrl)}`, url: instagramUrl }]);
   const ctaUrl = promo.ctaUrl && isTelegramSafeUrl(promo.ctaUrl) ? promo.ctaUrl : null;
   if (ctaUrl && ctaUrl !== wa && ctaUrl !== instagramUrl) {
     rows.push([{ text: "🔗 Info Lengkap", url: ctaUrl }]);
