@@ -12,6 +12,8 @@ const config: Config = {
           light: "#B7D9F5",
           soft: "#EAF3FC",
           pale: "#F5F9FF",
+          cream: "#FFF5DF",
+          yellow: "#FFC83D",
         },
         surface: {
           DEFAULT: "#FFFFFF",
@@ -29,7 +31,8 @@ const config: Config = {
       },
       fontFamily: {
         heading: ['"Plus Jakarta Sans"', '"Poppins"', "system-ui", "sans-serif"],
-        sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
+        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        sans: ['"Inter"', '"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
       },
       borderRadius: {
         card: "14px",

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BriefcaseBusiness, LayoutDashboard, LogOut, Menu, ShieldCheck, User, X } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { HubLogo } from "@/components/brand/hub-logo";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +12,30 @@ type SessionUser = { id: string; email: string; role: "job_seeker" | "employer" 
 
 const navItems = [
   { href: "/", label: "Beranda" },
-  { href: "/lowongan", label: "Cari Lowongan" },
-  { href: "/perusahaan", label: "Perusahaan" },
-  { href: "/artikel", label: "Artikel Karier" },
-  { href: "/tentang", label: "Tentang Kami" },
+  { href: "/loker", label: "Loker" },
+  { href: "/tugaskawan", label: "TugasKawan" },
+  { href: "/tentang", label: "Tentang" },
+  { href: "/kontak", label: "Kontak" },
+];
+
+const lokerPaths = [
+  "/loker",
+  "/lowongan",
+  "/perusahaan",
+  "/artikel",
+  "/kategori",
+  "/lokasi",
+  "/dashboard",
+  "/employer",
+  "/admin",
+  "/cv-builder",
+  "/lapor",
+  "/informasi",
+  "/login",
+  "/register",
+  "/lupa-password",
+  "/reset-password",
+  "/verifikasi-email",
 ];
 
 function dashboardHref(role?: string) {
@@ -52,12 +72,16 @@ export function Navbar() {
     router.refresh();
   }
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => {
+    if (href === "/loker") return lokerPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md">
       <div className="container-main flex h-[72px] items-center justify-between gap-4">
-        <Logo />
+        <HubLogo />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
           {navItems.map((item) => (

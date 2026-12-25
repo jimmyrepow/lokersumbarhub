@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { HubLogo } from "@/components/brand/hub-logo";
 import { getDb } from "@/lib/db";
 
 export function Footer() {
@@ -9,10 +9,10 @@ export function Footer() {
     <footer className="bg-brand-navy text-white">
       <div className="container-main grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Logo light href="/" />
-          <p className="mt-4 text-sm leading-relaxed text-brand-light/90">{settings.tagline}</p>
+          <HubLogo light href="/" />
+          <p className="mt-4 text-sm leading-relaxed text-brand-light/90">One Hub. Two Solutions.</p>
           <p className="mt-3 text-sm leading-relaxed text-brand-light/70">
-            Portal informasi dan pencarian lowongan kerja yang berfokus pada seluruh kabupaten dan kota di Sumatera Barat.
+            Satu platform untuk informasi karier (LokerSumbarHub) dan dukungan akademik serta layanan kreatif (TugasKawan) di Sumatera Barat.
           </p>
           <div className="mt-5 flex gap-2">
             {[
@@ -38,7 +38,9 @@ export function Footer() {
         <div>
           <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-white">Navigasi</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-brand-light/80">
-            <li><Link href="/" className="hover:text-brand-orange">Beranda</Link></li>
+            <li><Link href="/" className="hover:text-brand-orange">Beranda SUMBARHUB</Link></li>
+            <li><Link href="/loker" className="hover:text-brand-orange">LokerSumbarHub</Link></li>
+            <li><Link href="/tugaskawan" className="hover:text-brand-orange">TugasKawan</Link></li>
             <li><Link href="/lowongan" className="hover:text-brand-orange">Cari Lowongan</Link></li>
             <li><Link href="/perusahaan" className="hover:text-brand-orange">Direktori Perusahaan</Link></li>
             <li><Link href="/artikel" className="hover:text-brand-orange">Artikel & Tips Karier</Link></li>
@@ -76,7 +78,7 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <div className="container-main flex flex-col gap-3 py-5 text-xs text-brand-light/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} LokerSumbarHub. Seluruh hak cipta dilindungi.</p>
+          <p>© {new Date().getFullYear()} SUMBARHUB · LokerSumbarHub &amp; TugasKawan. Seluruh hak cipta dilindungi.</p>
           <p>Jangan pernah membayar biaya pendaftaran atau rekrutmen kepada pihak yang tidak dapat diverifikasi.</p>
         </div>
       </div>

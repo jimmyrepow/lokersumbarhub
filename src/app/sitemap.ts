@@ -7,10 +7,15 @@ const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").repla
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
     "",
+    "/loker",
     "/lowongan",
     "/perusahaan",
     "/artikel",
+    "/tugaskawan",
+    "/tugaskawan/layanan",
+    "/tugaskawan/portfolio",
     "/tentang",
+    "/kontak",
     "/lapor",
     "/login",
     "/register",
@@ -22,8 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: `${base}${path}`,
     lastModified: now,
-    changeFrequency: path === "" || path === "/lowongan" ? "daily" : "monthly",
-    priority: path === "" ? 1 : path === "/lowongan" ? 0.9 : 0.5,
+    changeFrequency: path === "" || path === "/lowongan" || path === "/loker" ? "daily" : "monthly",
+    priority: path === "" ? 1 : path === "/lowongan" || path === "/loker" ? 0.9 : path === "/tugaskawan" ? 0.85 : 0.5,
   }));
 
   for (const category of CATEGORIES) {

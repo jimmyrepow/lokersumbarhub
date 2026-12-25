@@ -5,27 +5,27 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  applicationName: "LokerSumbarHub",
+  applicationName: "SUMBARHUB",
   title: {
-    default: "LokerSumbarHub — Temukan Peluang, Bangun Karier",
-    template: "%s | LokerSumbarHub",
+    default: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
+    template: "%s | SUMBARHUB",
   },
   description:
-    "Portal informasi dan pencarian lowongan kerja di seluruh kabupaten dan kota Sumatera Barat. Temukan peluang karier dari perusahaan, bangun profil, dan lamar lowongan dengan mudah.",
+    "Satu platform untuk informasi karier dan dukungan akademik di Sumatera Barat: LokerSumbarHub untuk lowongan kerja, TugasKawan untuk pendampingan akademik dan layanan kreatif.",
   keywords: [
+    "SUMBARHUB",
+    "platform Sumatera Barat",
+    "LokerSumbarHub",
+    "TugasKawan",
     "lowongan kerja Sumatera Barat",
     "loker Padang",
-    "loker Bukittinggi",
-    "lowongan kerja terbaru Sumbar",
-    "lowongan kerja SMA SMK Sumatera Barat",
-    "karir Sumbar",
-    "LokerSumbarHub",
+    "pendampingan akademik Padang",
   ],
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LokerSumbarHub",
+    title: "SUMBARHUB",
   },
   icons: {
     icon: [
@@ -37,10 +37,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "LokerSumbarHub",
-    title: "LokerSumbarHub — Temukan Peluang, Bangun Karier",
-    description: "Platform pencarian kerja khusus Sumatera Barat untuk pencari kerja dan perusahaan.",
-    images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: "LokerSumbarHub" }],
+    siteName: "SUMBARHUB",
+    title: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
+    description: "Satu platform untuk informasi karier dan dukungan akademik di Sumatera Barat.",
+    images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: "SUMBARHUB" }],
   },
   robots: { index: true, follow: true },
 };

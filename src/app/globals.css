@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -112,4 +112,55 @@ input[type="radio"] {
 
 .prose-sumbar blockquote {
   @apply rounded-r-xl border-l-4 border-brand-orange bg-[#FFFCF5] px-4 py-3 text-ink-secondary;
+}
+
+/* Identitas terpisah untuk modul TugasKawan (TugasKawan by SUMBARHUB) */
+.tk-scope {
+  --tk-bg: #FFF5DF;
+  --tk-bg-soft: #F7EBD2;
+  --tk-ink: #142746;
+  --tk-muted: #5F6B7A;
+  --tk-line: #D9CEBB;
+  --tk-accent: #F27A35;
+  --tk-accent-2: #FFC83D;
+  background: var(--tk-bg);
+  color: var(--tk-ink);
+  font-family: var(--font-sans, "Plus Jakarta Sans"), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+.tk-scope::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(20, 39, 70, 0.035) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.tk-scope .font-display { font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
+.tk-scope h1, .tk-scope h2, .tk-scope h3, .tk-scope h4, .tk-scope h5, .tk-scope h6 { font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
+.tk-scope .container-shell { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-6 lg:px-8; }
+.tk-scope .section-label { @apply inline-flex items-center gap-3 text-[12px] font-bold tracking-[0.22em] text-[#B4470F] uppercase; }
+.tk-scope .section-label::before { content: ""; @apply inline-block h-[2px] w-8 rounded-full bg-[#F27A35]; }
+.tk-scope .section-title { @apply font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-[-0.02em] text-[#142746]; }
+.tk-scope .section-desc { @apply mt-4 max-w-2xl text-[16px] leading-7 text-[#4b5a70]; }
+.tk-scope .btn-primary { @apply inline-flex items-center gap-2 rounded-full bg-[#F27A35] px-6 py-3 text-sm font-bold text-[#142746] shadow-[0_8px_20px_rgba(242,122,53,0.28)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#e86f2a] hover:shadow-[0_12px_26px_rgba(242,122,53,0.34)] active:translate-y-0 active:scale-[0.98]; }
+.tk-scope .btn-outline { @apply inline-flex items-center gap-2 rounded-full border border-[#c9bca5] bg-transparent px-6 py-3 text-sm font-bold text-[#142746] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#142746] hover:bg-white/60 active:translate-y-0 active:scale-[0.98]; }
+.tk-scope .card { @apply rounded-2xl border border-[var(--tk-line)] bg-white/80 backdrop-blur-[2px] shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out; }
+.tk-scope .card-hover { @apply hover:-translate-y-1 hover:border-[#c9bca5] hover:shadow-soft; }
+.tk-scope .input { @apply w-full rounded-xl border border-[#d8ccb6] bg-[#fffaf0] px-4 py-3 text-[15px] text-[#142746] outline-none transition-all duration-200 placeholder:text-[#8a93a1] focus:border-[#F27A35] focus:ring-4 focus:ring-[#F27A35]/10; }
+.tk-scope .label { @apply mb-1.5 block text-sm font-semibold text-[#142746]; }
+.tk-scope input[type="checkbox"], .tk-scope input[type="radio"] { accent-color: #F27A35; }
+.tk-scope .jf-enter { animation: jf-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tk-scope .jf-float { animation: jf-float 6s ease-in-out infinite; }
+.tk-scope .jf-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tk-scope .jf-reveal[data-visible="true"] { opacity: 1; transform: none; }
+@keyframes jf-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes jf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tk-scope .jf-reveal { opacity: 1; transform: none; }
 }

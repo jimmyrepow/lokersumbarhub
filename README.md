@@ -1,77 +1,64 @@
-# LokerSumbarHub
+# SUMBARHUB — One Hub. Two Solutions.
 
-LokerSumbarHub adalah **website utama untuk portal karier dan lowongan kerja Sumatera Barat**. Aplikasi ini berdiri sendiri di folder `WEB LOKER SUMBAR`; aplikasi KawanNugas dan bot Telegram di folder lain bukan bagian dari situs ini.
+**SUMBARHUB** adalah satu website, satu domain, dan satu sistem untuk dua layanan dengan identitas terpisah di Sumatera Barat:
 
-**Batas integrasi:** aplikasi ini tidak memakai token, webhook, notifikasi, atau dashboard bot Telegram. Bot TugasKawan/KawanNugas tetap dikelola terpisah oleh penanggung jawab bot. Jangan memasukkan kredensial bot ke `.env.local` LokerSumbarHub atau mengarahkan konfigurasi bot ke domain LokerSumbarHub.
+| Produk | Fokus | Halaman | Media Sosial |
+| --- | --- | --- | --- |
+| **LokerSumbarHub** | Informasi karier & lowongan kerja | `/loker`, `/lowongan`, `/perusahaan`, `/artikel` | `@lokersumbarhub` |
+| **TugasKawan by SUMBARHUB** | Pendampingan akademik, desain, olah data & layanan kreatif | `/tugaskawan`, `/tugaskawan/layanan`, `/tugaskawan/portfolio` | `@tugaskawan.id` |
 
-Portal informasi dan pencarian lowongan kerja untuk seluruh kabupaten dan kota di Sumatera Barat. Dibangun dengan **Next.js 15 (App Router)**, **React 19**, **TypeScript**, dan **Tailwind CSS**, dengan penyimpanan data JSON lokal yang ringan sehingga bisa langsung dijalankan tanpa database eksternal.
+Beranda `/` adalah gerbang ekosistem yang memperkenalkan kedua layanan. Identitas, navigasi, formulir, dashboard, kontak, dan notifikasi tidak dicampur: lamaran kerja tidak masuk ke pesanan TugasKawan, dan sebaliknya.
+
+TugasKawan diposisikan sebagai **pendampingan/konsultasi/penyuntingan/desain/bantuan teknis** yang menjaga integritas akademik, bukan layanan pengerjaan tugas untuk diklaim sebagai karya orang lain.
 
 ---
 
 ## Daftar Isi
 
-1. [Fitur Utama](#fitur-utama)
+1. [Arsitektur Satu Root](#arsitektur-satu-root)
 2. [Teknologi](#teknologi)
 3. [Instalasi Cepat](#instalasi-cepat)
-4. [Akun Demo](#akun-demo)
-5. [Variabel Lingkungan](#variabel-lingkungan)
-6. [Penyimpanan Data (Ringan)](#penyimpanan-data-ringan)
-7. [Impor & Ekspor Lowongan (Excel/CSV)](#impor--ekspor-lowongan-excelcsv)
-8. [PWA & Mode Offline](#pwa--mode-offline)
-9. [Struktur Proyek](#struktur-proyek)
-10. [Skrip NPM](#skrip-npm)
-11. [Alur Peran Pengguna](#alur-peran-pengguna)
-12. [Keamanan & Moderasi](#keamanan--moderasi)
-13. [Deploy ke Produksi](#deploy-ke-produksi)
-14. [Troubleshooting](#troubleshooting)
+4. [Variabel Lingkungan](#variabel-lingkungan)
+5. [Database Prisma & TugasKawan](#database-prisma--tugaskawan)
+6. [Bot Telegram per Profil Layanan](#bot-telegram-per-profil-layanan)
+7. [Modul LokerSumbarHub](#modul-lokersumbarhub)
+8. [Skrip NPM](#skrip-npm)
+9. [Keamanan & Pemisahan Akses](#keamanan--pemisahan-akses)
+10. [Kesiapan Produksi](#kesiapan-produksi)
+11. [Troubleshooting](#troubleshooting)
 
 ---
 
-## Fitur Utama
+## Arsitektur Satu Root
 
-### Umum / Publik
-- Beranda dengan statistik langsung, kategori populer, lowongan terbaru dan unggulan, direktori perusahaan, serta artikel karier.
-- Pencarian lowongan dengan filter lengkap: kata kunci, kabupaten/kota (19 wilayah), kategori, jenis pekerjaan, pendidikan, pengalaman, rentang gaji, sistem kerja, dan tanggal diposting.
-- Urutan hasil: terbaru, relevansi, gaji tertinggi, deadline terdekat + paginasi.
-- Halaman detail lowongan dengan data terstruktur (JSON-LD), lowongan serupa, peringatan anti-penipuan, simpan lowongan, bagikan tautan, lapor lowongan, dan lamar langsung (atau diarahkan ke situs perusahaan untuk lowongan eksternal).
-- Direktori halaman kategori (`/kategori/[slug]`), lokasi (`/lokasi/[slug]`), dan perusahaan (`/perusahaan/[slug]`).
-- Artikel karier dengan filter kategori dan pencarian.
-- Halaman statis: Tentang Kami, Kebijakan Privasi, Syarat & Ketentuan, Disclaimer, Lapor Lowongan.
-- SEO: metadata per halaman, Open Graph, `robots.txt`, `sitemap.xml`.
-- Mode perawatan (maintenance) yang bisa diaktifkan admin dari pengaturan website.
+Semua konfigurasi utama berada di root `D:\WEBSITE\lokersumbarhub` (bukan di dalam folder modul):
 
-### Pencari Kerja
-- Registrasi & login dengan sesi cookie aman (HttpOnly, SameSite=Lax), verifikasi email, lupa/reset kata sandi.
-- Dashboard dengan kelengkapan profil, statistik lamaran, rekomendasi lowongan berbasis preferensi & skill.
-- Profil lengkap: data pribadi, headline, ringkasan, keterampilan, sertifikasi, pendidikan, pengalaman kerja.
-- Manajemen CV PDF (maks. 5 MB) dengan pratinjau dan unduh, plus **CV Builder** yang bisa dicetak/simpan PDF.
-- Simpan lowongan, kirim lamaran dengan surat pengantar, pantau status lamaran (`Terkirim → Ditinjau → Dalam Seleksi → Wawancara → Diterima/Ditolak`), dan notifikasi.
-- Ubah kata sandi.
+```text
+.
+├─ .env                     # Satu file environment untuk seluruh platform (jangan commit)
+├─ .env.example             # Dokumentasi variabel
+├─ prisma/
+│  ├─ schema.prisma         # Satu schema Prisma / satu database
+│  └─ migrations/           # Migrasi skema database
+├─ bot-telegram/            # Bot Telegram Apps Script (profile-driven)
+├─ scripts/
+│  ├─ create-admin.mjs      # Buat admin TugasKawan di tabel Admin
+│  └─ telegram-chatid.mjs   # Simpan TELEGRAM_CHAT_ID ke root .env
+├─ src/
+│  ├─ app/
+│  │  ├─ page.tsx           # Gateway SUMBARHUB (/)
+│  │  ├─ loker/page.tsx     # Beranda LokerSumbarHub (/loker)
+│  │  ├─ tentang/, kontak/  # Informasi & kontak dua layanan
+│  │  ├─ tugaskawan/        # Halaman TugasKawan (/tugaskawan/**)
+│  │  └─ api/tugaskawan/**  # API terpisah untuk TugasKawan
+│  ├─ components/           # Komponen bersama + brand SUMBARHUB
+│  ├─ lib/prisma.ts         # Shared Prisma client
+│  └─ tugaskawan/           # Modul internal TugasKawan (config, lib, services)
+├─ public/tugaskawan/       # Aset TugasKawan
+└─ README.md
+```
 
-### Perusahaan
-- Registrasi akun perusahaan dan pengelolaan profil perusahaan (termasuk pilihan lokasi resmi 19 kabupaten/kota).
-- Pengajuan verifikasi perusahaan (nomor izin usaha/NIB, NPWP, catatan).
-- Buat, sunting, simpan draf, ajukan moderasi, tutup, dan ajukan ulang lowongan.
-- **Impor lowongan massal dari Excel/CSV** dan **ekspor lowongan ke CSV**.
-- Kelola kandidat & lamaran: ubah status seleksi, beri catatan untuk kandidat (notifikasi otomatis terkirim).
-- Notifikasi dan pengaturan akun.
-
-### Administrator
-- Dashboard ringkasan platform.
-- Kelola pengguna (ubah peran, tangguhkan/aktifkan). Promosi ke peran perusahaan otomatis menyiapkan profil perusahaan.
-- Verifikasi/tolak/minta dokumen/tangguhkan perusahaan.
-- Moderasi lowongan: setujui, minta revisi, tolak, tangguhkan, hapus, jadikan unggulan.
-- Kelola laporan lowongan (tinjau, selesaikan, tolak).
-- Kelola artikel karier (draf, terbit, terjadwal).
-- Pengaturan website: identitas, konten beranda, banner demo, mode perawatan.
-- Audit log seluruh tindakan admin.
-
-### Teknis
-- Validasi input dengan **Zod** di semua endpoint API.
-- Rate limiting sederhana untuk login, registrasi, lamaran, laporan, impor, dll.
-- Penanganan error API terpusat dan pesan error berbahasa Indonesia.
-- **PWA**: dapat dipasang di perangkat (installable), ikon, manifest, service worker, dan halaman offline.
-- Desain responsif, aksesibel (skip link, label ARIA, fokus terlihat), skeleton loading, toast, modal.
+Isolasi visual TugasKawan dilakukan lewat wrapper `.tk-scope` di `src/app/tugaskawan/layout.tsx` dan CSS scoped di `src/app/globals.css`, sehingga tema krem/oranye TugasKawan tidak menimpa tema biru portal karier.
 
 ---
 
@@ -84,8 +71,10 @@ Portal informasi dan pencarian lowongan kerja untuk seluruh kabupaten dan kota d
 | Styling | Tailwind CSS 3 |
 | Ikon | lucide-react |
 | Validasi | Zod |
-| Penyimpanan | JSON lokal (`data/db.json`) + berkas CV di `data/resumes/` |
-| Autentikasi | Cookie sesi bertanda tangan HMAC + hash kata sandi `scrypt` |
+| Database modul TugasKawan | Prisma 5 + Supabase/PostgreSQL |
+| Penyimpanan modul loker (saat ini) | JSON lokal `data/db.json` + `data/resumes/` (`DATA_MODE=local`) |
+| Autentikasi | Cookie sesi bertanda tangan HMAC (loker: `SESSION_SECRET`) & `tk_admin_session` (TugasKawan: `ADMIN_SESSION_SECRET`) |
+| Bot Telegram | Google Apps Script + webhook (Supabase yang sama) |
 | PWA | Web App Manifest + Service Worker |
 
 ---
@@ -95,38 +84,83 @@ Portal informasi dan pencarian lowongan kerja untuk seluruh kabupaten dan kota d
 Prasyarat: **Node.js 18.18+** (disarankan 20 LTS) dan npm.
 
 ```bash
-# 1. Instal dependensi
+cp .env.example .env
+# isi DATABASE_URL, DIRECT_URL, kredensial Supabase, Telegram, dan rahasia sesi
+
 npm install
-
-# 2. Siapkan variabel lingkungan
-cp .env.example .env.local
-# lalu ubah SESSION_SECRET menjadi string acak panjang
-
-# 3. Jalankan mode pengembangan
+npm run db:generate
+npm run db:validate
 npm run dev
 ```
 
-Buka <http://localhost:3000>. Database demo (`data/db.json`) dibuat otomatis saat pertama kali berjalan.
-
-Build produksi:
-
-```bash
-npm run build
-npm run start
-```
+Buka <http://localhost:3000> untuk gateway SUMBARHUB, `/loker` untuk portal karier, dan `/tugaskawan` untuk TugasKawan.
 
 Pemeriksaan kualitas:
 
 ```bash
-npm run typecheck   # cek tipe TypeScript
-npm run lint        # cek aturan ESLint
+npm run typecheck
+npm run lint
+npm run build
 ```
 
 ---
 
-## Akun Demo
+## Variabel Lingkungan
 
-Data contoh sudah tersedia otomatis saat pertama kali dijalankan:
+Lihat `.env.example` untuk daftar lengkap. Ringkasan:
+
+| Nama | Keterangan |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | URL publik untuk metadata, sitemap, dan cookie `secure` di produksi |
+| `SESSION_SECRET` | Rahasia sesi modul loker (min. 32 karakter acak) |
+| `ADMIN_SESSION_SECRET` | Rahasia sesi admin TugasKawan (min. 32 karakter acak) |
+| `DATA_MODE` | `local` (JSON) atau `supabase` untuk modul loker |
+| `DATABASE_URL`, `DIRECT_URL` | Koneksi Prisma/Supabase (satu database untuk semua modul) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL` | Supabase REST/Storage & bot Apps Script |
+| `BOT_PROFILE` | `tugaskawan` \| `lokersumbarhub` \| `sumbarhub` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ADMIN_CHAT_IDS`, `WEBHOOK_SECRET` | Bot Telegram & notifikasi |
+| `TUGASKAWAN_INSTAGRAM`, `TUGASKAWAN_WHATSAPP` | Kontak TugasKawan yang tampil di situs |
+
+Password database harus URL-encoded (`$` → `%24`, `(` → `%28`, `)` → `%29`, `/` → `%2F`).
+
+---
+
+## Database Prisma & TugasKawan
+
+Satu `prisma/schema.prisma` di root dipakai bersama oleh website dan bot. Tabel utama meliputi `Admin`, `Lead`, `Testimonial`, `ReviewRequest`, `PortfolioItem`, `BotPromo`, `BotBroadcast`, `BotAdmin`, dan `BotSubscriber`.
+
+```bash
+npm run db:generate    # prisma generate
+npm run db:validate    # prisma validate
+npm run db:migrate     # prisma migrate dev
+npm run db:deploy      # prisma migrate deploy (produksi)
+npm run db:studio      # prisma studio
+npm run admin:create   # buat admin TugasKawan (lihat scripts/create-admin.mjs)
+```
+
+> **Catatan integrasi:** modul TugasKawan sudah memakai Prisma root. Modul loker saat ini masih memakai `data/db.json` (`DATA_MODE=local`); sebelum produksi penuh, migrasikan entitas loker (`jobs`, `companies`, `applicants`, `applications`) ke schema Prisma yang sama agar seluruh platform benar-benar berjalan di satu database.
+
+---
+
+## Bot Telegram per Profil Layanan
+
+Bot berada di `bot-telegram/` dan memakai **Apps Script + webhook** dengan database Supabase yang sama. Identitas bot diatur tanpa mengubah kode lewat Script Property `BOT_PROFILE`:
+
+| `BOT_PROFILE` | Brand | Halaman | Instagram default |
+| --- | --- | --- | --- |
+| `tugaskawan` | TugasKawan by SUMBARHUB | `/tugaskawan` | `@tugaskawan.id` |
+| `lokersumbarhub` | LokerSumbarHub by SUMBARHUB | `/loker` | `@lokersumbarhub` |
+| `sumbarhub` | SUMBARHUB | `/` | `@tugaskawan.id` |
+
+Script Properties wajib: `TELEGRAM_BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, dan `BOT_PROFILE`. Detail setup, perintah bot, dan `setupDiagnose()` ada di `bot-telegram/README.md`.
+
+Bantuan chat ID: `npm run bot:chatid` menyimpan `TELEGRAM_CHAT_ID` ke root `.env`.
+
+---
+
+## Modul LokerSumbarHub
+
+### Akun Demo (`DATA_MODE=local`)
 
 | Peran | Email | Kata sandi |
 | --- | --- | --- |
@@ -134,137 +168,19 @@ Data contoh sudah tersedia otomatis saat pertama kali dijalankan:
 | Pencari Kerja | `pencari@demo.id` | `Demo1234!` |
 | Perusahaan | `perusahaan@demo.id` | `Demo1234!` |
 
-Tombol isi otomatis tersedia di halaman `/login`. Semua lowongan contoh diberi label **Data Demo**.
+Semua lowongan contoh diberi label **Data Demo**. Reset: hentikan server, hapus `data/db.json` (dan isi `data/resumes/` bila perlu), lalu jalankan ulang.
 
-> Untuk mereset data demo: hentikan server, hapus `data/db.json` (dan isi `data/resumes/` bila perlu), lalu jalankan ulang server.
+### Fitur Utama
+- Pencarian lowongan dengan filter kata kunci, 19 kabupaten/kota, kategori, jenis pekerjaan, pendidikan, pengalaman, gaji, sistem kerja, dan tanggal; urutan terbaru/relevansi/gaji/deadline + paginasi.
+- Detail lowongan dengan JSON-LD, lowongan serupa, peringatan anti-penipuan, simpan, bagikan, lapor, dan lamar langsung (atau redirect ke situs perusahaan untuk lowongan eksternal).
+- Direktori `/kategori/[slug]`, `/lokasi/[slug]`, `/perusahaan/[slug]` dan artikel karier `/artikel`.
+- Dashboard pencari kerja: profil, CV PDF (maks. 5 MB), CV Builder, simpan lowongan, lamaran & status, notifikasi.
+- Dashboard perusahaan: profil, verifikasi, buat/sunting/impor/ekspor lowongan CSV, kelola kandidat.
+- Panel admin `/admin`: pengguna, verifikasi perusahaan, moderasi lowongan, laporan, artikel, pengaturan situs, audit log.
+- Validasi Zod, rate limiting, PWA (`/manifest.webmanifest`, `public/sw.js`, `/offline.html`).
 
----
-
-## Variabel Lingkungan
-
-Lihat `.env.example`. Variabel penting:
-
-| Nama | Wajib | Keterangan |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Tidak | URL publik aplikasi untuk metadata, sitemap, dan cookie `secure` di produksi. |
-| `SESSION_SECRET` | Disarankan | Rahasia penandatanganan cookie sesi. Ganti di produksi (min. 32 karakter acak). |
-| `DATA_MODE` | Tidak | Saat ini `local` (JSON lokal). |
-| `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY` | Tidak | Opsional untuk integrasi Supabase di masa depan. |
-
----
-
-## Penyimpanan Data (Ringan)
-
-Aplikasi sengaja memakai penyimpanan berkas yang sederhana agar tidak memberatkan:
-
-- **`data/db.json`** — seluruh data aplikasi (pengguna, lowongan, lamaran, artikel, dll) dalam satu berkas JSON. Ditulis secara atomik (file sementara lalu `rename`) dan antrean tulis berurutan agar tidak korup.
-- **`data/resumes/`** — berkas PDF CV disimpan terpisah dari `db.json`. Database hanya menyimpan metadata dan nama berkas. Berkas lama yang terlanjur tersimpan sebagai data URL di dalam JSON akan otomatis dipindahkan ke folder ini saat aplikasi dimuat.
-- Direktori `data/` tidak dimasukkan ke git (lihat `.gitignore`), kecuali kode sumbernya.
-
-**Tips agar tetap ringan:**
-- Jangan menghapus folder `data/resumes/` saat `db.json` masih berisi metadata CV.
-- Cadangkan `data/` secara berkala (cukup salin seluruh folder).
-- Untuk dataset besar di produksi, arsitektur `src/lib/db.ts` mudah diganti ke database eksternal (Supabase/Postgres) tanpa mengubah komponen UI.
-
----
-
-## Impor & Ekspor Lowongan (Excel/CSV)
-
-Fitur ini tersedia di **Dashboard Perusahaan → Lowongan Saya** (dan ekspor juga di **Admin → Semua Lowongan**).
-
-### Cara impor
-1. Buka **Lowongan Saya → Impor Excel/CSV**.
-2. Unduh **Template CSV**.
-3. Isi data di Excel/Google Sheets. Kolom yang tersedia:
-
-| Kolom | Keterangan |
-| --- | --- |
-| `judul` | Judul lowongan (min. 5 karakter) |
-| `kategori` | Nama kategori (mis. `Administrasi`) |
-| `lokasi` | Nama kabupaten/kota (mis. `Kota Padang`) |
-| `jenis_pekerjaan` | `Full Time`, `Part Time`, `Freelance`, `Contract`, `Internship` |
-| `sistem_kerja` | `on-site`, `remote`, atau `hybrid` |
-| `pendidikan` | `SMA/SMK`, `D1`–`S3`, `Semua jenjang` |
-| `pengalaman_min` | Angka tahun (0–40) |
-| `gaji_min`, `gaji_max` | Angka rupiah (opsional) |
-| `deskripsi` | Minimal 30 karakter |
-| `tanggung_jawab`, `persyaratan` | Pisahkan beberapa nilai dengan `|` |
-| `keterampilan`, `benefit` | Pisahkan beberapa nilai dengan `|` |
-| `jadwal_kerja` | Contoh: `Senin-Jumat, 08.00-17.00 WIB` |
-| `batas_pendaftaran` | Format `YYYY-MM-DD` (harus di masa depan) |
-| `metode_pendaftaran` | `platform` atau `external` |
-| `url_pendaftaran` | Wajib bila metode `external` |
-
-4. Simpan sebagai **CSV UTF-8**.
-5. Unggah. Lowongan valid langsung masuk **antrean moderasi admin**; baris bermasalah ditampilkan per nomor baris beserta alasannya.
-
-Ketentuan: maksimal 200 baris per impor, ukuran berkas maks. 2 MB, pemisah kolom koma/titik koma/tab didukung otomatis.
-
-### Ekspor
-Klik **Ekspor CSV** untuk mengunduh data lowongan (format kolom sama dengan impor + `id` dan `status`). Berkas CSV dapat langsung dibuka di Excel.
-
----
-
-## PWA & Mode Offline
-
-- Manifest: `/manifest.webmanifest` (disediakan oleh `src/app/manifest.ts`).
-- Service worker: `public/sw.js`, didaftarkan otomatis di produksi melalui `src/components/pwa-register.tsx`.
-- Halaman offline: `/offline.html`.
-- Ikon: `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
-- API dan halaman dashboard tidak di-cache.
-
-**Menguji PWA:** jalankan `npm run build && npm run start`, buka di Chrome/Edge, lalu gunakan menu *Install App* atau Lighthouse bagian PWA. Service worker tidak aktif di mode pengembangan.
-
-Untuk membuat ulang ikon (Windows PowerShell):
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-icons.ps1
-```
-
----
-
-## Struktur Proyek
-
-```text
-src/
-├─ app/
-│  ├─ api/                 # Endpoint REST (auth, jobs, applications, admin, dll)
-│  ├─ admin/               # Panel administrator
-│  ├─ dashboard/           # Dashboard pencari kerja
-│  ├─ employer/            # Dashboard perusahaan
-│  ├─ lowongan/            # Daftar & detail lowongan
-│  ├─ perusahaan/          # Direktori & profil perusahaan
-│  ├─ artikel/             # Artikel karier
-│  ├─ kategori/, lokasi/   # Halaman kategori & wilayah
-│  ├─ informasi/           # Halaman legal
-│  ├─ login, register, ... # Halaman autentikasi
-│  ├─ manifest.ts          # Manifest PWA
-│  ├─ robots.ts, sitemap.ts
-│  ├─ error.tsx, loading.tsx, not-found.tsx
-│  └─ layout.tsx, page.tsx, globals.css
-├─ components/
-│  ├─ layout/              # Navbar, footer, site shell, banner demo
-│  ├─ jobs/                # JobCard, JobBrowser, JobFilterPanel, JobSearchBar, aksi detail
-│  ├─ dashboard/           # Komponen bersama ketiga dashboard
-│  ├─ articles/, forms/, auth/, ui/, brand/, illustrations/
-├─ lib/
-│  ├─ api.ts               # Helper respons API, rate limit, error
-│  ├─ auth.ts, auth-crypto.ts
-│  ├─ db.ts                # Loader/mutasi JSON + migrasi CV
-│  ├─ resume-storage.ts    # Penyimpanan berkas CV di disk
-│  ├─ queries.ts           # Query lowongan, statistik, artikel
-│  ├─ csv.ts, job-csv.ts   # Parser/penulis CSV dan pemetaan kolom lowongan
-│  ├─ job-filters.ts       # Tipe & helper filter lowongan
-│  ├─ validations.ts       # Skema Zod
-│  ├─ constants.ts, types.ts, utils.ts, seed.ts, supabase.ts
-public/
-├─ sw.js, offline.html
-├─ icons/                  # Ikon PWA
-└─ logo.svg, og-image.svg
-data/                      # Dibuat saat runtime (tidak di-commit)
-scripts/generate-icons.ps1
-supabase/schema.sql        # Skema referensi bila ingin memakai Supabase
-```
+### Impor & Ekspor Lowongan (Excel/CSV)
+Tersedia di **Dashboard Perusahaan → Lowongan Saya**. Unduh template CSV, isi dengan kolom `judul`, `kategori`, `lokasi`, `jenis_pekerjaan`, `sistem_kerja`, `pendidikan`, `pengalaman_min`, `gaji_min`, `gaji_max`, `deskripsi`, `tanggung_jawab`, `persyaratan`, `keterampilan`, `benefit`, `jadwal_kerja`, `batas_pendaftaran`, `metode_pendaftaran`, `url_pendaftaran`; simpan sebagai **CSV UTF-8**. Maksimal 200 baris / 2 MB. Pisahkan nilai jamak dengan `|`. Lowongan valid masuk antrean moderasi admin.
 
 ---
 
@@ -272,55 +188,35 @@ supabase/schema.sql        # Skema referensi bila ingin memakai Supabase
 
 | Perintah | Fungsi |
 | --- | --- |
-| `npm run dev` | Jalankan server pengembangan |
-| `npm run build` | Build produksi |
-| `npm run start` | Jalankan hasil build produksi |
-| `npm run lint` | Cek ESLint |
-| `npm run typecheck` | Cek tipe TypeScript (`tsc --noEmit`) |
+| `npm run dev` | Server pengembangan |
+| `npm run build`, `npm run start` | Build & jalankan produksi |
+| `npm run typecheck`, `npm run lint` | Cek TypeScript & ESLint |
+| `npm run db:validate`, `db:generate`, `db:migrate`, `db:deploy`, `db:push`, `db:studio` | Perintah Prisma |
+| `npm run admin:create` | Buat admin TugasKawan |
+| `npm run bot:chatid` | Ambil & simpan chat ID Telegram |
+| `npm run bot:telegram` | Jalankan bot Telegram lokal (referensi) |
 
 ---
 
-## Alur Peran Pengguna
+## Keamanan & Pemisahan Akses
 
-1. **Pencari kerja** membuat akun → melengkapi profil & CV → mencari lowongan → melamar → memantau status di dashboard.
-2. **Perusahaan** mendaftar → melengkapi profil → mengajukan verifikasi (opsional, dicari pelamar) → membuat/impor lowongan → lowongan masuk moderasi admin → mengelola kandidat.
-3. **Admin** memverifikasi perusahaan → menyetujui/menolak/merevisi lowongan → menangani laporan → mengelola pengguna, artikel, dan pengaturan situs.
-
----
-
-## Keamanan & Moderasi
-
-- Kata sandi di-hash dengan `scrypt` (lihat `src/lib/auth-crypto.ts`).
-- Sesi disimpan di cookie `HttpOnly`; di produksi cookie diberi flag `Secure` bila URL situs memakai `https://`.
-- Otorisasi berbasis peran diperiksa di setiap halaman (server component) dan setiap endpoint API.
-- Perusahaan hanya dapat mengakses lowongan/kandidat miliknya; CV hanya dapat diakses pemiliknya atau perusahaan yang menerima lamarannya (admin dapat mengakses).
-- Endpoint publik dilindungi rate limit.
-- Semua tindakan admin dicatat di audit log.
-- Setiap lowongan baru melewati proses moderasi sebelum tayang.
+- Kata sandi loker di-hash dengan `scrypt`; sesi disimpan di cookie `HttpOnly` + `Secure` saat HTTPS.
+- Cookie admin TugasKawan terpisah (`tk_admin_session`) dan endpoint API terpisah (`/api/tugaskawan/**`).
+- Otorisasi berbasis peran diperiksa di server component dan setiap endpoint API.
+- Admin loker tidak otomatis memiliki akses pesanan/pembayaran TugasKawan; pelamar tidak otomatis menjadi pelanggan TugasKawan.
+- Endpoint publik dilindungi rate limiting; tindakan admin loker dicatat di audit log.
+- Validasi input, sanitasi upload, verifikasi pembayaran di server, perlindungan data pribadi, backup, dan uji keamanan wajib sebelum menerima data produksi.
 
 ---
 
-## Deployment dan kesiapan produksi
+## Kesiapan Produksi
 
-Website LokerSumbarHub adalah aplikasi terpisah di `WEB LOKER SUMBAR`. Untuk deployment dari repositori ini, atur **Root Directory** platform hosting ke folder tersebut; jangan deploy root repositori dengan asumsi root itu aplikasi loker (root saat ini adalah aplikasi KawanNugas).
-
-**Jangan gunakan penyimpanan JSON lokal ini sebagai penyimpanan data produksi pada hosting serverless.** `data/db.json` dan `data/resumes/` membutuhkan filesystem persisten dan satu instance aplikasi. Filesystem serverless dapat hilang atau berbeda antar-instance, sehingga akun, lamaran, CV, dan perubahan admin berisiko tidak tersimpan konsisten. Untuk produksi, gunakan server dengan volume persisten yang dicadangkan atau selesaikan migrasi `src/lib/db.ts` dan penyimpanan CV ke database/object storage terkelola sebelum menerima data nyata. `supabase/schema.sql` saat ini hanya referensi skema dan bukan integrasi aktif.
-
-Sebelum menerima pengguna nyata:
-1. Tetapkan domain LokerSumbarHub di `NEXT_PUBLIC_SITE_URL` dan buat `SESSION_SECRET` acak minimal 32 karakter.
-2. Jangan memublikasikan instance yang masih memakai akun/demo data bawaan. Hapus atau ganti kredensial demo dan data contoh, lalu siapkan akun admin privat.
-3. Siapkan penyimpanan produksi persisten, HTTPS, backup dan pemulihan data; uji registrasi, lamaran, akses CV, moderasi, serta pemulihan backup.
-4. Jalankan `npm run typecheck`, `npm run lint`, dan `npm run build` sebelum deploy.
-
-Deploy preview boleh dipakai untuk meninjau tampilan, tetapi bukan untuk menyimpan data pengguna nyata sampai penyimpanan persisten siap.
-
-### VPS / Server Node.js
-```bash
-npm ci
-npm run build
-SESSION_SECRET=... NEXT_PUBLIC_SITE_URL=https://domainanda.id npm run start
-```
-Pastikan folder `data/` memiliki izin tulis dan ikut dicadangkan. Jalankan di belakang reverse proxy (Nginx/Caddy) dengan HTTPS agar PWA dan cookie aman berfungsi optimal.
+1. Tetapkan domain tunggal di `NEXT_PUBLIC_SITE_URL` (mis. `https://sumbarhub.id`) dan isi semua rahasia di `.env` root; jangan commit `.env`.
+2. Terapkan migrasi Prisma (`npm run db:deploy`) dan pastikan tabel `BotPromo` sesuai profil bot aktif.
+3. Ganti/hapus akun & data demo, siapkan admin privat, HTTPS, backup, dan monitoring.
+4. Selesaikan migrasi modul loker dari `data/db.json` ke Prisma/DB tunggal sebelum memakai hosting serverless.
+5. Uji fungsional (pencarian/lamaran/layanan/konsultasi/status), keamanan (role, upload, privasi, pembayaran), SEO (title/meta/sitemap/robots/canonical/404), mobile, dan performa.
+6. Jalankan `npm run typecheck && npm run lint && npm run build && npm run db:validate` sebelum deploy.
 
 ---
 
@@ -328,13 +224,14 @@ Pastikan folder `data/` memiliki izin tulis dan ikut dicadangkan. Jalankan di be
 
 | Masalah | Solusi |
 | --- | --- |
-| Data tidak muncul / ingin mulai dari awal | Hentikan server, hapus `data/db.json` dan isi `data/resumes/`, jalankan ulang. |
-| Login gagal setelah `SESSION_SECRET` diubah | Cookie lama tidak valid. Hapus cookie situs di browser lalu masuk kembali. |
-| CV tidak bisa dipratinjau | Pastikan berkas ada di `data/resumes/` dan tidak dihapus manual. |
-| PWA tidak muncul tombol Install | Pastikan berjalan di `npm run start` (produksi) dan situs diakses lewat `localhost` atau HTTPS. |
-| Impor CSV gagal terbaca | Pastikan baris pertama adalah judul kolom, simpan sebagai CSV UTF-8, dan gunakan template resmi. |
-| Tombol import menolak `.xlsx` | Simpan ulang berkas Excel sebagai **CSV UTF-8** (fitur ini sengaja tanpa pustaka berat). |
+| Data loker tidak muncul / ingin reset | Hentikan server, hapus `data/db.json` dan isi `data/resumes/`, jalankan ulang. |
+| Login loker gagal setelah `SESSION_SECRET` diubah | Cookie lama tidak valid; hapus cookie situs lalu masuk kembali. |
+| Halaman TugasKawan tampil tanpa gaya krem/oranye | Pastikan berada di bawah `src/app/tugaskawan/layout.tsx` (wrapper `.tk-scope`). |
+| Bot mengirim promo KawanNugas lama | Set `BOT_PROFILE` di Script Properties dan perbarui teks `BotPromo` di database. |
+| Link review bot 404 | Pastikan bot memakai `/tugaskawan/review/<token>` (sudah diperbarui di `.gs`). |
+| PWA tidak muncul tombol Install | Jalankan `npm run start` (produksi) dan akses lewat `localhost` atau HTTPS. |
+| Impor CSV gagal terbaca | Simpan sebagai CSV UTF-8, baris pertama judul kolom, gunakan template resmi. |
 
 ---
 
-© LokerSumbarHub — Temukan Peluang, Bangun Karier.
+© SUMBARHUB · LokerSumbarHub & TugasKawan — One Hub. Two Solutions.

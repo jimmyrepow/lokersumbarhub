@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LokerSumbarHub — Portal Lowongan Kerja Sumatera Barat",
-    short_name: "LokerSumbarHub",
+    name: "SUMBARHUB — Platform Informasi dan Layanan Sumatera Barat",
+    short_name: "SUMBARHUB",
     description:
-      "Cari lowongan kerja di seluruh kabupaten dan kota Sumatera Barat, kelola CV, simpan lowongan, dan lamar dengan mudah.",
+      "Satu tempat untuk menemukan peluang karier (LokerSumbarHub) dan dukungan akademik serta layanan kreatif (TugasKawan) di Sumatera Barat.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -22,9 +22,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
     ],
     shortcuts: [
+      { name: "LokerSumbarHub", short_name: "Loker", url: "/loker", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "TugasKawan", short_name: "TugasKawan", url: "/tugaskawan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Cari Lowongan", short_name: "Lowongan", url: "/lowongan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Artikel Karier", short_name: "Artikel", url: "/artikel", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Lapor Lowongan", short_name: "Lapor", url: "/lapor", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }
