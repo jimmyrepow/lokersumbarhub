@@ -4,14 +4,19 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const loc = getDb().locations.find((l) => l.slug === slug);
-  return {
-    alternates: { canonical: `/lokasi/${slug}` }, title: loc ? `Lowongan Kerja ${loc.name} Sumatera Barat` : "Lokasi tidak ditemukan" };
+  if (!loc) return pageMetadata({ title: "Lokasi tidak ditemukan", description: "Lokasi lowongan tidak ditemukan di LokerSumbarHub.", path: `/lokasi/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/lokasi/${slug}`,
+    title: `Lowongan Kerja ${loc.name} Sumatera Barat`,
+    description: `Cari lowongan kerja terbaru di ${loc.name}, Sumatera Barat. Filter kategori, pendidikan, dan jenis pekerjaan di LokerSumbarHub.`,
+  });
 }
 
 export default async function LocationPage({ params }: Props) {

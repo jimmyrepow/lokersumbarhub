@@ -7,6 +7,7 @@ import { CompanyAvatar, JobCard } from "@/components/jobs/job-card";
 import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
 import { getDb } from "@/lib/db";
 import { getCompanyBySlug } from "@/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -14,8 +15,12 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const company = getCompanyBySlug(slug);
-  return {
-    alternates: { canonical: `/perusahaan/${slug}` }, title: company ? company.name : "Perusahaan tidak ditemukan", description: company?.description.slice(0, 155) };
+  if (!company) return pageMetadata({ title: "Perusahaan tidak ditemukan", description: "Profil perusahaan tidak ditemukan di LokerSumbarHub.", path: `/perusahaan/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/perusahaan/${slug}`,
+    title: `${company.name} — Profil & Lowongan`,
+    description: company.description.slice(0, 155),
+  });
 }
 
 export default async function CompanyDetailPage({ params }: Props) {

@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/lib/seo";
 import { site } from "@/tugaskawan/config/site";
 
 export const DEFAULT_INSTAGRAM_URL = `https://www.instagram.com/${site.instagram}/`;
@@ -81,6 +82,6 @@ export function getBotStatus(): BotStatus {
   return {
     tokenConfigured: token.length > 10,
     adminChatCount: 0,
-    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    siteUrl: getSiteUrl(),
   };
 }

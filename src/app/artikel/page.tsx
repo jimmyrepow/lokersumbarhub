@@ -3,12 +3,13 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { ArticleBrowser } from "@/components/articles/article-browser";
 import { getDb } from "@/lib/db";
 import { getPublishedArticles } from "@/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/artikel" },
+export const metadata: Metadata = pageMetadata({
+  path: "/artikel",
   title: "Artikel & Tips Karier",
   description: "Tips membuat CV, persiapan wawancara kerja, panduan karier untuk fresh graduate, dan informasi ketenagakerjaan di Sumatera Barat.",
-};
+});
 
 export default function ArticlesPage() {
   const db = getDb();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Hero } from "@/tugaskawan/components/hero/Hero";
 import { BenefitsSection } from "@/tugaskawan/components/sections/BenefitsSection";
 import { ConsultationSection } from "@/tugaskawan/components/sections/ConsultationSection";
@@ -11,6 +12,10 @@ import { consultationSectionCopy } from "@/tugaskawan/data/consultation";
 import { getPublishedTestimonials } from "@/tugaskawan/lib/services/public-content";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "TugasKawan — Bantuan Akademik & Layanan Digital Padang & Sumbar | SUMBARHUB" },
+};
 
 export default async function Home() {
   const testimonials = await getPublishedTestimonials();

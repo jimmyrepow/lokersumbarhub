@@ -1,17 +1,40 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
+import { ManifestGuard } from "@/components/seo/manifest-guard";
 import { ToastProvider } from "@/components/ui/toast";
+import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, METADATA_BASE, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-plus-jakarta-sans",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  variable: "--font-space-grotesk",
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  applicationName: "SUMBARHUB",
+  metadataBase: METADATA_BASE,
+  applicationName: SITE_NAME,
   title: {
     default: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
     template: "%s | SUMBARHUB",
   },
-  description:
-    "Satu platform untuk informasi karier dan dukungan akademik di Sumatera Barat: LokerSumbarHub untuk lowongan kerja, TugasKawan untuk pendampingan akademik dan layanan kreatif.",
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     "SUMBARHUB",
     "platform Sumatera Barat",
@@ -21,11 +44,10 @@ export const metadata: Metadata = {
     "loker Padang",
     "pendampingan akademik Padang",
   ],
-  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "SUMBARHUB",
+    title: SITE_NAME,
   },
   icons: {
     icon: [
@@ -37,10 +59,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "SUMBARHUB",
+    siteName: SITE_NAME,
     title: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
-    description: "Satu platform untuk informasi karier dan dukungan akademik di Sumatera Barat.",
-    images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: "SUMBARHUB" }],
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: true, follow: true },
 };
@@ -57,7 +85,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={`${inter.variable} ${plusJakartaSans.variable} ${spaceGrotesk.variable}`}>
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+      </head>
       <body className="min-h-screen flex flex-col">
         <a
           href="#konten-utama"
@@ -66,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Lewati ke konten utama
         </a>
         <ToastProvider>{children}</ToastProvider>
+        <ManifestGuard />
         <PwaRegister />
       </body>
     </html>

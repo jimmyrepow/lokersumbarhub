@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CvBuilder } from "@/components/dashboard/cv-builder";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/cv-builder" },
+export const metadata: Metadata = pageMetadata({
+  path: "/cv-builder",
   title: "CV Builder Online Gratis",
   description: "Buat CV online gratis: pilih template, isi data, lihat pratinjau langsung, lalu cetak atau simpan sebagai PDF. Tanpa wajib login.",
-};
+});
 
 export default function PublicCvBuilderPage() {
   return (

@@ -281,7 +281,7 @@ export function CvBuilder({ profile, email: initialEmail = "" }: { profile: JobS
               <div className="mt-1 flex flex-wrap items-center gap-3">
                 {data.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={data.photo} alt="Foto CV" className="h-16 w-16 rounded-full object-cover ring-2 ring-white" />
+                  <img src={data.photo} alt="Foto CV" width={64} height={64} loading="lazy" decoding="async" className="h-16 w-16 rounded-full object-cover ring-2 ring-white" />
                 ) : null}
                 <input
                   ref={photoInputRef}

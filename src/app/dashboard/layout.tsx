@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardShell, type NavItem } from "@/components/dashboard/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth";
+import { privateMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = privateMetadata("Dashboard Pencari Kerja");
 
 const nav: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard" },

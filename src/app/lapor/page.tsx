@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/layout/site-shell";
 import { ReportForm } from "@/components/forms/report-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/lapor" },
+export const metadata: Metadata = pageMetadata({
+  path: "/lapor",
   title: "Lapor Lowongan Mencurigakan",
   description: "Laporkan lowongan mencurigakan atau penipuan rekrutmen di Sumatera Barat agar LokerSumbarHub tetap aman.",
-};
+});
 
 export default function LaporPage() {
   return (

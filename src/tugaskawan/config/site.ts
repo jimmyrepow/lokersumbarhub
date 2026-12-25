@@ -12,6 +12,8 @@ export type SiteConfig = {
 
 // Nilai default = isi tabel BotProfileConfig (profil "tugaskawan") di database.
 // Nilai aktif dibaca dari database lewat getSiteProfile() di server.
+import { getSiteUrl } from "@/lib/seo";
+
 export const DEFAULT_TUGASKAWAN_INSTAGRAM = "tugaskawan.id";
 export const DEFAULT_TUGASKAWAN_WHATSAPP = "6283186076296";
 
@@ -28,5 +30,5 @@ export const site: SiteConfig = {
   whatsapp,
   instagram,
   instagramHandle: `@${instagram}`,
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  siteUrl: getSiteUrl(),
 };

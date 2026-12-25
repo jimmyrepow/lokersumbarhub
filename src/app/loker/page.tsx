@@ -28,6 +28,8 @@ import { Logo } from "@/components/brand/logo";
 import { RumahGadangIllustration } from "@/components/illustrations/rumah-gadang";
 import { JobCard, CompanyAvatar } from "@/components/jobs/job-card";
 import { JobSearchBar } from "@/components/jobs/job-search-bar";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
 import { getDb } from "@/lib/db";
 import {
@@ -54,12 +56,12 @@ const categoryIcons: Record<string, typeof FileText> = {
   Landmark,
 };
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/loker" },
-  title: "Loker Sumbar – Lowongan Kerja Padang dan Sumatera Barat",
+export const metadata: Metadata = pageMetadata({
+  path: "/loker",
+  title: "Loker Sumbar - Lowongan Kerja Padang dan Sumatera Barat",
   description:
     "LokerSumbarHub by SUMBARHUB: cari lowongan kerja, informasi karier, dan peluang kerja di Padang serta seluruh kabupaten/kota Sumatera Barat.",
-};
+});
 
 export default function LokerHomePage() {
   const db = getDb();
@@ -85,6 +87,7 @@ export default function LokerHomePage() {
 
   return (
     <SiteShell>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Beranda", path: "/" }, { name: "LokerSumbarHub" }])} />
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-pale via-white to-surface-soft">
         <div className="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-brand-light/30 blur-3xl" />
         <div className="pointer-events-none absolute -left-24 top-64 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl" />

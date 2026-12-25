@@ -1,6 +1,21 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
-const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const base = getSiteUrl();
+
+const DISALLOWED_PATHS = [
+  "/api/",
+  "/dashboard",
+  "/employer",
+  "/admin",
+  "/tugaskawan/admin",
+  "/tugaskawan/review/",
+  "/login",
+  "/register",
+  "/lupa-password",
+  "/reset-password",
+  "/verifikasi-email",
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,9 +23,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/dashboard", "/employer", "/admin", "/tugaskawan/admin", "/login", "/register", "/lupa-password", "/reset-password", "/verifikasi-email"],
+        disallow: DISALLOWED_PATHS,
       },
     ],
     sitemap: `${base}/sitemap.xml`,
+    host: new URL(base).host,
   };
 }

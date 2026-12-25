@@ -108,10 +108,11 @@ export function NavbarLinks({
 
   return (
     <div
+      id="navigasi-tugaskawan"
       ref={containerRef}
       className={`${
         open ? "flex" : "hidden"
-      } absolute left-0 top-[72px] w-full flex-col gap-1 border-b border-[#d9cebb] bg-[#FFF5DF] p-5 shadow-lg lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+      } absolute left-0 top-[72px] max-h-[calc(100dvh-72px)] w-full flex-col gap-1 overflow-y-auto border-b border-[#d9cebb] bg-[#FFF5DF] p-5 shadow-lg lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:overflow-visible`}
     >
       {navItems.map((item) => {
         const active = itemIsActive(item, pathname);

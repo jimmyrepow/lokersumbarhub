@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock, UserRound } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getDb } from "@/lib/db";
+import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { getArticleBySlug, getPublishedArticles } from "@/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -13,8 +16,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
-  return {
-    alternates: { canonical: `/artikel/${slug}` }, title: article?.title ?? "Artikel tidak ditemukan", description: article?.excerpt };
+  if (!article) return pageMetadata({ title: "Artikel tidak ditemukan", description: "Artikel tidak ditemukan di LokerSumbarHub.", path: `/artikel/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/artikel/${slug}`,
+    title: article.title,
+    description: article.excerpt,
+    type: "article",
+    publishedTime: article.publishedAt,
+    modifiedTime: article.updatedAt,
+  });
 }
 
 export default async function ArticleDetailPage({ params }: Props) {
@@ -25,8 +35,29 @@ export default async function ArticleDetailPage({ params }: Props) {
   const category = db.articleCategories.find((c) => c.id === article.categoryId);
   const related = getPublishedArticles().filter((a) => a.id !== article.id).slice(0, 3);
 
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.excerpt,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt,
+      author: { "@type": "Person", name: article.author },
+      publisher: { "@type": "Organization", name: "SUMBARHUB" },
+      mainEntityOfPage: absoluteUrl(`/artikel/${article.slug}`),
+      inLanguage: "id-ID",
+    },
+    breadcrumbJsonLd([
+      { name: "Beranda", path: "/" },
+      { name: "Artikel & Tips Karier", path: "/artikel" },
+      { name: article.title },
+    ]),
+  ];
+
   return (
     <SiteShell>
+      <JsonLd data={jsonLd} />
       <div className="border-b border-line bg-brand-pale py-10">
         <div className="container-main max-w-4xl">
           <Link href="/artikel" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">

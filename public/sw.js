@@ -1,5 +1,5 @@
 /* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "sumbarhub-cache-v1";
+const CACHE_NAME = "sumbarhub-cache-v2";
 const PRECACHE_URLS = [
   "/offline.html",
   "/logo.svg",

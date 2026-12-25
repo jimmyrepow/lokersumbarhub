@@ -6,12 +6,13 @@ import { CompanyAvatar } from "@/components/jobs/job-card";
 import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getPublicCompanies } from "@/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/perusahaan" },
-  title: "Direktori Perusahaan",
+export const metadata: Metadata = pageMetadata({
+  path: "/perusahaan",
+  title: "Direktori Perusahaan Sumatera Barat",
   description: "Jelajahi direktori perusahaan di LokerSumbarHub, lihat industri, lokasi, status verifikasi, dan lowongan aktifnya di Sumatera Barat.",
-};
+});
 
 export default function CompaniesPage() {
   const companies = getPublicCompanies();

@@ -3,12 +3,13 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/lowongan" },
-  title: "Temukan Lowongan Kerja",
+export const metadata: Metadata = pageMetadata({
+  path: "/lowongan",
+  title: "Temukan Lowongan Kerja Sumatera Barat",
   description: "Cari lowongan kerja di seluruh kabupaten dan kota Sumatera Barat. Filter berdasarkan lokasi, kategori, pendidikan, gaji, dan jenis pekerjaan.",
-};
+});
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

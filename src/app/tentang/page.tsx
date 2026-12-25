@@ -3,13 +3,14 @@ import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { HubLogo } from "@/components/brand/hub-logo";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/tentang" },
+export const metadata: Metadata = pageMetadata({
+  path: "/tentang",
   title: "Tentang SUMBARHUB",
   description:
     "SUMBARHUB adalah platform layanan digital untuk pencari kerja, mahasiswa, dan masyarakat Sumatera Barat, dengan dua produk: LokerSumbarHub dan TugasKawan.",
-};
+});
 
 export default function TentangPage() {
   return (

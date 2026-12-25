@@ -4,13 +4,14 @@ import { ArrowRight, BriefcaseBusiness, GraduationCap, Mail, MapPin, Phone } fro
 import { SiteShell } from "@/components/layout/site-shell";
 import { getDb } from "@/lib/db";
 import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/kontak" },
-  title: "Kontak",
+export const metadata: Metadata = pageMetadata({
+  path: "/kontak",
+  title: "Kontak SUMBARHUB",
   description:
     "Hubungi LokerSumbarHub untuk informasi karier dan lowongan kerja, atau TugasKawan untuk konsultasi pendampingan akademik dan layanan kreatif di Sumatera Barat.",
-};
+});
 
 export default async function KontakPage() {
   const { settings } = getDb();

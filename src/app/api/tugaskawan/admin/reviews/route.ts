@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/seo";
 import { getAdminSession } from "@/tugaskawan/lib/auth/session";
 import { handleApiError, jsonError, jsonOk, readJson, str } from "@/tugaskawan/lib/http/json";
 import { validateReviewInput } from "@/tugaskawan/lib/validation/admin";
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
         token: randomBytes(16).toString("hex"),
       },
     });
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+    const siteUrl = getSiteUrl();
     await sendTelegramToAdmins(
       [
         `🔗 PERMINTAAN REVIEW BARU - ${review.clientName}`,

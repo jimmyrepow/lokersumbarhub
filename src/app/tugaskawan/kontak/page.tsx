@@ -3,12 +3,15 @@ import Link from "next/link";
 import { ArrowRight, Clock, Instagram, MessageCircle, ShieldCheck } from "lucide-react";
 import { links } from "@/tugaskawan/config/links";
 import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/tugaskawan/kontak" },
-  title: "Kontak TugasKawan",
+export const metadata: Metadata = pageMetadata({
+  path: "/tugaskawan/kontak",
+  title: "Kontak",
   description: "Hubungi TugasKawan by SUMBARHUB untuk konsultasi pendampingan akademik, desain presentasi, olah data, dan layanan digital di Padang & Sumatera Barat.",
-};
+  image: "/tugaskawan/og-image.webp",
+  siteName: "TugasKawan by SUMBARHUB",
+});
 
 export default async function TugasKawanKontakPage() {
   const site = await getSiteProfile();

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Bookmark, Briefcase, Building2, FileText, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, ScrollText, Send, Settings, ShieldCheck, UserRound, Users, Wand2, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { useHeaderScroll } from "@/components/layout/use-header-scroll";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,15 @@ export function DashboardShell({
   const router = useRouter();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const scrolled = useHeaderScroll();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -109,7 +119,7 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-surface-soft">
-      <div className="flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
+      <div className={cn("sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white/95 px-4 py-3 backdrop-blur-md transition-shadow lg:hidden", scrolled && "shadow-soft")}>
         <Logo compact />
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold text-brand-primary">{title}</span>
@@ -120,7 +130,7 @@ export function DashboardShell({
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line bg-white lg:block">{sidebar}</aside>
 
       {open && (
-        <div className="fixed inset-0 z-[80] flex lg:hidden">
+        <div className="fixed inset-0 z-[80] flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi dashboard">
           <div className="absolute inset-0 bg-brand-navy/50" onClick={() => setOpen(false)} />
           <div className="relative h-full w-72 bg-white shadow-search">
             <button onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-lg p-1.5 text-ink-secondary" aria-label="Tutup menu"><X className="h-5 w-5" /></button>

@@ -4,14 +4,19 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = getDb().categories.find((c) => c.slug === slug);
-  return {
-    alternates: { canonical: `/kategori/${slug}` }, title: category ? `Lowongan ${category.name} Sumatera Barat` : "Kategori tidak ditemukan" };
+  if (!category) return pageMetadata({ title: "Kategori tidak ditemukan", description: "Kategori lowongan tidak ditemukan di LokerSumbarHub.", path: `/kategori/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/kategori/${slug}`,
+    title: `Lowongan ${category.name} Sumatera Barat`,
+    description: `Temukan lowongan kerja kategori ${category.name} di Padang dan seluruh Sumatera Barat di LokerSumbarHub.`,
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {

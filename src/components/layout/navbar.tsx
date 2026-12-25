@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BriefcaseBusiness, LayoutDashboard, LogOut, Menu, ShieldCheck, User, X } from "lucide-react";
 import { HubLogo } from "@/components/brand/hub-logo";
+import { useHeaderScroll } from "@/components/layout/use-header-scroll";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -48,21 +49,49 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const scrolled = useHeaderScroll();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => setUser(d.data?.user ?? null))
+      .then((d) => {
+        if (active) setUser(d.data?.user ?? null);
+      })
       .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, []);
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -79,7 +108,12 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md transition-shadow duration-200",
+        scrolled && "shadow-soft"
+      )}
+    >
       <div className="container-main flex h-[72px] items-center justify-between gap-4">
         <HubLogo />
 
@@ -88,6 +122,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
                 isActive(item.href) ? "bg-brand-soft text-brand-primary" : "text-ink-secondary hover:bg-surface-soft hover:text-brand-primary"
@@ -100,11 +135,14 @@ export function Navbar() {
 
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
-            <div className="relative">
+            <div className="relative" ref={menuRef}>
               <button
+                type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:border-brand-primary"
                 aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-controls="menu-akun"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft text-brand-primary">
                   <User className="h-4 w-4" />
@@ -112,22 +150,22 @@ export function Navbar() {
                 <span className="max-w-28 truncate">{user.email.split("@")[0]}</span>
               </button>
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-xl border border-line bg-white p-1.5 shadow-lift animate-fade-in">
+                <div id="menu-akun" role="menu" className="absolute right-0 mt-2 w-60 rounded-xl border border-line bg-white p-1.5 shadow-lift animate-fade-in">
                   <div className="border-b border-line px-3 py-2 text-xs text-ink-secondary">{user.email}</div>
-                  <Link href={dashboardHref(user.role)} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
+                  <Link role="menuitem" href={dashboardHref(user.role)} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
                     <LayoutDashboard className="h-4 w-4 text-brand-primary" /> Dashboard
                   </Link>
                   {user.role === "job_seeker" && (
-                    <Link href="/dashboard/notifikasi" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
+                    <Link role="menuitem" href="/dashboard/notifikasi" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
                       <Bell className="h-4 w-4 text-brand-primary" /> Notifikasi
                     </Link>
                   )}
                   {user.role === "admin" && (
-                    <Link href="/admin" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
+                    <Link role="menuitem" href="/admin" className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-soft">
                       <ShieldCheck className="h-4 w-4 text-brand-primary" /> Panel Admin
                     </Link>
                   )}
-                  <button onClick={handleLogout} className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger hover:bg-[#FDECEE]">
+                  <button role="menuitem" type="button" onClick={handleLogout} className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger hover:bg-[#FDECEE]">
                     <LogOut className="h-4 w-4" /> Keluar
                   </button>
                 </div>
@@ -142,22 +180,25 @@ export function Navbar() {
         </div>
 
         <button
+          type="button"
           onClick={() => setMobileOpen((v) => !v)}
           className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-brand-navy lg:hidden"
-          aria-label="Buka menu navigasi"
+          aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
           aria-expanded={mobileOpen}
+          aria-controls="navigasi-seluler"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-white lg:hidden">
+        <nav id="navigasi-seluler" aria-label="Navigasi seluler" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white lg:hidden">
           <div className="container-main flex flex-col gap-1 py-4">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "rounded-xl px-3.5 py-3 text-sm font-semibold",
                   isActive(item.href) ? "bg-brand-soft text-brand-primary" : "text-ink-secondary"
@@ -172,7 +213,7 @@ export function Navbar() {
                   <Link href={dashboardHref(user.role)} className="btn-primary">
                     <BriefcaseBusiness className="h-4 w-4" /> Buka Dashboard
                   </Link>
-                  <button onClick={handleLogout} className="btn-outline text-danger">
+                  <button type="button" onClick={handleLogout} className="btn-outline text-danger">
                     <LogOut className="h-4 w-4" /> Keluar
                   </button>
                 </>
@@ -184,7 +225,7 @@ export function Navbar() {
               )}
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

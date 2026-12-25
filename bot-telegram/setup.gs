@@ -37,13 +37,14 @@ function setupBotInfo() {
 }
 
 function setupResetTickGuard() {
-  // Pakai kalau siaran harian sudah terkirim padahal seharusnya belum
-  // (mis. trigger selesai di tengah malam atau aplikasi restart).
+  // Pakai kalau siaran hari ini sudah terkirim padahal seharusnya belum.
+  // Hanya menghapus penanda tanggal; tidak mengubah jam siaran.
   var props = PropertiesService.getScriptProperties();
   props.deleteProperty("AUTO_BROADCAST_LAST_DATE");
-  props.deleteProperty("AUTO_BROADCAST_TICK_GUARD");
-  Logger.log("Tick guard direset. Jadwal siaran: " + (getPromo() && getPromo().autoBroadcastTime));
-  return { ok: true };
+  props.deleteProperty("AUTO_BROADCAST_TICK_GUARD"); // properti lama, tidak dipakai lagi
+  var promo = getPromo();
+  Logger.log("Penanda siaran harian direset. Jadwal siaran: " + ((promo && promo.autoBroadcastTime) || "12:00") + " WIB");
+  return { ok: true, time: (promo && promo.autoBroadcastTime) || "12:00" };
 }
 
 function setupDiagnose() {
@@ -54,7 +55,8 @@ function setupDiagnose() {
         return { handler: t.getHandlerFunction ? t.getHandlerFunction() : "", type: String(t.getEventType()) };
       })
     : [];
-  var suspicious = trig.filter(function (t) { return t.handler !== "autoBroadcastTick" || trig.filter(function (x) { return x.handler === "autoBroadcastTick"; }).length > 1; });
+  var tickCount = trig.filter(function (t) { return t.handler === "autoBroadcastTick"; }).length;
+  var suspicious = trig.filter(function (t) { return t.handler !== "autoBroadcastTick"; });
   var out = {
     missingConfig: cfgMissing(),
     profile: CFG.PROFILE,
@@ -73,13 +75,19 @@ function setupDiagnose() {
   out.admins = admins;
   out.triggers = trig;
   out.triggersTotal = trig.length;
+  out.autoBroadcastTriggerCount = tickCount;
   out.suspiciousTriggers = suspicious;
-  out.tickGuardActive = (typeof PropertiesService !== "undefined") ? (String(PropertiesService.getScriptProperties().getProperty("AUTO_BROADCAST_TICK_GUARD") || "") !== "1") : true;
-  out.autoBroadcastLastDateProps = (typeof PropertiesService !== "undefined") ? PropertiesService.getScriptProperties().getProperty("AUTO_BROADCAST_LAST_DATE") : null;
+  var tinyProps = (typeof PropertiesService !== "undefined") ? PropertiesService.getScriptProperties() : null;
+  var today = "";
+  try { today = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd"); } catch (e) {}
+  out.triggerSchedule = tinyProps ? tinyProps.getProperty("AUTO_BROADCAST_SCHEDULE") : null;
+  out.autoBroadcastLastDateProps = tinyProps ? tinyProps.getProperty("AUTO_BROADCAST_LAST_DATE") : null;
   out.autoBroadcast = {
     enabled: !!promo.autoBroadcastEnabled,
     time: promo.autoBroadcastTime || '12:00',
-    lastDate: promo.autoBroadcastLastDate || null
+    lastDate: promo.autoBroadcastLastDate || null,
+    sentToday: !!(today && (String(promo.autoBroadcastLastDate || "") === today || String((tinyProps && tinyProps.getProperty("AUTO_BROADCAST_LAST_DATE")) || "") === today)),
+    triggerMatchesDb: !!tinyProps && tinyProps.getProperty("AUTO_BROADCAST_SCHEDULE") === (promo.autoBroadcastTime || '12:00')
   };
   Logger.log(JSON.stringify(out, null, 2));
   return out;
@@ -146,8 +154,8 @@ function cleanupExtraTriggersOnce_() {
         else { keptTick = true; }
         return;
       }
-      if (fn && fn !== "onOpen") { ScriptApp.deleteTrigger(t); removed++; return; }
-      if (fn === "onOpen") { keptTick = true; return; }
+      if (fn === "onOpen") { return; } // menu spreadsheet, bukan pengirim pesan
+      if (fn) { ScriptApp.deleteTrigger(t); removed++; return; }
       if (!fn && type && type.indexOf("CLOCK") !== -1) { ScriptApp.deleteTrigger(t); removed++; }
     });
     props.setProperty("TRIGGERS_CLEANED_V2", "1");
@@ -157,40 +165,56 @@ function cleanupExtraTriggersOnce_() {
   }
 }
 
-function installSingleTickTrigger_() {
-  // Tandai sedang reset agar cleanup self-heal tidak memanggil hapus di tengah.
-  PropertiesService.getScriptProperties().setProperty("TRIGGER_RESETTING", "1");
+function installDailyTickTrigger_(timeText) {
+  // Pasang SATU trigger harian pada jam siaran (WIB) dari database.
+  // Trigger lama dihapus dulu supaya tidak pernah ada trigger dobel.
+  var t = normalizeHhmm_(timeText || "12:00") || normalizeHhmm_("12:00");
+  var hour = Math.floor(t.minutes / 60);
+  var minute = t.minutes % 60;
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty("TRIGGER_RESETTING", "1"); // cegah cleanup self-heal saat reset
   try {
-  // Hapus SEMUA trigger (termasuk duplikat autoBroadcastTick), lalu pasang
-  // HANYA satu trigger tiap 5 menit. Result: paling banyak 1 cek per 5 menit,
-  // dan siaran tetap cek jadwal harian lewat guard di autoBroadcastTick.
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger("autoBroadcastTick").timeBased().everyMinutes(5).create();
-  PropertiesService.getScriptProperties().deleteProperty("TRIGGER_RESETTING");
-  return ScriptApp.getProjectTriggers().length;
-  } catch (e) {
-    PropertiesService.getScriptProperties().deleteProperty("TRIGGER_RESETTING");
-    throw e;
+    ScriptApp.getProjectTriggers().forEach(function (tr) {
+      ScriptApp.deleteTrigger(tr);
+    });
+    ScriptApp.newTrigger("autoBroadcastTick").timeBased().atHour(hour).nearMinute(minute).create();
+    props.setProperty("AUTO_BROADCAST_SCHEDULE", t.text);
+    props.deleteProperty("AUTO_BROADCAST_TICK_GUARD"); // guard lama, tidak dipakai lagi
+  } finally {
+    props.deleteProperty("TRIGGER_RESETTING");
   }
+  return ScriptApp.getProjectTriggers().length;
+}
+
+function ensureDailyTriggerTime_(timeText) {
+  // Dipanggil tiap tick: kalau jam di database beda dengan jam trigger,
+  // pindahkan trigger ke jam baru. Tidak ada perubahan bila sudah sama.
+  var t = normalizeHhmm_(timeText || "12:00");
+  if (!t) return false;
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty("AUTO_BROADCAST_SCHEDULE") === t.text) return false;
+  installDailyTickTrigger_(t.text);
+  Logger.log("Trigger harian dipindah ke " + t.text + " WIB");
+  return true;
 }
 
 function setupInstallAutoBroadcastTrigger() {
-  // Pasang SATU trigger tiap 5 menit untuk cek jadwal auto-broadcast (WIB) dari DB.
-  // Nama fungsi & interval disamakan supaya tidak ada trigger duplikat yang
-  // bisa membuat bot mengirim pesan berulang.
-  var count = installSingleTickTrigger_();
-  Logger.log("Auto-broadcast trigger installed: 1 tick every 5 min, total triggers=" + count);
-  return { ok: true, installed: true, totalTriggers: count };
+  // Pasang SATU trigger harian pada jam siaran di database (BotPromo).
+  var promo = getPromo();
+  var time = (promo && promo.autoBroadcastTime) || "12:00";
+  var count = installDailyTickTrigger_(time);
+  Logger.log("Trigger siaran harian dipasang: 1x sehari jam " + time + " WIB, total trigger=" + count);
+  return { ok: true, installed: true, time: time, totalTriggers: count };
 }
 
 function setupStopAllTriggersExceptBroadcast() {
-  // Hapus SEMUA trigger (termasuk duplikat autoBroadcastTick), lalu pasang
-  // HANYA satu trigger tiap 5 menit. Aman dipakai kapan saja untuk "reset".
-  var count = installSingleTickTrigger_();
-  Logger.log("Reset semua trigger, total=" + count);
-  return { ok: true, totalTriggers: count };
+  // Reset: hapus SEMUA trigger (termasuk duplikat), lalu pasang ulang
+  // SATU trigger harian pada jam siaran di database.
+  var promo = getPromo();
+  var time = (promo && promo.autoBroadcastTime) || "12:00";
+  var count = installDailyTickTrigger_(time);
+  Logger.log("Semua trigger direset. Sekarang 1x sehari jam " + time + " WIB, total trigger=" + count);
+  return { ok: true, time: time, totalTriggers: count };
 }
 
 function setupCheckTriggers() {
@@ -225,9 +249,9 @@ function onOpen() {
       .addItem("Set Webhook", "setupSetWebhook")
       .addItem("Webhook Info", "setupWebhookInfo")
       .addItem("Sync Admin .env/props", "setupSyncEnvAdmins")
-      .addItem("Pasang Auto Broadcast (5 menit)", "setupInstallAutoBroadcastTrigger")
-      .addItem("Reset Semua Trigger (pasang ulang 5 menit)", "setupStopAllTriggersExceptBroadcast")
-      .addItem("Reset Guard Siaran Harian", "setupResetTickGuard")
+      .addItem("Pasang Siaran Harian (jam dari DB)", "setupInstallAutoBroadcastTrigger")
+      .addItem("Reset Semua Trigger (siaran harian)", "setupStopAllTriggersExceptBroadcast")
+      .addItem("Reset Penanda Siaran Hari Ini", "setupResetTickGuard")
       .addItem("Hapus Auto Broadcast", "setupRemoveAutoBroadcastTrigger")
       .addToUi();
   } catch (e) {

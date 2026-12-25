@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { generateToken, signPayload, verifySignedPayload } from "./auth-crypto";
 import { getDb, mutateDb } from "./db";
 import type { Role, User } from "./types";
+import { getSiteUrl } from "./seo";
 
 const COOKIE_NAME = "lsh_session";
 const SESSION_TTL_MS = 7 * 86400000;
@@ -55,7 +56,7 @@ export async function setSessionCookie(user: User): Promise<void> {
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"),
+    secure: process.env.NODE_ENV === "production" && getSiteUrl().startsWith("https://"),
     path: "/",
     maxAge: Math.floor(SESSION_TTL_MS / 1000),
   });

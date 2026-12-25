@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
+import { pageMetadata } from "@/lib/seo";
 
 const legalPages: Record<string, { title: string; updated: string; sections: Array<{ heading: string; body: string }> }> = {
   "kebijakan-privasi": {
@@ -41,8 +42,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    alternates: { canonical: `/informasi/${slug}` }, title: legalPages[slug]?.title ?? "Informasi" };
+  const page = legalPages[slug];
+  if (!page) return pageMetadata({ title: "Informasi tidak ditemukan", description: "Halaman informasi tidak ditemukan.", path: `/informasi/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/informasi/${slug}`,
+    title: page.title,
+    description: `${page.title} SUMBARHUB / LokerSumbarHub. Terakhir diperbarui ${page.updated}.`,
+  });
 }
 
 export default async function LegalPage({ params }: Props) {

@@ -18,9 +18,11 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
 import { CompanyAvatar, JobCard } from "@/components/jobs/job-card";
 import { JobDetailActions } from "@/components/jobs/job-detail-actions";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCompanyById, getJobBySlug, getRelatedJobs } from "@/lib/queries";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { formatDate, formatSalaryRange, isExpired, timeAgo } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,13 +30,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = getJobBySlug(slug);
-  if (!job || job.status !== "approved") return {
-    alternates: { canonical: `/lowongan/${slug}` }, title: "Lowongan tidak ditemukan" };
+  if (!job || job.status !== "approved") {
+    return pageMetadata({ title: "Lowongan tidak ditemukan", description: "Lowongan tidak ditemukan atau sudah ditutup di LokerSumbarHub.", path: `/lowongan/${slug}`, noIndex: true });
+  }
   const company = getCompanyById(job.companyId);
-  return {
+  return pageMetadata({
+    path: `/lowongan/${slug}`,
     title: `${job.title} di ${company?.name ?? "Perusahaan"} — ${job.location}`,
     description: job.description.slice(0, 155),
-  };
+  });
 }
 
 export default async function JobDetailPage({ params }: Props) {
@@ -57,21 +61,28 @@ export default async function JobDetailPage({ params }: Props) {
   const companyJobs = company ? db.jobs.filter((j) => j.companyId === company.id && j.status === "approved" && !isExpired(j.deadline) && j.id !== job.id).slice(0, 3) : [];
   const expired = isExpired(job.deadline) || job.status !== "approved";
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: job.title,
-    description: job.description,
-    datePosted: job.publishedAt,
-    validThrough: job.deadline,
-    employmentType: job.employmentType.toUpperCase().replace(" ", "_"),
-    hiringOrganization: { "@type": "Organization", name: company?.name },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location, addressRegion: "Sumatera Barat", addressCountry: "ID" } },
-  };
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      title: job.title,
+      description: job.description,
+      datePosted: job.publishedAt,
+      validThrough: job.deadline,
+      employmentType: job.employmentType.toUpperCase().replace(" ", "_"),
+      hiringOrganization: { "@type": "Organization", name: company?.name },
+      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location, addressRegion: "Sumatera Barat", addressCountry: "ID" } },
+    },
+    breadcrumbJsonLd([
+      { name: "Beranda", path: "/" },
+      { name: "Cari Lowongan", path: "/lowongan" },
+      { name: job.title },
+    ]),
+  ];
 
   return (
     <SiteShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <div className="border-b border-line bg-brand-pale py-8">
         <div className="container-main">
           <Link href="/lowongan" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">

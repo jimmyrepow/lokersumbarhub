@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardShell, type NavItem } from "@/components/dashboard/dashboard-shell";
 import { getCurrentUser, homeForRole } from "@/lib/auth";
+import { privateMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = privateMetadata("Panel Administrator");
 
 const nav: NavItem[] = [
   { href: "/admin", label: "Overview", icon: "dashboard" },

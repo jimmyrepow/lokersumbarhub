@@ -371,13 +371,16 @@ function handlePromosi(ctx, argsText, messageId) {
   if (lower === "broadcast") { broadcastPromoNow(ctx, null, messageId); return; }
   if (lower === "auto on" || lower === "auto off") {
     upsertPromo({ autoBroadcastEnabled: lower === "auto on" });
+    if (lower === "auto on") { try { ensureDailyTriggerTime_(promo.autoBroadcastTime || "12:00"); } catch (e) { Logger.log("ensureDailyTriggerTime_: " + e); } }
     handlePromosi(ctx, "", null);
     return;
   }
   if (lower.indexOf("time ") === 0 || lower.indexOf("jam ") === 0) {
     var tm = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(args.replace(/^(time|jam)\s+/i, "").trim());
     if (!tm) { send(ctx, "Format jam tidak valid. Contoh: /promosi time 12:00 (WIB)."); return; }
-    upsertPromo({ autoBroadcastTime: tm[1] + ":" + tm[2] });
+    var jamBaru = tm[1] + ":" + tm[2];
+    upsertPromo({ autoBroadcastTime: jamBaru });
+    try { ensureDailyTriggerTime_(jamBaru); } catch (e) { Logger.log("ensureDailyTriggerTime_: " + e); }
     handlePromosi(ctx, "", null);
     return;
   }

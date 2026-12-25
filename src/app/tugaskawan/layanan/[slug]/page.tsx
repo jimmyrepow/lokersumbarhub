@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { services } from "@/tugaskawan/data/services";
 import { links } from "@/tugaskawan/config/links";
 import { site } from "@/tugaskawan/config/site";
+import { pageMetadata } from "@/lib/seo";
 
 const aliases: Record<string, string> = {
   "olah-data": "data",
@@ -25,12 +26,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = findService(slug);
-  if (!service) return { title: "Layanan Tidak Ditemukan" };
-  return {
-    title: `${service.title} – Layanan TugasKawan`,
+  if (!service) return pageMetadata({ title: "Layanan Tidak Ditemukan", description: "Layanan tidak ditemukan di TugasKawan.", path: `/tugaskawan/layanan/${slug}`, noIndex: true });
+  return pageMetadata({
+    path: `/tugaskawan/layanan/${service.slug}`,
+    title: service.title,
     description: `${service.desc} Pendampingan dan konsultasi ${site.name} by ${site.parentBrand} di Padang & Sumatera Barat.`,
-    alternates: { canonical: `/tugaskawan/layanan/${service.slug}` },
-  };
+    image: "/tugaskawan/og-image.webp",
+    imageAlt: `${service.title} — TugasKawan`,
+    siteName: "TugasKawan by SUMBARHUB",
+  });
 }
 
 export default async function ServiceDetailPage({ params }: Props) {

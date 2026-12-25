@@ -144,6 +144,7 @@ function handlePendingAction(ctx, text) {
     if (!m) { send(ctx, "Format jam tidak valid. Contoh: 12:00 (WIB, format 24 jam).", { reply_markup: backKeyboard(true) }); return true; }
     var hhmm = m[1] + ":" + m[2];
     upsertPromo({ autoBroadcastTime: hhmm });
+    try { ensureDailyTriggerTime_(hhmm); } catch (e) { Logger.log("ensureDailyTriggerTime_: " + e); }
     handlePromosi(ctx, "", null);
     return true;
   }
@@ -236,8 +237,9 @@ function handleCallback(cq) {
   if (data === "p:auto_toggle") {
     var promoNow = getPromo();
     var next = !promoNow.autoBroadcastEnabled;
-    upsertPromo({ autoBroadcastEnabled: next, autoBroadcastLastDate: next ? promoNow.autoBroadcastLastDate : promoNow.autoBroadcastLastDate });
-    showScreen(ctx, messageId, "⏰ Auto siaran harian " + (next ? "DIAKTIFKAN" : "DINONAKTIFKAN") + ".\nJam: " + (promoNow.autoBroadcastTime || "12:00") + " WIB\n\nPastikan trigger terpasang (setupInstallAutoBroadcastTrigger).", promoMenuKeyboard(getPromo()));
+    upsertPromo({ autoBroadcastEnabled: next });
+    if (next) { try { ensureDailyTriggerTime_(promoNow.autoBroadcastTime || "12:00"); } catch (e) { Logger.log("ensureDailyTriggerTime_: " + e); } }
+    showScreen(ctx, messageId, "⏰ Auto siaran harian " + (next ? "DIAKTIFKAN" : "DINONAKTIFKAN") + ".\nJam: " + (promoNow.autoBroadcastTime || "12:00") + " WIB — 1x sehari.", promoMenuKeyboard(getPromo()));
     return;
   }
 

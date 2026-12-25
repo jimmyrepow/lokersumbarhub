@@ -11,12 +11,14 @@ import {
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { HubLogo } from "@/components/brand/hub-logo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+export const metadata: Metadata = pageMetadata({
   title: "SUMBARHUB – Platform Informasi dan Layanan Sumatera Barat",
   description:
     "Satu tempat untuk menemukan peluang karier dan mendapatkan dukungan akademik serta layanan kreatif di Sumatera Barat.",
+  path: "/",
   keywords: [
     "SUMBARHUB",
     "platform Sumatera Barat",
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     "lowongan kerja Padang",
     "pendampingan akademik Padang",
   ],
-};
+});
 
 const services = [
   {
@@ -61,6 +63,7 @@ const services = [
 export default function HubHomePage() {
   return (
     <>
+      <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
       <Navbar />
       <main id="konten-utama" className="flex-1">
         <section className="relative overflow-hidden bg-gradient-to-b from-brand-pale via-white to-surface-soft">

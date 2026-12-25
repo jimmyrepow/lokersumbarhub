@@ -111,21 +111,8 @@ function hhmmToMinutes_(v) {
   return m ? (Number(m[1]) * 60 + Number(m[2])) : null;
 }
 
-function tickGuardActive_() {
-  // Deteksi "budget" Telegram: belum dikirim hari ini sama sekali.
-  try {
-    var props = PropertiesService.getScriptProperties();
-    return String(props.getProperty("AUTO_BROADCAST_TICK_GUARD") || "") !== "1";
-  } catch (e) { return true; }
-}
-
 function autoBroadcastTick() {
   cleanupExtraTriggersOnce_();
-  // Guard: tidak pernah kirim lebih dari sekali per hari.
-  if (!tickGuardActive_()) {
-    Logger.log('autoBroadcastTick skipped: guard sudah kirim hari ini');
-    return { ok: true, skipped: 'tick_guard' };
-  }
   var lock = LockService.getScriptLock();
   try {
     if (!lock.tryLock(5000)) return { ok: true, skipped: 'locked' };
@@ -134,30 +121,31 @@ function autoBroadcastTick() {
   }
   try {
     var promo = getPromo();
-    if (!promo || !promo.autoBroadcastEnabled) return { ok: true, skipped: 'disabled' };
+    if (!promo) return { ok: true, skipped: 'no_promo' };
 
     var targetTime = normalizeHhmm_(promo.autoBroadcastTime || '12:00');
     if (!targetTime) return { ok: false, error: 'invalid_time' };
 
+    // Jam trigger selalu mengikuti jam siaran di database. Kalau admin ubah jam
+    // dari web atau bot, trigger harian dipindah ke jam baru di sini.
+    try { ensureDailyTriggerTime_(targetTime.text); } catch (eMove) { Logger.log('ensureDailyTriggerTime_ error: ' + eMove); }
+
     var now = wibNow_();
     var nowMinutes = hhmmToMinutes_(now.time);
-    // Eksekusi saat jam >= jam target (tahan terhadap drift trigger 1 menit).
-    // Guard autoBroadcastLastDate menjamin tepat 1x per hari.
-    if (nowMinutes < targetTime.minutes) return { ok: true, skipped: 'not_time', now: now.time, target: targetTime.text };
+    var nowHour = Math.floor(nowMinutes / 60);
+    var targetHour = Math.floor(targetTime.minutes / 60);
+    // Trigger harian boleh jalan di menit mana saja pada jam target.
+    if (nowHour < targetHour) return { ok: true, skipped: 'not_time', now: now.time, target: targetTime.text };
+    if (!promo.autoBroadcastEnabled) return { ok: true, skipped: 'disabled' };
     if (String(promo.autoBroadcastLastDate || '') === now.date) return { ok: true, skipped: 'already_sent_today' };
     // Guard kedua di Script Properties: tetap aman walau update DB gagal / eksekusi terputus.
     var props = PropertiesService.getScriptProperties();
     if (String(props.getProperty('AUTO_BROADCAST_LAST_DATE') || '') === now.date) {
       return { ok: true, skipped: 'already_sent_today_props' };
     }
-    if (!tickGuardActive_()) {
-      return { ok: true, skipped: 'tick_guard_already_sent_today' };
-    }
 
-    // Tandai SEBELUM mengirim agar trigger per menit tidak pernah mengirim ulang
-    // saat error/timeout, dan bikin guard global (tidak kirim ulang hari ini).
+    // Tandai SEBELUM mengirim: tepat 1x per hari walau trigger dobel atau error.
     props.setProperty('AUTO_BROADCAST_LAST_DATE', now.date);
-    props.setProperty('AUTO_BROADCAST_TICK_GUARD', '1');
     upsertPromo({ autoBroadcastLastDate: now.date });
 
     var template = null;

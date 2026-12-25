@@ -9,9 +9,15 @@ import { ServiceHighlightsSection } from "@/tugaskawan/components/sections/Servi
 import { links } from "@/tugaskawan/config/links";
 import { PageSection } from "@/tugaskawan/components/ui/PageSection";
 import { SectionHeading } from "@/tugaskawan/components/ui/SectionHeading";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/tugaskawan/layanan" }, title: "Layanan" };
+export const metadata: Metadata = pageMetadata({
+  path: "/tugaskawan/layanan",
+  title: "Layanan",
+  description: "Lima kategori layanan TugasKawan by SUMBARHUB: pendampingan akademik, olah data, desain presentasi, pembuatan website, dan multimedia di Padang & Sumatera Barat.",
+  image: "/tugaskawan/og-image.webp",
+  siteName: "TugasKawan by SUMBARHUB",
+});
 
 export default function LayananPage() {
   return (
