@@ -12,7 +12,7 @@ type LogoProps = {
 export function LogoMark({ className }: { className?: string }) {
   return (
     <Image
-      src="/logo.png"
+      src="/logo.webp"
       alt="SUMBARHUB"
       width={48}
       height={48}

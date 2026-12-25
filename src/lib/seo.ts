@@ -45,7 +45,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl("/logo.png"),
+    logo: absoluteUrl("/logo.webp"),
     description: DEFAULT_DESCRIPTION,
     areaServed: { "@type": "AdministrativeArea", name: "Sumatera Barat", addressCountry: "ID" },
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", availableLanguage: ["id"] },

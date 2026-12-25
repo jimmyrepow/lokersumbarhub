@@ -1,8 +1,8 @@
-# Generates PWA PNG icons for SUMBARHUB from public/logo.png.
+# Generates PWA PNG icons for SUMBARHUB from assets/sumbarhub/logo.png.
 Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $PSScriptRoot
-$logoPath = Join-Path $root "public\logo.png"
+$logoPath = Join-Path $root "assets\sumbarhub\logo.png"
 
 function New-Icon([int]$size, [double]$inset, [string]$outFile) {
   $bmp = New-Object System.Drawing.Bitmap $size, $size

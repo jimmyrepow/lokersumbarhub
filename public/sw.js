@@ -1,12 +1,11 @@
 /* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "sumbarhub-cache-v4";
+const CACHE_NAME = "sumbarhub-cache-v5";
 const PRECACHE_URLS = [
   "/offline.html",
-  "/logo.png",
+  "/logo.webp",
   "/og-image.webp",
   "/images/hero/hub-hero-ecosystem.webp",
   "/images/hero/loker-hero.webp",
-  "/images/brand/emblem.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
