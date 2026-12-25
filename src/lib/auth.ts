@@ -8,7 +8,12 @@ const COOKIE_NAME = "lsh_session";
 const SESSION_TTL_MS = 7 * 86400000;
 
 function getSecret(): string {
-  return process.env.SESSION_SECRET || "lokersumbarhub-local-dev-secret-change-in-production-32chars";
+  const secret = process.env.SESSION_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET wajib diisi minimal 32 karakter di produksi.");
+  }
+  return "lokersumbarhub-local-dev-secret-change-in-production-32chars";
 }
 
 export type SessionPayload = {

@@ -1,6 +1,6 @@
 import { fail, handleError, ok, readJson } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
-import { getDb, mutateDb } from "@/lib/db";
+import { getDb, isRemoteDb, mutateDb } from "@/lib/db";
 import { deleteResumeFile, saveResumeFile } from "@/lib/resume-storage";
 import type { Resume } from "@/lib/types";
 import { z } from "zod";
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
       mimeType: "application/pdf",
       size: data.size,
       storagePath,
+      ...(isRemoteDb() ? { dataUrl: data.dataUrl } : {}),
       createdAt: new Date().toISOString(),
     };
     const replaced = getDb().resumes.filter((r) => r.userId === user.id);

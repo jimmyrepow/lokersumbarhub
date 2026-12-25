@@ -170,3 +170,10 @@ model Faq {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model LokerStore {
+  id        String   @id @default("default")
+  data      Json
+  version   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
