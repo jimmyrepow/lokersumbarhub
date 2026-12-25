@@ -3,6 +3,21 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      { source: "/loker/lowongan", destination: "/lowongan", permanent: true },
+      { source: "/loker/lowongan/:slug", destination: "/lowongan/:slug", permanent: true },
+      { source: "/loker/perusahaan", destination: "/perusahaan", permanent: true },
+      { source: "/loker/perusahaan/:slug", destination: "/perusahaan/:slug", permanent: true },
+      { source: "/loker/artikel", destination: "/artikel", permanent: true },
+      { source: "/loker/tentang", destination: "/tentang", permanent: true },
+      { source: "/loker/kontak", destination: "/kontak", permanent: true },
+      { source: "/loker/lapor", destination: "/lapor", permanent: true },
+      { source: "/review/:token", destination: "/tugaskawan/review/:token", permanent: true },
+      { source: "/portfolio", destination: "/tugaskawan/portfolio", permanent: true },
+      { source: "/tugaskawan/layanan/olah-data", destination: "/tugaskawan/layanan/data", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,5 +1,5 @@
-/* LokerSumbarHub service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "lsh-cache-v1";
+/* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
+const CACHE_NAME = "sumbarhub-cache-v1";
 const PRECACHE_URLS = [
   "/offline.html",
   "/logo.svg",
@@ -30,14 +30,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // Never cache API responses or authenticated dashboard pages.
-  if (url.pathname.startsWith("/api/")) return;
+  const privatePaths = ["/api/", "/admin", "/dashboard", "/employer", "/tugaskawan/admin", "/login", "/register", "/lupa-password", "/reset-password", "/verifikasi-email"];
+  if (privatePaths.some((prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`))) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          if (response.ok && !response.headers.get("set-cookie")) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
           return response;
         })
         .catch(() =>

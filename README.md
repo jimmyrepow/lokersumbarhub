@@ -9,6 +9,8 @@
 
 Beranda `/` adalah gerbang ekosistem yang memperkenalkan kedua layanan. Identitas, navigasi, formulir, dashboard, kontak, dan notifikasi tidak dicampur: lamaran kerja tidak masuk ke pesanan TugasKawan, dan sebaliknya.
 
+Struktur URL mengikuti direktori per layanan. Rute loker lama (`/lowongan`, `/perusahaan`, `/artikel`) tetap bekerja dan dipetakan lewat redirect permanen dari `/loker/lowongan`, `/loker/perusahaan`, `/loker/artikel`; rute TugasKawan mencakup `/tugaskawan/layanan/[slug]` (termasuk alias `olah-data` → `data`) dan `/tugaskawan/kontak`.
+
 TugasKawan diposisikan sebagai **pendampingan/konsultasi/penyuntingan/desain/bantuan teknis** yang menjaga integritas akademik, bukan layanan pengerjaan tugas untuk diklaim sebagai karya orang lain.
 
 ---
@@ -72,7 +74,7 @@ Isolasi visual TugasKawan dilakukan lewat wrapper `.tk-scope` di `src/app/tugask
 | Ikon | lucide-react |
 | Validasi | Zod |
 | Database modul TugasKawan | Prisma 5 + Supabase/PostgreSQL |
-| Penyimpanan modul loker (saat ini) | JSON lokal `data/db.json` + `data/resumes/` (`DATA_MODE=local`) |
+| Penyimpanan modul loker | Tabel `LokerStore` di Prisma/Supabase (`DATA_MODE=supabase`, default) atau JSON lokal `data/db.json` untuk development (`DATA_MODE=local`) |
 | Autentikasi | Cookie sesi bertanda tangan HMAC (loker: `SESSION_SECRET`) & `tk_admin_session` (TugasKawan: `ADMIN_SESSION_SECRET`) |
 | Bot Telegram | Google Apps Script + webhook (Supabase yang sama) |
 | PWA | Web App Manifest + Service Worker |
@@ -114,7 +116,7 @@ Lihat `.env.example` untuk daftar lengkap. Ringkasan:
 | `NEXT_PUBLIC_SITE_URL` | URL publik untuk metadata, sitemap, dan cookie `secure` di produksi |
 | `SESSION_SECRET` | Rahasia sesi modul loker (min. 32 karakter acak) |
 | `ADMIN_SESSION_SECRET` | Rahasia sesi admin TugasKawan (min. 32 karakter acak) |
-| `DATA_MODE` | `local` (JSON) atau `supabase` untuk modul loker |
+| `DATA_MODE` | `supabase` (disarankan: tabel `LokerStore` di database Prisma yang sama) atau `local` (JSON untuk development/VPS dengan volume persisten) |
 | `DATABASE_URL`, `DIRECT_URL` | Koneksi Prisma/Supabase (satu database untuk semua modul) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL` | Supabase REST/Storage & bot Apps Script |
 | `BOT_PROFILE` | `tugaskawan` \| `lokersumbarhub` \| `sumbarhub` |
@@ -127,7 +129,9 @@ Password database harus URL-encoded (`$` → `%24`, `(` → `%28`, `)` → `%29`
 
 ## Database Prisma & TugasKawan
 
-Satu `prisma/schema.prisma` di root dipakai bersama oleh website dan bot. Tabel utama meliputi `Admin`, `Lead`, `Testimonial`, `ReviewRequest`, `PortfolioItem`, `BotPromo`, `BotBroadcast`, `BotAdmin`, dan `BotSubscriber`.
+Satu `prisma/schema.prisma` di root dipakai bersama oleh website dan bot. Tabel utama meliputi `Admin`, `Lead`, `Testimonial`, `ReviewRequest`, `PortfolioItem`, `Service`, `Faq`, `BotPromo`, `BotBroadcast`, `BotAdmin`, `BotSubscriber`, dan `LokerStore` (dokumen JSONB untuk modul loker agar seluruh platform berjalan di satu database).
+
+Saat `DATA_MODE=supabase`, `src/instrumentation.ts` memuat `LokerStore` sekali saat server start; `mutateDb` menulis dengan optimistic locking (`version`) dan retry agar aman untuk beberapa instance. CV PDF disimpan inline di `LokerStore` pada mode ini, sedangkan gambar TugasKawan memakai Supabase Storage bucket `uploads`.
 
 ```bash
 npm run db:generate    # prisma generate
@@ -138,7 +142,7 @@ npm run db:studio      # prisma studio
 npm run admin:create   # buat admin TugasKawan (lihat scripts/create-admin.mjs)
 ```
 
-> **Catatan integrasi:** modul TugasKawan sudah memakai Prisma root. Modul loker saat ini masih memakai `data/db.json` (`DATA_MODE=local`); sebelum produksi penuh, migrasikan entitas loker (`jobs`, `companies`, `applicants`, `applications`) ke schema Prisma yang sama agar seluruh platform benar-benar berjalan di satu database.
+> **Catatan integrasi:** modul loker dan TugasKawan sekarang berbagi satu database Prisma yang sama. Untuk skala besar, dokumen `LokerStore` dapat dipecah bertahap ke tabel relasional (`jobs`, `companies`, `applicants`, `applications`) mengikuti referensi `supabase/schema.sql` tanpa mengubah UI.
 
 ---
 
@@ -211,10 +215,10 @@ Tersedia di **Dashboard Perusahaan → Lowongan Saya**. Unduh template CSV, isi 
 
 ## Kesiapan Produksi
 
-1. Tetapkan domain tunggal di `NEXT_PUBLIC_SITE_URL` (mis. `https://sumbarhub.id`) dan isi semua rahasia di `.env` root; jangan commit `.env`.
+1. Tetapkan domain tunggal di `NEXT_PUBLIC_SITE_URL` (mis. `https://sumbarhub.id`), isi `SESSION_SECRET` & `ADMIN_SESSION_SECRET` minimal 32 karakter acak, dan pastikan `DATA_MODE=supabase`; jangan commit `.env`. Aplikasi akan menolak berjalan di produksi bila `SESSION_SECRET` kosong.
 2. Terapkan migrasi Prisma (`npm run db:deploy`) dan pastikan tabel `BotPromo` sesuai profil bot aktif.
 3. Ganti/hapus akun & data demo, siapkan admin privat, HTTPS, backup, dan monitoring.
-4. Selesaikan migrasi modul loker dari `data/db.json` ke Prisma/DB tunggal sebelum memakai hosting serverless.
+4. Pastikan tabel `LokerStore` sudah ada (`npm run db:deploy`) dan bucket Supabase `uploads` tersedia sebelum memakai hosting serverless.
 5. Uji fungsional (pencarian/lamaran/layanan/konsultasi/status), keamanan (role, upload, privasi, pembayaran), SEO (title/meta/sitemap/robots/canonical/404), mobile, dan performa.
 6. Jalankan `npm run typecheck && npm run lint && npm run build && npm run db:validate` sebelum deploy.
 
