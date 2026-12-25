@@ -1,8 +1,8 @@
 /* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "sumbarhub-cache-v3";
+const CACHE_NAME = "sumbarhub-cache-v4";
 const PRECACHE_URLS = [
   "/offline.html",
-  "/logo.svg",
+  "/logo.png",
   "/og-image.webp",
   "/images/hero/hub-hero-ecosystem.webp",
   "/images/hero/loker-hero.webp",
