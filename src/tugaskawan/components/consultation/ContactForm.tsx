@@ -1,14 +1,15 @@
 "use client";
-import { getWhatsappLink, links } from "@/tugaskawan/config/links";
-import { site } from "@/tugaskawan/config/site";
+import { getWhatsappLink } from "@/tugaskawan/config/links";
+import { site, type SiteConfig } from "@/tugaskawan/config/site";
 import { FormField } from "@/tugaskawan/components/consultation/FormField";
 import { FormStatusMessage } from "@/tugaskawan/components/consultation/FormStatusMessage";
 import { useConsultationForm } from "@/tugaskawan/hooks/useConsultationForm";
 import { buildWhatsappConsultationMessage } from "@/tugaskawan/lib/format/contact";
 
-export function ContactForm() {
+export function ContactForm({ profile = site }: { profile?: SiteConfig }) {
   const { form, loading, status, setField, submit } = useConsultationForm();
-  const waHref = getWhatsappLink(buildWhatsappConsultationMessage(form));
+  const waHref = getWhatsappLink(buildWhatsappConsultationMessage(form, profile.name), profile);
+  const instagramUrl = `https://www.instagram.com/${profile.instagram}/`;
 
   return (
     <form onSubmit={submit} className="card p-6 sm:p-7">
@@ -58,12 +59,12 @@ export function ContactForm() {
           </a>
         )}
         <a
-          href={links.instagram}
+          href={instagramUrl}
           target="_blank"
           rel="noopener"
           className="font-semibold text-[#c45516] hover:underline"
         >
-          Instagram {site.instagramHandle}
+          Instagram {profile.instagramHandle}
         </a>
       </div>
       <p className="mt-3 text-[12px] leading-5 text-[#8a93a1]">

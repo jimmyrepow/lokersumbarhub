@@ -112,6 +112,7 @@ function hhmmToMinutes_(v) {
 }
 
 function autoBroadcastTick() {
+  cleanupExtraTriggersOnce_();
   var lock = LockService.getScriptLock();
   try {
     if (!lock.tryLock(5000)) return { ok: true, skipped: 'locked' };
@@ -131,6 +132,15 @@ function autoBroadcastTick() {
     // Guard autoBroadcastLastDate menjamin tepat 1x per hari.
     if (nowMinutes < targetTime.minutes) return { ok: true, skipped: 'not_time', now: now.time, target: targetTime.text };
     if (String(promo.autoBroadcastLastDate || '') === now.date) return { ok: true, skipped: 'already_sent_today' };
+    // Guard kedua di Script Properties: tetap aman walau update DB gagal / eksekusi terputus.
+    var props = PropertiesService.getScriptProperties();
+    if (String(props.getProperty('AUTO_BROADCAST_LAST_DATE') || '') === now.date) {
+      return { ok: true, skipped: 'already_sent_today_props' };
+    }
+
+    // Tandai SEBELUM mengirim agar trigger per menit tidak pernah mengirim ulang saat error/timeout.
+    props.setProperty('AUTO_BROADCAST_LAST_DATE', now.date);
+    upsertPromo({ autoBroadcastLastDate: now.date });
 
     var template = null;
     if (promo.autoBroadcastTemplateId) {
@@ -168,9 +178,6 @@ function autoBroadcastTick() {
     });
 
     if (template && template.id) bumpBroadcastSent(template.id, sent);
-
-    // Tandai sudah kirim hari ini (anti dobel) agar tidak spam walau sebagian gagal.
-    upsertPromo({ autoBroadcastLastDate: now.date });
 
     Logger.log('autoBroadcastTick sent=' + sent + ' failed=' + failed + ' total=' + targets.length + ' date=' + now.date + ' time=' + now.time);
     return { ok: true, sent: sent, failed: failed, total: targets.length, date: now.date, time: now.time, errors: errors };

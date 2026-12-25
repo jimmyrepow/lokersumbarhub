@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { site as baseSite, type SiteConfig } from "@/tugaskawan/config/site";
 
 const TUGASKAWAN_PROFILE = "tugaskawan";
+const INSTAGRAM_SETTING_KEY = "TUGASKAWAN_INSTAGRAM";
+const WHATSAPP_SETTING_KEY = "TUGASKAWAN_WHATSAPP";
 
 type ProfileRow = {
   instagram?: string | null;
@@ -37,11 +39,23 @@ export function buildSiteProfile(row?: ProfileRow | null): SiteConfig {
 
 export async function getSiteProfile(): Promise<SiteConfig> {
   try {
-    const row = await prisma.botProfileConfig.findUnique({
-      where: { profile: TUGASKAWAN_PROFILE },
-      select: { instagram: true, whatsapp: true },
+    const [settings, row] = await Promise.all([
+      prisma.botSetting.findMany({
+        where: { key: { in: [INSTAGRAM_SETTING_KEY, WHATSAPP_SETTING_KEY] } },
+        select: { key: true, value: true },
+      }),
+      prisma.botProfileConfig
+        .findUnique({
+          where: { profile: TUGASKAWAN_PROFILE },
+          select: { instagram: true, whatsapp: true },
+        })
+        .catch(() => null),
+    ]);
+    const map = new Map(settings.map((item) => [item.key, item.value]));
+    return buildSiteProfile({
+      instagram: map.get(INSTAGRAM_SETTING_KEY) || row?.instagram || null,
+      whatsapp: map.get(WHATSAPP_SETTING_KEY) || row?.whatsapp || null,
     });
-    return buildSiteProfile(row);
   } catch {
     // Database belum siap / tabel belum dimigrasi: pakai nilai default tanpa error.
     return baseSite;

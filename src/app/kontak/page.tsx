@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, Mail, MapPin, Phone } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { getDb } from "@/lib/db";
-import { site as tugaskawanSite } from "@/tugaskawan/config/site";
+import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/kontak" },
@@ -12,8 +12,9 @@ export const metadata: Metadata = {
     "Hubungi LokerSumbarHub untuk informasi karier dan lowongan kerja, atau TugasKawan untuk konsultasi pendampingan akademik dan layanan kreatif di Sumatera Barat.",
 };
 
-export default function KontakPage() {
+export default async function KontakPage() {
   const { settings } = getDb();
+  const tugaskawanSite = await getSiteProfile();
   return (
     <SiteShell>
       <div className="border-b border-line bg-brand-pale py-12">

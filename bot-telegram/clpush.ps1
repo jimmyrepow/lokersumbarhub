@@ -88,7 +88,7 @@ if (-not $SkipDeploy -and $DeployId) {
 
 Write-Host "Catatan:" -ForegroundColor Gray
 Write-Host "  - Script Properties wajib: TELEGRAM_BOT_TOKEN, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_URL" -ForegroundColor Gray
-Write-Host "  - Profil bot (BOT_PROFILE): tugaskawan | lokersumbarhub | sumbarhub (default: tugaskawan)" -ForegroundColor Gray
+Write-Host "  - Profil bot (BOT_PROFILE) dibaca dari tabel database BotSetting, bukan dari .env/Script Properties." -ForegroundColor Gray
 Write-Host "  - Promo/admin/broadcast dikelola dari DB (web admin / menu bot), bukan hardcode." -ForegroundColor Gray
 Write-Host "  - Webhook Telegram harus menunjuk URL /exec deployment ini." -ForegroundColor Gray
 

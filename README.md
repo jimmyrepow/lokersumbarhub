@@ -119,9 +119,9 @@ Lihat `.env.example` untuk daftar lengkap. Ringkasan:
 | `DATA_MODE` | `supabase` (disarankan: tabel `LokerStore` di database Prisma yang sama) atau `local` (JSON untuk development/VPS dengan volume persisten) |
 | `DATABASE_URL`, `DIRECT_URL` | Koneksi Prisma/Supabase (satu database untuk semua modul) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL` | Supabase REST/Storage & bot Apps Script |
-| `BOT_PROFILE` | `tugaskawan` \| `lokersumbarhub` \| `sumbarhub` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ADMIN_CHAT_IDS`, `WEBHOOK_SECRET` | Bot Telegram & notifikasi |
-| `TUGASKAWAN_INSTAGRAM`, `TUGASKAWAN_WHATSAPP` | Kontak TugasKawan yang tampil di situs |
+
+> `BOT_PROFILE`, `TUGASKAWAN_INSTAGRAM`, dan `TUGASKAWAN_WHATSAPP` **tidak** disimpan di `.env` atau Script Properties. Ketiganya ada di database: tabel `BotSetting` (key `BOT_PROFILE`, `TUGASKAWAN_INSTAGRAM`, `TUGASKAWAN_WHATSAPP`) dan tabel `BotProfileConfig` (identitas per profil bot). Situs dan bot membaca nilai aktif dari database.
 
 Password database harus URL-encoded (`$` → `%24`, `(` → `%28`, `)` → `%29`, `/` → `%2F`).
 
@@ -148,7 +148,7 @@ npm run admin:create   # buat admin TugasKawan (lihat scripts/create-admin.mjs)
 
 ## Bot Telegram per Profil Layanan
 
-Bot berada di `bot-telegram/` dan memakai **Apps Script + webhook** dengan database Supabase yang sama. Identitas bot diatur tanpa mengubah kode lewat Script Property `BOT_PROFILE`:
+Bot berada di `bot-telegram/` dan memakai **Apps Script + webhook** dengan database Supabase yang sama. Identitas bot diatur tanpa mengubah kode lewat key `BOT_PROFILE` di tabel `BotSetting` (bukan Script Property atau `.env`):
 
 | `BOT_PROFILE` | Brand | Halaman | Instagram default |
 | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ Bot berada di `bot-telegram/` dan memakai **Apps Script + webhook** dengan datab
 | `lokersumbarhub` | LokerSumbarHub by SUMBARHUB | `/loker` | `@lokersumbarhub` |
 | `sumbarhub` | SUMBARHUB | `/` | `@tugaskawan.id` |
 
-Script Properties wajib: `TELEGRAM_BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, dan `BOT_PROFILE`. Detail setup, perintah bot, dan `setupDiagnose()` ada di `bot-telegram/README.md`.
+Script Properties wajib: `TELEGRAM_BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `SITE_URL`. Detail setup, perintah bot, dan `setupDiagnose()` ada di `bot-telegram/README.md`.
 
 Bantuan chat ID: `npm run bot:chatid` menyimpan `TELEGRAM_CHAT_ID` ke root `.env`.
 
@@ -231,7 +231,8 @@ Tersedia di **Dashboard Perusahaan → Lowongan Saya**. Unduh template CSV, isi 
 | Data loker tidak muncul / ingin reset | Hentikan server, hapus `data/db.json` dan isi `data/resumes/`, jalankan ulang. |
 | Login loker gagal setelah `SESSION_SECRET` diubah | Cookie lama tidak valid; hapus cookie situs lalu masuk kembali. |
 | Halaman TugasKawan tampil tanpa gaya krem/oranye | Pastikan berada di bawah `src/app/tugaskawan/layout.tsx` (wrapper `.tk-scope`). |
-| Bot mengirim promo KawanNugas lama | Set `BOT_PROFILE` di Script Properties dan perbarui teks `BotPromo` di database. |
+| Bot mengirim promo KawanNugas lama | Set key `BOT_PROFILE` di tabel `BotSetting` (database) dan perbarui teks `BotPromo` di database. |
+| Bot mengirim pesan berulang tiap menit | Jalankan `setupInstallAutoBroadcastTrigger()` dari editor Apps Script untuk memasang satu trigger bersih (5 menit), atau `setupRemoveAutoBroadcastTrigger()` bila tidak memakai auto siaran. |
 | Link review bot 404 | Pastikan bot memakai `/tugaskawan/review/<token>` (sudah diperbarui di `.gs`). |
 | PWA tidak muncul tombol Install | Jalankan `npm run start` (produksi) dan akses lewat `localhost` atau HTTPS. |
 | Impor CSV gagal terbaca | Simpan sebagai CSV UTF-8, baris pertama judul kolom, gunakan template resmi. |

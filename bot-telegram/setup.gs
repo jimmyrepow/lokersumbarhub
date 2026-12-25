@@ -111,23 +111,47 @@ function setupCleanupLegacyTriggers() {
   return removed;
 }
 
+function cleanupExtraTriggersOnce_() {
+  // Self-heal sekali: buang trigger lama/duplikat yang membuat bot mengirim pesan sendiri.
+  try {
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty("TRIGGERS_CLEANED_V2") === "1") return;
+    var triggers = ScriptApp.getProjectTriggers();
+    var keptTick = false;
+    var removed = 0;
+    triggers.forEach(function (t) {
+      var fn = t.getHandlerFunction ? t.getHandlerFunction() : "";
+      var type = t.getEventType ? String(t.getEventType()) : "";
+      if (fn === "autoBroadcastTick") {
+        if (keptTick) { ScriptApp.deleteTrigger(t); removed++; }
+        else { keptTick = true; }
+        return;
+      }
+      if (fn && fn !== "onOpen") { ScriptApp.deleteTrigger(t); removed++; return; }
+      if (!fn && type && type.indexOf("CLOCK") !== -1) { ScriptApp.deleteTrigger(t); removed++; }
+    });
+    props.setProperty("TRIGGERS_CLEANED_V2", "1");
+    Logger.log("cleanupExtraTriggersOnce_ removed=" + removed + " keptTick=" + keptTick);
+  } catch (e) {
+    Logger.log("cleanupExtraTriggersOnce_ error: " + e);
+  }
+}
+
 function setupInstallAutoBroadcastTrigger() {
-  // Pasang trigger tiap 1 menit untuk cek jadwal auto-broadcast (WIB) dari DB.
+  // Pasang SATU trigger tiap 5 menit untuk cek jadwal auto-broadcast (WIB) dari DB.
+  // Bersihkan trigger lama/duplikat agar bot tidak mengirim pesan berulang.
   var triggers = ScriptApp.getProjectTriggers();
-  var exists = false;
+  var removed = 0;
   triggers.forEach(function (t) {
     var fn = t.getHandlerFunction ? t.getHandlerFunction() : "";
-    if (fn === "autoBroadcastTick") {
-      // pastikan hanya 1
-      if (exists) { ScriptApp.deleteTrigger(t); }
-      exists = true;
-    }
+    var type = t.getEventType ? String(t.getEventType()) : "";
+    if (fn === "autoBroadcastTick") { ScriptApp.deleteTrigger(t); removed++; return; }
+    if (fn && fn !== "onOpen") { ScriptApp.deleteTrigger(t); removed++; return; }
+    if (!fn && type && type.indexOf("CLOCK") !== -1) { ScriptApp.deleteTrigger(t); removed++; }
   });
-  if (!exists) {
-    ScriptApp.newTrigger("autoBroadcastTick").timeBased().everyMinutes(1).create();
-  }
-  Logger.log("Auto-broadcast trigger installed (every 1 minute).");
-  return { ok: true, installed: true };
+  ScriptApp.newTrigger("autoBroadcastTick").timeBased().everyMinutes(5).create();
+  Logger.log("Auto-broadcast trigger installed (every 5 minutes). Removed old triggers: " + removed);
+  return { ok: true, installed: true, removed: removed };
 }
 
 function setupRemoveAutoBroadcastTrigger() {

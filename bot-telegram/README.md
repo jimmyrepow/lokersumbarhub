@@ -1,11 +1,13 @@
 # Bot Telegram SUMBARHUB (Google Apps Script)
 
-Bot Telegram ini **berbasis Apps Script + webhook** (tanpa VPS/polling) dan melayani ekosistem **SUMBARHUB**. Profil identitas bot dapat diubah per layanan lewat Script Property `BOT_PROFILE` tanpa mengganti kode. Data disimpan ke **Supabase** yang sama dengan website/admin (`BotPromo`, `BotBroadcast`, `BotAdmin`, `BotSubscriber`, `Lead`, `Testimonial`, `ReviewRequest`).
+Bot Telegram ini **berbasis Apps Script + webhook** (tanpa VPS/polling) dan melayani ekosistem **SUMBARHUB**. Profil identitas bot dapat diubah per layanan lewat tabel database `BotSetting` (key `BOT_PROFILE`) tanpa mengganti kode dan tanpa `.env`. Data disimpan ke **Supabase** yang sama dengan website/admin (`BotPromo`, `BotBroadcast`, `BotAdmin`, `BotSubscriber`, `BotSetting`, `BotProfileConfig`, `Lead`, `Testimonial`, `ReviewRequest`).
 
 Script ID Apps Script yang dipakai folder ini:
 - `1BzZDSQcioGgGoMdOAz0dugn85OQw575g1pcWU0p6q-DlfXq3azLsvCkO` (lihat `.clasp.json`)
 
-## Profil Layanan (`BOT_PROFILE`)
+## Profil Layanan (`BotSetting.BOT_PROFILE`)
+Profil tidak diatur di `.env` atau Script Properties. Ubah nilai key `BOT_PROFILE` di tabel `BotSetting`. Instagram dan WhatsApp TugasKawan ada di key `TUGASKAWAN_INSTAGRAM` dan `TUGASKAWAN_WHATSAPP` pada tabel yang sama; identitas per profil ada di tabel `BotProfileConfig`.
+
 | Nilai | Brand | Halaman Website | Instagram Default |
 | --- | --- | --- | --- |
 | `tugaskawan` (default) | TugasKawan by SUMBARHUB | `/tugaskawan` | `@tugaskawan.id` |
@@ -31,7 +33,6 @@ Fallback promo/Instagram/WhatsApp dari profil hanya dipakai bila baris `BotPromo
    clasp push
    ```
 2. Di Apps Script > **Project Settings > Script properties**, isi:
-   - `BOT_PROFILE` (`tugaskawan`, `lokersumbarhub`, atau `sumbarhub`)
    - `TELEGRAM_BOT_TOKEN`
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`

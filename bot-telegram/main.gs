@@ -37,17 +37,18 @@ function doPost(e) {
     if (!isValidSecret(e)) {
       return jsonOut({ ok: false, error: "forbidden" });
     }
+    cleanupExtraTriggersOnce_();
     var update = JSON.parse(e.postData.contents);
 
     // Dedupe: Telegram bisa retry webhook saat respons lambat.
     if (update && update.update_id !== undefined && update.update_id !== null) {
-      if (seenUpdate_("upd:" + update.update_id, 300)) {
+      if (seenUpdate_("upd:" + update.update_id, 21600)) {
         return jsonOut({ ok: true, duplicate: true });
       }
     }
     // Dedupe callback_query (klik ganda / retry)
     if (update && update.callback_query && update.callback_query.id) {
-      if (seenUpdate_("cq:" + update.callback_query.id, 300)) {
+      if (seenUpdate_("cq:" + update.callback_query.id, 21600)) {
         return jsonOut({ ok: true, duplicate: true });
       }
     }
@@ -55,7 +56,7 @@ function doPost(e) {
     var msg = update && (update.message || update.edited_message || update.channel_post);
     if (msg && msg.chat && msg.message_id) {
       var fp = "msg:" + msg.chat.id + ":" + msg.message_id + ":" + String(msg.date || "");
-      if (seenUpdate_(fp, 300)) {
+      if (seenUpdate_(fp, 21600)) {
         return jsonOut({ ok: true, duplicate: true });
       }
     }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock, Instagram, MessageCircle, ShieldCheck } from "lucide-react";
 import { links } from "@/tugaskawan/config/links";
-import { site } from "@/tugaskawan/config/site";
+import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/tugaskawan/kontak" },
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   description: "Hubungi TugasKawan by SUMBARHUB untuk konsultasi pendampingan akademik, desain presentasi, olah data, dan layanan digital di Padang & Sumatera Barat.",
 };
 
-export default function TugasKawanKontakPage() {
+export default async function TugasKawanKontakPage() {
+  const site = await getSiteProfile();
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
       <span className="section-label">Kontak · {site.name} by {site.parentBrand}</span>

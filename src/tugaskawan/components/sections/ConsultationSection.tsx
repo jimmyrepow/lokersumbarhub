@@ -3,14 +3,16 @@ import { ContactForm } from "@/tugaskawan/components/consultation/ContactForm";
 import { consultationSectionCopy } from "@/tugaskawan/data/consultation";
 import { PageSection } from "@/tugaskawan/components/ui/PageSection";
 import { SectionHeading } from "@/tugaskawan/components/ui/SectionHeading";
+import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
 
-export function ConsultationSection({
+export async function ConsultationSection({
   description = consultationSectionCopy.baseDescription,
   points = [],
 }: {
   description?: string;
   points?: readonly string[];
 }) {
+  const profile = await getSiteProfile();
   return (
     <PageSection id="konsultasi" tone="cream">
       <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr]">
@@ -32,7 +34,7 @@ export function ConsultationSection({
           )}
         </div>
         <Suspense fallback={<div className="card p-8 text-[#6a7687]">Memuat form...</div>}>
-          <ContactForm />
+          <ContactForm profile={profile} />
         </Suspense>
       </div>
     </PageSection>

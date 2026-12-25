@@ -1,9 +1,9 @@
 import { site } from "@/tugaskawan/config/site";
 import type { ConsultationFormState } from "@/tugaskawan/types/consultation";
 
-export function buildWhatsappConsultationMessage(form: ConsultationFormState): string {
+export function buildWhatsappConsultationMessage(form: ConsultationFormState, brand: string = site.name): string {
   return [
-    `Halo ${site.name}, saya ingin konsultasi.`,
+    `Halo ${brand}, saya ingin konsultasi.`,
     "",
     "Detail:",
     form.detail,
