@@ -98,11 +98,11 @@ export default function GuidePage() {
                     Jika lowongan menyediakan tombol lamaran eksternal, tombol itu akan membuka situs perusahaan. Periksa alamat situs dan persyaratannya sebelum mengirim data.
                   </li>
                   <li>
-                    Lamaran melalui LokerSumbarHub memerlukan akun pencari kerja. Saat ini pendaftaran akun pencari kerja dan perusahaan sedang ditutup, sehingga lamaran internal, penyimpanan lowongan, dan dashboard belum tersedia untuk pengguna baru.
+                    Lamaran melalui LokerSumbarHub memerlukan akun pencari kerja. Daftar di halaman <Link href="/register" className="font-semibold text-brand-primary underline underline-offset-2">Daftar Akun</Link> menggunakan nama lengkap, nomor HP aktif, dan ID Telegram; kode OTP akan dikirim melalui bot Telegram, tanpa kata sandi.
                   </li>
                 </ol>
                 <div className="mt-5 rounded-xl border border-brand-light bg-brand-pale p-4 text-sm leading-relaxed text-brand-navy">
-                  Jika Anda belum memiliki akun dan pendaftaran masih ditutup, gunakan jalur lamaran eksternal yang tersedia pada lowongan. Jika tidak ada, Anda belum dapat mengirim lamaran melalui portal; jangan membagikan kata sandi atau data sensitif melalui kanal tidak resmi.
+                  Setelah akun terverifikasi, Anda dapat mengirim lamaran internal, menyimpan lowongan, dan mengelola dashboard. Jika lowongan memakai jalur eksternal, ikuti tautan resmi perusahaan. Jangan pernah membagikan kode OTP, kata sandi, atau data sensitif melalui kanal tidak resmi.
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
                   Tanda <strong>terverifikasi</strong> berarti profil perusahaan telah diperiksa oleh admin, bukan jaminan hasil rekrutmen. Label <strong>demo</strong> menunjukkan data contoh. Selalu cek tenggat dan identitas pemberi kerja.
@@ -144,7 +144,7 @@ export default function GuidePage() {
               <div>
                 <h2 className="font-heading text-xl font-bold text-brand-navy">4. Informasi untuk perusahaan</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  Pengunjung dapat melihat <Link href="/perusahaan" className="font-semibold text-brand-primary underline underline-offset-2">direktori perusahaan</Link> dan profil yang tersedia. Akun perusahaan baru saat ini belum dapat didaftarkan. Karena itu, panduan untuk memasang lowongan dan mengelola kandidat baru dapat digunakan setelah pendaftaran dibuka dan akun perusahaan aktif.
+                  Pengunjung dapat melihat <Link href="/perusahaan" className="font-semibold text-brand-primary underline underline-offset-2">direktori perusahaan</Link> dan profil yang tersedia. Akun perusahaan dapat didaftarkan melalui <Link href="/register" className="font-semibold text-brand-primary underline underline-offset-2">Daftar Akun</Link> dengan memilih peran Perusahaan dan verifikasi OTP Telegram; setelah aktif, Anda dapat memasang lowongan dan mengelola kandidat di dashboard perusahaan.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
                   Untuk akun yang sudah aktif, masuk melalui halaman <Link href="/login" className="font-semibold text-brand-primary underline underline-offset-2">Masuk</Link> dan gunakan dashboard perusahaan. Lengkapi profil, pastikan informasi lowongan jelas dan benar, lalu ikuti proses pemeriksaan sebelum lowongan ditayangkan.

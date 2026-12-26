@@ -1,4 +1,5 @@
 import { fail, getClientIp, handleError, ok, rateLimit, readJson } from "@/lib/api";
+import { syncAdminPassword } from "@/lib/admin-password";
 import { getCurrentUser } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import { mutateDb } from "@/lib/db";
@@ -22,13 +23,17 @@ export async function POST(request: Request) {
     const data = schema.parse(await readJson(request));
     if (!verifyPassword(data.currentPassword, user.passwordHash)) return fail("Kata sandi saat ini tidak sesuai.", 400);
 
+    const newHash = hashPassword(data.newPassword);
     await mutateDb((db) => {
       const target = db.users.find((u) => u.id === user.id);
       if (!target) return;
-      target.passwordHash = hashPassword(data.newPassword);
+      target.passwordHash = newHash;
       target.sessionVersion = (target.sessionVersion ?? 0) + 1;
       target.updatedAt = new Date().toISOString();
     });
+    if (user.role === "admin" || user.roleCode === "admin") {
+      await syncAdminPassword(data.newPassword, newHash);
+    }
     return ok({ message: "Kata sandi berhasil diperbarui." });
   } catch (error) {
     return handleError(error);

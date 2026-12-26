@@ -1,8 +1,8 @@
 import { fail, getClientIp, handleError, ok, rateLimit, readJson } from "@/lib/api";
+import { findPrimaryAdminAccount } from "@/lib/admin-password";
 import { verifyPassword } from "@/lib/auth-crypto";
 import { getPublicUser, setSessionCookie, touchLastLogin } from "@/lib/auth";
-import { getDb, mutateDb, preloadDb } from "@/lib/db";
-import { prisma } from "@/lib/prisma";
+import { getDb, preloadDb } from "@/lib/db";
 import { loginSchema } from "@/lib/validations";
 
 export async function POST(request: Request) {
@@ -19,18 +19,12 @@ export async function POST(request: Request) {
     });
 
     let passwordHash = user?.passwordHash || "";
-    const dbAccount = await prisma.lokerAccount.findFirst({
-      where: { OR: [{ roleCode: "admin" }, { telegramId: "0" }] },
-      select: { id: true, passwordHash: true },
-    });
-    if (dbAccount?.passwordHash && (!user || user.id === dbAccount.id || user.role === "admin")) {
-      passwordHash = dbAccount.passwordHash;
-      if (user && user.passwordHash !== dbAccount.passwordHash) {
-        await mutateDb((db) => {
-          const target = db.users.find((u) => u.id === user.id);
-          if (target) target.passwordHash = dbAccount.passwordHash!;
-        });
+    if (user?.role === "admin" || user?.roleCode === "admin") {
+      const adminAccount = await findPrimaryAdminAccount();
+      if (adminAccount?.status !== "ACTIVE") {
+        return fail("Akun admin tidak aktif. Hubungi administrator untuk informasi lebih lanjut.", 403);
       }
+      if (adminAccount?.passwordHash) passwordHash = adminAccount.passwordHash;
     }
 
     if (!passwordHash) {
@@ -43,7 +37,7 @@ export async function POST(request: Request) {
       return fail("Akun Anda sedang ditangguhkan. Hubungi administrator untuk informasi lebih lanjut.", 403);
     }
     await setSessionCookie(user);
-    touchLastLogin(user.id);
+    await touchLastLogin(user.id);
     return ok({ user: getPublicUser(user) });
   } catch (error) {
     return handleError(error);

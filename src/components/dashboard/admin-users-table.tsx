@@ -17,8 +17,8 @@ export function AdminUsersTable({ users, roles, currentAdminId }: { users: User[
     setBusy(userId);
     try {
       const res = await fetch("/api/admin/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, ...body }) });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error);
+      const json = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
       toast(json.data.message);
       router.refresh();
     } catch (err) {

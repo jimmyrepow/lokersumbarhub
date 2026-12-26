@@ -129,9 +129,9 @@ Password database harus URL-encoded (`$` → `%24`, `(` → `%28`, `)` → `%29`
 
 ## Database Prisma & TugasKawan
 
-Satu `prisma/schema.prisma` di root dipakai bersama oleh website dan bot. Tabel utama meliputi `Admin`, `Lead`, `Testimonial`, `ReviewRequest`, `PortfolioItem`, `Service`, `Faq`, `BotPromo`, `BotBroadcast`, `BotAdmin`, `BotSubscriber`, dan `LokerStore` (dokumen JSONB untuk modul loker agar seluruh platform berjalan di satu database).
+Satu `prisma/schema.prisma` di root dipakai bersama oleh website dan bot. Tabel utama meliputi `Admin`, `Lead`, `Testimonial`, `ReviewRequest`, `PortfolioItem`, `Service`, `Faq`, `BotPromo`, `BotBroadcast`, `BotAdmin`, `BotSubscriber`, `LokerStore` (dokumen JSONB untuk modul loker), `LokerRole` (katalog peran), `LokerAccount` (akun & kredensial berbasis Telegram), dan `LokerOtp` (kode OTP ber-hash).
 
-Saat `DATA_MODE=supabase`, `src/instrumentation.ts` memuat `LokerStore` sekali saat server start; `mutateDb` menulis dengan optimistic locking (`version`) dan retry agar aman untuk beberapa instance. CV PDF disimpan inline di `LokerStore` pada mode ini, sedangkan gambar TugasKawan memakai Supabase Storage bucket `uploads`.
+Saat `DATA_MODE=supabase`, `src/instrumentation.node.ts` memuat `LokerStore` sekali saat server start; `preloadDb()` memeriksa versi remote agar perubahan dari instance lain langsung terbaca, dan `mutateDb` menulis dengan optimistic locking (`version`) serta retry. CV PDF disimpan inline di `LokerStore` pada mode ini, sedangkan gambar TugasKawan memakai Supabase Storage bucket `uploads`.
 
 ```bash
 npm run db:generate    # prisma generate
@@ -139,7 +139,7 @@ npm run db:validate    # prisma validate
 npm run db:migrate     # prisma migrate dev
 npm run db:deploy      # prisma migrate deploy (produksi)
 npm run db:studio      # prisma studio
-npm run admin:create   # buat admin TugasKawan (lihat scripts/create-admin.mjs)
+npm run admin:password -- <kata-sandi-baru>  # atur sandi admin (lihat scripts/create-admin.mjs)
 ```
 
 > **Catatan integrasi:** modul loker dan TugasKawan sekarang berbagi satu database Prisma yang sama. Untuk skala besar, dokumen `LokerStore` dapat dipecah bertahap ke tabel relasional (`jobs`, `companies`, `applicants`, `applications`) mengikuti referensi `supabase/schema.sql` tanpa mengubah UI.
@@ -164,14 +164,13 @@ Bantuan chat ID: `npm run bot:chatid` menyimpan `TELEGRAM_CHAT_ID` ke root `.env
 
 ## Modul LokerSumbarHub
 
-### Akun Admin Tunggal
+### Akun, Peran, dan Sandi Admin (Database)
 
-| Situs | Username | Kata sandi |
-| --- | --- | --- |
-| LokerSumbarHub (`/login`) | `admin` | `admin123` |
-| TugasKawan (`/tugaskawan/admin/login`) | `admin` | `admin123` |
+Pendaftaran pengguna dibuka di `/register` tanpa kata sandi: nama lengkap, nomor HP aktif, ID Telegram, pilihan peran dari tabel `LokerRole` (`job_seeker`, `employer`, `pic`, `leader`), lalu verifikasi kode OTP 6 angka yang dikirim bot Telegram (`TELEGRAM_BOT_TOKEN` / `@TugasKawanBot`) dan disimpan ber-hash di `LokerOtp`. Akun tersimpan di `LokerAccount` dan diproyeksikan ke `LokerStore` agar seluruh modul loker memakai data yang sama. Login pendaftar memakai tab **OTP Telegram** di `/login`.
 
-Kredensial tersimpan sebagai hash di database (`lokerStore.data.users` untuk LokerSumbarHub, tabel `Admin` untuk TugasKawan); kode tidak menimpa kata sandi yang sudah ada saat runtime, sehingga perubahan kata sandi via `/api/auth/password` tetap bertahan. Pendaftaran akun baru ditutup; hanya akun admin yang tersimpan. Jalankan `npm run admin:ensure` untuk menyatukan/mengreset kredensial ke `admin` / `admin123` di kedua database (remote + `data/db.json` lokal).
+Kata sandi admin **tidak disimpan di `.env`** (tidak ada `ADMIN_PASSWORD`). Kredensial admin tersimpan sebagai hash di database: `LokerAccount` (sumber verifikasi login LokerSumbarHub), `LokerStore.data.users` (proyeksi), dan tabel `Admin` (login `/tugaskawan/admin/login`). Perubahan sandi admin melalui `/api/auth/password` menyinkronkan ketiganya sekaligus. Untuk mengatur/mengganti sandi admin dari server: `npm run admin:password -- <kata-sandi-baru>`; untuk memastikan baris admin ada tanpa mengubah sandi: `npm run admin:ensure`.
+
+Di lingkungan `development`, bootstrap default memakai `admin123` bila database masih kosong. Di `production`, bootstrap **tidak** memakai sandi statis: jalankan `npm run admin:password -- <kata-sandi-baru>` sebelum membuka akses login.
 
 Web App Manifest juga tersimpan di `lokerStore.data.webManifest` (atau `data/db.json`) dan disajikan dinamis dari database melalui `/manifest.webmanifest` serta `/manifest.json`; dapat diedit di `/admin/pengaturan`. Path relatif otomatis disesuaikan dengan origin request. Catatan: jika Vercel Deployment Protection aktif pada preview, aktifkan bypass publik agar endpoint manifest dapat dijangkau Lighthouse/browser tanpa redirect `vercel.com/sso-api`.
 
@@ -199,7 +198,8 @@ Tersedia di **Dashboard Perusahaan → Lowongan Saya**. Unduh template CSV, isi 
 | `npm run build`, `npm run start` | Build & jalankan produksi |
 | `npm run typecheck`, `npm run lint` | Cek TypeScript & ESLint |
 | `npm run db:validate`, `db:generate`, `db:migrate`, `db:deploy`, `db:push`, `db:studio` | Perintah Prisma |
-| `npm run admin:create` | Buat admin TugasKawan |
+| `npm run admin:create`, `npm run admin:ensure` | Pastikan baris admin ada di `LokerAccount`, `LokerStore`, dan `Admin` tanpa mengubah sandi |
+| `npm run admin:password -- <sandi>` | Atur/ganti sandi admin secara sinkron di ketiga penyimpanan |
 | `npm run bot:chatid` | Ambil & simpan chat ID Telegram |
 | `npm run bot:telegram` | Jalankan bot Telegram lokal (referensi) |
 

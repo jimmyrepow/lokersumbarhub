@@ -37,6 +37,21 @@ export async function issueOtp(input: IssueOtpInput) {
     throw new AuthError("Terlalu banyak permintaan kode OTP. Coba lagi dalam 10 menit.", 429);
   }
 
+  await prisma.lokerOtp.updateMany({
+    where: { telegramId: target.chatId, purpose: input.purpose, consumedAt: null },
+    data: { consumedAt: now },
+  });
+  prisma.lokerOtp
+    .deleteMany({
+      where: {
+        OR: [
+          { expiresAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
+          { consumedAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
+        ],
+      },
+    })
+    .catch(() => undefined);
+
   const code = String(randomInt(100000, 1000000));
   const record = await prisma.lokerOtp.create({
     data: {
@@ -89,4 +104,11 @@ export async function consumeOtp(otpId: string, code: string, purpose: OtpPurpos
   });
   if (claimed.count !== 1) throw new AuthError("Kode OTP sudah digunakan.", 400);
   return record;
+}
+
+export async function releaseOtp(otpId: string) {
+  await prisma.lokerOtp.updateMany({
+    where: { id: otpId },
+    data: { consumedAt: null },
+  });
 }

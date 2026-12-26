@@ -115,8 +115,8 @@ export class AuthError extends Error {
   }
 }
 
-export function touchLastLogin(userId: string) {
-  mutateDb((db) => {
+export async function touchLastLogin(userId: string) {
+  await mutateDb((db) => {
     const user = db.users.find((u) => u.id === userId);
     if (user) {
       user.lastLoginAt = new Date().toISOString();

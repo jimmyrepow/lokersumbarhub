@@ -1,7 +1,8 @@
 import { fail, getClientIp, handleError, ok, rateLimit, readJson } from "@/lib/api";
 import { getPublicUser, setSessionCookie } from "@/lib/auth";
-import { registerAccountFromPayload, touchAccountLogin } from "@/lib/loker-accounts";
-import { consumeOtp } from "@/lib/loker-otp";
+import { assertRegistrationAvailable, registerAccountFromPayload, touchAccountLogin } from "@/lib/loker-accounts";
+import { consumeOtp, releaseOtp } from "@/lib/loker-otp";
+import { normalizePhone } from "@/lib/loker-telegram";
 import { otpVerifySchema } from "@/lib/validations";
 
 type OtpPayload = {
@@ -22,20 +23,28 @@ export async function POST(request: Request) {
     const record = await consumeOtp(otpId, code, "REGISTER");
     const payload = (record.payload || {}) as OtpPayload;
     if (!payload.fullName || !payload.phone || !payload.roleCode) {
+      await releaseOtp(otpId);
       return fail("Data pendaftaran tidak lengkap. Mulai pendaftaran ulang.", 400);
     }
 
-    const user = await registerAccountFromPayload({
-      fullName: payload.fullName,
-      phone: payload.phone,
-      telegramId: record.telegramId,
-      telegramChatId: payload.telegramChatId || record.telegramChatId,
-      telegramUsername: payload.telegramUsername ?? null,
-      roleCode: payload.roleCode,
-    });
+    let user;
+    try {
+      await assertRegistrationAvailable(record.telegramId, normalizePhone(payload.phone));
+      user = await registerAccountFromPayload({
+        fullName: payload.fullName,
+        phone: payload.phone,
+        telegramId: record.telegramId,
+        telegramChatId: payload.telegramChatId || record.telegramChatId,
+        telegramUsername: payload.telegramUsername ?? null,
+        roleCode: payload.roleCode,
+      });
+    } catch (error) {
+      await releaseOtp(otpId);
+      throw error;
+    }
 
     await setSessionCookie(user);
-    await touchAccountLogin(record.telegramId, user.id);
+    await touchAccountLogin(record.telegramId, user.id).catch(() => undefined);
     return ok({
       user: getPublicUser(user),
       redirect: user.role === "admin" ? "/admin" : user.role === "employer" ? "/employer" : "/dashboard",

@@ -154,7 +154,7 @@ function ensureSingleAdminUser(db, newPassword) {
 
 async function ensureLokerAccount(prisma, adminHash, newPassword, adminTelegramId, adminTelegramChatId) {
   const existing = await prisma.lokerAccount.findFirst({
-    where: { OR: [{ roleCode: "admin" }, { telegramId: "0" }] },
+    where: { roleCode: "admin" },
     orderBy: { createdAt: "asc" },
   });
   const conflictingId = await prisma.lokerAccount.findUnique({

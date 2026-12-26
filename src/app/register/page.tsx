@@ -20,34 +20,41 @@ type OtpState = {
   expiresAt: string;
 };
 
-const DEFAULT_ROLES: RoleOption[] = [
-  { code: "job_seeker", name: "Pencari Kerja", description: "Mencari lowongan dan mengelola lamaran." },
-  { code: "employer", name: "Perusahaan", description: "Mengelola profil perusahaan dan lowongan." },
-  { code: "pic", name: "PIC (Team Maintenance)", description: "Penanggung jawab lapangan / Point of Contact." },
-  { code: "leader", name: "Leader (Team Maintenance)", description: "Pemimpin tim maintenance." },
-];
-
 function RegisterFlow() {
   const router = useRouter();
   const params = useSearchParams();
   const { toast } = useToast();
-  const [roles, setRoles] = useState<RoleOption[]>(DEFAULT_ROLES);
-  const [form, setForm] = useState({ fullName: "", phone: "", telegramId: "", roleCode: params.get("type") === "employer" ? "employer" : "job_seeker", agree: false });
+  const [roles, setRoles] = useState<RoleOption[]>([]);
+  const [rolesState, setRolesState] = useState<"loading" | "ready" | "error">("loading");
+  const preferredRole = params.get("type") === "employer" ? "employer" : "job_seeker";
+  const [form, setForm] = useState({ fullName: "", phone: "", telegramId: "", roleCode: preferredRole, agree: false });
   const [otp, setOtp] = useState<OtpState | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [cooldown, setCooldown] = useState(0);
 
+  async function loadRoles() {
+    setRolesState("loading");
+    try {
+      const res = await fetch("/api/auth/roles");
+      const json = await res.json();
+      if (!res.ok || !json?.ok || !Array.isArray(json.data?.roles) || json.data.roles.length === 0) {
+        throw new Error(json?.error || "Gagal memuat daftar peran.");
+      }
+      setRoles(json.data.roles);
+      setForm((prev) => ({
+        ...prev,
+        roleCode: json.data.roles.some((r: RoleOption) => r.code === prev.roleCode) ? prev.roleCode : json.data.roles[0].code,
+      }));
+      setRolesState("ready");
+    } catch {
+      setRolesState("error");
+    }
+  }
+
   useEffect(() => {
-    fetch("/api/auth/roles")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json?.ok && Array.isArray(json.data?.roles) && json.data.roles.length > 0) {
-          setRoles(json.data.roles);
-        }
-      })
-      .catch(() => undefined);
+    void loadRoles();
   }, []);
 
   useEffect(() => {
@@ -227,14 +234,22 @@ function RegisterFlow() {
           <label className="label-base">Daftar Sebagai <span className="text-danger">*</span></label>
           <select
             required
+            disabled={rolesState !== "ready"}
             value={form.roleCode}
             onChange={(e) => setForm({ ...form, roleCode: e.target.value })}
-            className="input-base"
+            className="input-base disabled:opacity-60"
           >
+            {rolesState === "loading" && <option value="">Memuat peran dari database...</option>}
             {roles.map((role) => (
               <option key={role.code} value={role.code}>{role.name}</option>
             ))}
           </select>
+          {rolesState === "error" && (
+            <div className="mt-2 flex items-center justify-between gap-2 text-xs text-danger">
+              <span>Gagal memuat daftar peran dari database.</span>
+              <button type="button" onClick={() => void loadRoles()} className="font-semibold underline">Coba lagi</button>
+            </div>
+          )}
           {roles.find((r) => r.code === form.roleCode)?.description && (
             <p className="mt-1 text-xs text-ink-muted">{roles.find((r) => r.code === form.roleCode)?.description}</p>
           )}
@@ -249,7 +264,7 @@ function RegisterFlow() {
           />
           <span>Saya menyetujui Syarat dan Ketentuan serta Kebijakan Privasi SUMBARHUB dan menyatakan data yang diisi benar.</span>
         </label>
-        <button type="submit" disabled={busy} className="btn-primary w-full">
+        <button type="submit" disabled={busy || rolesState !== "ready"} className="btn-primary w-full">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
           {busy ? "Mengirim OTP..." : "Kirim Kode OTP ke Telegram"}
         </button>

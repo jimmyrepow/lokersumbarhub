@@ -1,7 +1,7 @@
 import { fail, getClientIp, handleError, ok, rateLimit, readJson } from "@/lib/api";
-import { getPublicRole } from "@/lib/loker-accounts";
+import { assertRegistrationAvailable, getPublicRole } from "@/lib/loker-accounts";
 import { issueOtp } from "@/lib/loker-otp";
-import { normalizePhone } from "@/lib/loker-telegram";
+import { normalizePhone, resolveTelegramTarget } from "@/lib/loker-telegram";
 import { registerTelegramSchema } from "@/lib/validations";
 
 export async function POST(request: Request) {
@@ -13,6 +13,8 @@ export async function POST(request: Request) {
     const input = registerTelegramSchema.parse(await readJson(request));
     await getPublicRole(input.roleCode);
     const phone = normalizePhone(input.phone);
+    const target = await resolveTelegramTarget(input.telegramId);
+    await assertRegistrationAvailable(target.chatId, phone);
 
     const result = await issueOtp({
       telegramInput: input.telegramId,

@@ -62,42 +62,50 @@ export async function findAccountByTelegram(telegramChatId: string) {
   return prisma.lokerAccount.findUnique({ where: { telegramId: telegramChatId } });
 }
 
+export async function assertRegistrationAvailable(telegramChatId: string, phone: string) {
+  const existing = await prisma.lokerAccount.findFirst({
+    where: { OR: [{ telegramId: telegramChatId }, { phone }] },
+    select: { telegramId: true, phone: true },
+  });
+  if (existing) {
+    throw new AuthError(
+      existing.telegramId === telegramChatId
+        ? "ID Telegram ini sudah terdaftar. Silakan masuk dengan OTP Telegram."
+        : "Nomor HP / Telepon ini sudah terdaftar. Silakan masuk dengan OTP Telegram.",
+      409,
+    );
+  }
+}
+
 export async function registerAccountFromPayload(payload: RegistrationPayload): Promise<User> {
   const role = await getPublicRole(payload.roleCode);
   const phone = normalizePhone(payload.phone);
   const fullName = String(payload.fullName || "").trim();
   if (fullName.length < 3) throw new AuthError("Nama lengkap minimal 3 karakter.", 422);
 
-  const existing = await prisma.lokerAccount.findFirst({
-    where: {
-      OR: [
-        { telegramId: payload.telegramChatId },
-        { phone },
-      ],
-    },
-    select: { telegramId: true, phone: true },
-  });
-  if (existing) {
-    throw new AuthError(
-      existing.telegramId === payload.telegramChatId
-        ? "ID Telegram ini sudah terdaftar. Silakan masuk dengan OTP Telegram."
-        : "Nomor HP / Telepon ini sudah terdaftar. Silakan masuk dengan OTP Telegram.",
-      409,
-    );
-  }
+  await assertRegistrationAvailable(payload.telegramChatId, phone);
 
-  const account = await prisma.lokerAccount.create({
-    data: {
-      fullName,
-      phone,
-      telegramId: payload.telegramChatId,
-      telegramChatId: payload.telegramChatId,
-      telegramUsername: payload.telegramUsername,
-      roleCode: role.code,
-      status: "ACTIVE",
-      telegramVerified: true,
-    },
-  });
+  let account;
+  try {
+    account = await prisma.lokerAccount.create({
+      data: {
+        fullName,
+        phone,
+        telegramId: payload.telegramChatId,
+        telegramChatId: payload.telegramChatId,
+        telegramUsername: payload.telegramUsername,
+        roleCode: role.code,
+        status: "ACTIVE",
+        telegramVerified: true,
+      },
+    });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      await assertRegistrationAvailable(payload.telegramChatId, phone);
+      throw new AuthError("Data Telegram atau nomor HP sudah terdaftar. Silakan masuk dengan OTP Telegram.", 409);
+    }
+    throw error;
+  }
 
   const now = new Date().toISOString();
   const user: User = {
@@ -119,51 +127,56 @@ export async function registerAccountFromPayload(payload: RegistrationPayload): 
     sessionVersion: 0,
   };
 
-  await mutateDb((db) => {
-    if (db.users.some((u) => u.id === user.id)) return;
-    db.users.push(user);
-    if (role.appRole === "employer") {
-      if (!db.companies.some((c) => c.ownerId === user.id)) {
-        const base = slugify(fullName) || `perusahaan-${account.id.slice(-6)}`;
-        let slug = base;
-        let suffix = 1;
-        while (db.companies.some((c) => c.slug === slug)) slug = `${base}-${suffix++}`;
-        db.companies.push({
-          id: `cmp-${account.id}`,
-          ownerId: user.id,
-          name: fullName,
-          slug,
-          industry: "Belum diisi",
-          location: "Sumatera Barat",
-          address: "",
+  try {
+    await mutateDb((db) => {
+      if (db.users.some((u) => u.id === user.id)) return;
+      db.users.push(user);
+      if (role.appRole === "employer") {
+        if (!db.companies.some((c) => c.ownerId === user.id)) {
+          const base = slugify(fullName) || `perusahaan-${account.id.slice(-6)}`;
+          let slug = base;
+          let suffix = 1;
+          while (db.companies.some((c) => c.slug === slug)) slug = `${base}-${suffix++}`;
+          db.companies.push({
+            id: `cmp-${account.id}`,
+            ownerId: user.id,
+            name: fullName,
+            slug,
+            industry: "Belum diisi",
+            location: "Sumatera Barat",
+            address: "",
+            phone,
+            picName: fullName,
+            description: "Deskripsi perusahaan belum diisi. Lengkapi profil perusahaan Anda di dashboard.",
+            verified: false,
+            verificationStatus: "unverified",
+            status: "active",
+            isDemo: false,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      } else if (!db.profiles.some((p) => p.userId === user.id)) {
+        db.profiles.push({
+          userId: user.id,
+          fullName,
           phone,
-          picName: fullName,
-          description: "Deskripsi perusahaan belum diisi. Lengkapi profil perusahaan Anda di dashboard.",
-          verified: false,
-          verificationStatus: "unverified",
-          status: "active",
-          isDemo: false,
-          createdAt: now,
+          address: "",
+          city: "",
+          education: [],
+          experience: [],
+          skills: [],
+          certifications: [],
+          preferredCategories: [],
+          preferredLocations: [],
           updatedAt: now,
         });
       }
-    } else if (!db.profiles.some((p) => p.userId === user.id)) {
-      db.profiles.push({
-        userId: user.id,
-        fullName,
-        phone,
-        address: "",
-        city: "",
-        education: [],
-        experience: [],
-        skills: [],
-        certifications: [],
-        preferredCategories: [],
-        preferredLocations: [],
-        updatedAt: now,
-      });
-    }
-  });
+    });
+  } catch (error) {
+    await prisma.lokerAccount.delete({ where: { id: account.id } }).catch(() => undefined);
+    throw error;
+  }
 
   return user;
 }
