@@ -1,9 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -19,6 +21,7 @@ type Props = {
 };
 
 export default async function LowonganPage({ searchParams }: Props) {
+  await preloadDb();
   const sp = await searchParams;
   const pick = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
   const db = getDb();

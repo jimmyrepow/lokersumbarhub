@@ -1,3 +1,6 @@
+import { preloadDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin, Search } from "lucide-react";
@@ -14,7 +17,8 @@ export const metadata: Metadata = pageMetadata({
   description: "Jelajahi direktori perusahaan di LokerSumbarHub, lihat industri, lokasi, status verifikasi, dan lowongan aktifnya di Sumatera Barat.",
 });
 
-export default function CompaniesPage() {
+export default async function CompaniesPage() {
+  await preloadDb();
   const companies = getPublicCompanies();
   return (
     <SiteShell>

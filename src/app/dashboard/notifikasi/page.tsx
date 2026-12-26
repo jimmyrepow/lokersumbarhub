@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { NotificationList } from "@/components/dashboard/notification-list";
 
 export default async function NotificationsPage() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const notifications = getDb().notifications.filter((n) => n.userId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (

@@ -1,9 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
 import { JobBrowser } from "@/components/jobs/job-browser";
 import { getCurrentUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage({ params }: Props) {
+  await preloadDb();
   const { slug } = await params;
   const db = getDb();
   const category = db.categories.find((c) => c.slug === slug);

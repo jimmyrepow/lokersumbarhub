@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { ArrowRight, Bookmark, CheckCircle2, FileText, Send, TrendingUp, XCircle } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -5,12 +7,13 @@ import { JobCard } from "@/components/jobs/job-card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { getActiveJobs } from "@/lib/queries";
 import { APPLICATION_STATUS_LABELS } from "@/lib/constants";
 import { formatShortDate } from "@/lib/utils";
 
 export default async function JobSeekerOverview() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const db = getDb();
   const profile = db.profiles.find((p) => p.userId === user.id);

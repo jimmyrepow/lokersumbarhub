@@ -1,11 +1,14 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { ArrowRight, Briefcase, Building2, FileWarning, Flag, ShieldCheck, Users } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Badge } from "@/components/ui/badge";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { formatShortDate } from "@/lib/utils";
 
 export default async function AdminOverview() {
+  await preloadDb();
   const db = getDb();
   const pendingJobs = db.jobs.filter((j) => j.status === "pending");
   const pendingCompanies = db.companies.filter((c) => c.verificationStatus === "pending");

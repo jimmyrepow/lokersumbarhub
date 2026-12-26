@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +22,7 @@ import { CompanyAvatar, JobCard } from "@/components/jobs/job-card";
 import { JobDetailActions } from "@/components/jobs/job-detail-actions";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCurrentUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { getCompanyById, getJobBySlug, getRelatedJobs } from "@/lib/queries";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { formatDate, formatSalaryRange, isExpired, timeAgo } from "@/lib/utils";
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function JobDetailPage({ params }: Props) {
+  await preloadDb();
   const { slug } = await params;
   const job = getJobBySlug(slug);
   if (!job) notFound();

@@ -1,7 +1,10 @@
-import { getDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
+import {getDb, preloadDb } from "@/lib/db";
 import { AdminCompanyVerifications } from "@/components/dashboard/admin-company-verifications";
 
 export default async function AdminCompaniesPage() {
+  await preloadDb();
   const db = getDb();
   const rows = db.companies.map((company) => ({
     company,

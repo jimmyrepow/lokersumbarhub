@@ -1,12 +1,15 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { Download, PlusCircle } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EmployerJobsTable } from "@/components/dashboard/employer-jobs-table";
 import { JobImportModal } from "@/components/dashboard/job-import-modal";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 
 export default async function EmployerJobsPage() {
+  await preloadDb();
   const user = await requirePageUser(["employer"]);
   const db = getDb();
   const company = db.companies.find((c) => c.ownerId === user.id);

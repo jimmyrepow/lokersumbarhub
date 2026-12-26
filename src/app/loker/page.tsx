@@ -29,8 +29,9 @@ import { JobCard, CompanyAvatar } from "@/components/jobs/job-card";
 import { JobSearchBar } from "@/components/jobs/job-search-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
-import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
-import { getDb } from "@/lib/db";
+import { Badge, VerifiedBadge } from "@/components/ui/badge";
+import { getDb, preloadDb } from "@/lib/db";
+import { getActiveBotProfile } from "@/lib/bot-profile";
 import {
   getActiveCountByCategory,
   getActiveCountByLocation,
@@ -64,7 +65,11 @@ export const metadata: Metadata = pageMetadata({
   imageAlt: "LokerSumbarHub — Temukan Peluang, Bangun Karier",
 });
 
-export default function LokerHomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function LokerHomePage() {
+  await preloadDb();
+  const bot = await getActiveBotProfile();
   const db = getDb();
   const stats = getPlatformStats();
   const activeJobs = db.jobs.filter((j) => j.status === "approved" && new Date(j.deadline).getTime() > Date.now());
@@ -163,9 +168,9 @@ export default function LokerHomePage() {
               </div>
             ))}
           </div>
-          {stats.isDemoDataset && (
+          {bot?.promoEnabled && (
             <p className="mt-4 text-center text-[11px] text-ink-muted">
-              Angka di atas dihitung langsung dari data yang tersedia di database (mode demo). Statistik produksi akan menampilkan data terverifikasi sungguhan.
+              Data langsung dari database · Profil aktif: {bot.brand}
             </p>
           )}
         </div>
@@ -309,7 +314,6 @@ export default function LokerHomePage() {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {company.verified ? <VerifiedBadge /> : <Badge variant="neutral">Belum Terverifikasi</Badge>}
-                  {company.isDemo && <DemoBadge />}
                 </div>
                 <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink-secondary">{company.description}</p>
                 <div className="mt-auto flex items-center justify-between border-t border-line pt-4 mt-4 text-xs">
@@ -321,6 +325,31 @@ export default function LokerHomePage() {
           </div>
         </div>
       </section>
+
+      {bot && (
+        <section className="border-y border-line bg-brand-pale py-16">
+          <div className="container-main">
+            <div className="card-base p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-orange">Informasi Resmi Bot Telegram</p>
+              <h2 className="section-title mt-2">{bot.brand}</h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{bot.promoMessage}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a href={`https://wa.me/${bot.promoWhatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-primary px-5 py-3">
+                  Chat WhatsApp
+                </a>
+                <a href={bot.promoInstagramUrl} target="_blank" rel="noopener noreferrer" className="btn-outline px-5 py-3">
+                  Instagram
+                </a>
+                {bot.promoCtaUrl && (
+                  <a href={bot.promoCtaUrl} target="_blank" rel="noopener noreferrer" className="btn-outline px-5 py-3">
+                    Tautan Resmi
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="border-y border-line bg-brand-pale py-14">
         <div className="container-main flex flex-col items-start gap-6 rounded-2xl border border-brand-light bg-white p-6 shadow-soft md:flex-row md:items-center md:p-8">

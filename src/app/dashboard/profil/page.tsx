@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 
 export default async function ProfilePage() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const profile = getDb().profiles.find((p) => p.userId === user.id) ?? null;
   return (

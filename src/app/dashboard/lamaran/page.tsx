@@ -1,12 +1,15 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { APPLICATION_STATUS_LABELS } from "@/lib/constants";
 import { formatShortDate } from "@/lib/utils";
 
 export default async function ApplicationsPage() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const db = getDb();
   const apps = db.applications.filter((a) => a.userId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));

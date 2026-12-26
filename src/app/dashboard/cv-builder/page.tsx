@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { CvBuilder } from "@/components/dashboard/cv-builder";
 import type { JobSeekerProfile } from "@/lib/types";
 
 export default async function CvBuilderPage() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const profile = getDb().profiles.find((p) => p.userId === user.id) ?? {
     userId: user.id,

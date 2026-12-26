@@ -1,7 +1,10 @@
-import { getDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
+import {getDb, preloadDb } from "@/lib/db";
 import { AdminReportsTable } from "@/components/dashboard/admin-reports-table";
 
 export default async function AdminReportsPage() {
+  await preloadDb();
   const reports = getDb().reports;
   return (
     <div className="space-y-5">

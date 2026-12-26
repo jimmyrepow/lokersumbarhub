@@ -1,11 +1,14 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { JobCard } from "@/components/jobs/job-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { isExpired } from "@/lib/utils";
 
 export default async function SavedJobsPage() {
+  await preloadDb();
   const user = await requirePageUser(["job_seeker"]);
   const db = getDb();
   const saved = db.savedJobs.filter((s) => s.userId === user.id);

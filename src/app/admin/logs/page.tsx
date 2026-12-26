@@ -1,7 +1,10 @@
-import { getDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
+import {getDb, preloadDb } from "@/lib/db";
 import { formatShortDate } from "@/lib/utils";
 
 export default async function AdminLogsPage() {
+  await preloadDb();
   const logs = getDb().adminLogs;
   return (
     <div className="space-y-5">

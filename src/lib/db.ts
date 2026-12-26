@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { isRemoteDb } from "./db-mode";
 import { prisma } from "./prisma";
 import { createSeedDatabase } from "./seed";
+import { refreshBotProfileIntoCache } from "./bot-profile";
 import { ensureSingleAdminUser } from "./admin-credentials";
 import { defaultWebManifest, sanitizeWebManifest } from "./manifest";
 import { saveResumeFile } from "./resume-storage";
@@ -87,10 +88,12 @@ async function loadRemote(): Promise<Database> {
       remoteVersion = row.version;
     }
     cache = prepare(data);
+    await refreshBotProfileIntoCache(cache, true);
     return cache;
   }
 
   const seeded = prepare(createSeedDatabase());
+  await refreshBotProfileIntoCache(seeded, true);
   const version = (row?.version ?? 0) + 1;
   await prisma.lokerStore.upsert({
     where: { id: "default" },
@@ -110,7 +113,10 @@ export function preloadDb(): Promise<Database> {
         where: { id: "default" },
         select: { version: true },
       });
-      if (cache && row && row.version === remoteVersion) return cache;
+      if (cache && row && row.version === remoteVersion) {
+        await refreshBotProfileIntoCache(cache);
+        return cache;
+      }
     } catch (error) {
       console.error("[DB] Gagal memeriksa versi data remote:", error);
     }

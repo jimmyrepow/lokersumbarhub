@@ -1,7 +1,10 @@
-import { getDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
+import {getDb, preloadDb } from "@/lib/db";
 import { AdminSettingsForm } from "@/components/dashboard/admin-settings-form";
 
 export default async function AdminSettingsPage() {
+  await preloadDb();
   return (
     <div className="space-y-5">
       <div>

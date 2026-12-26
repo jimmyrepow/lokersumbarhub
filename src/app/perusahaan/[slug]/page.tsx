@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,7 +7,7 @@ import { ArrowLeft, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { CompanyAvatar, JobCard } from "@/components/jobs/job-card";
 import { Badge, DemoBadge, VerifiedBadge } from "@/components/ui/badge";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { getCompanyBySlug } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CompanyDetailPage({ params }: Props) {
+  await preloadDb();
   const { slug } = await params;
   const company = getCompanyBySlug(slug);
   if (!company || company.status !== "active") notFound();

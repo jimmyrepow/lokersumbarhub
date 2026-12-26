@@ -1,7 +1,9 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/layout/site-shell";
 import { ArticleBrowser } from "@/components/articles/article-browser";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { getPublishedArticles } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 
@@ -11,7 +13,8 @@ export const metadata: Metadata = pageMetadata({
   description: "Tips membuat CV, persiapan wawancara kerja, panduan karier untuk fresh graduate, dan informasi ketenagakerjaan di Sumatera Barat.",
 });
 
-export default function ArticlesPage() {
+export default async function ArticlesPage() {
+  await preloadDb();
   const db = getDb();
   const articles = getPublishedArticles();
   return (

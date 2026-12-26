@@ -1,8 +1,10 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, Mail, MapPin, Phone } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
 import { pageMetadata } from "@/lib/seo";
 
@@ -14,6 +16,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function KontakPage() {
+  await preloadDb();
   const { settings } = getDb();
   const tugaskawanSite = await getSiteProfile();
   return (

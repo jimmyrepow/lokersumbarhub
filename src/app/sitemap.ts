@@ -1,3 +1,6 @@
+import { preloadDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
 import type { MetadataRoute } from "next";
 import { CATEGORIES, LOCATIONS } from "@/lib/constants";
 import { getActiveJobs, getPublicCompanies, getPublishedArticles } from "@/lib/queries";
@@ -35,7 +38,8 @@ const staticRoutes: StaticRoute[] = [
   { path: "/informasi/disclaimer", changeFrequency: "yearly", priority: 0.3 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await preloadDb();
   const now = new Date();
   const entries: MetadataRoute.Sitemap = staticRoutes.map(({ path, changeFrequency, priority }) => ({
     url: `${base}${path}`,

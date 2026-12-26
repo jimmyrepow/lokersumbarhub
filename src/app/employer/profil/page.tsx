@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { CompanyProfileForm } from "@/components/dashboard/company-profile-form";
 
 export default async function EmployerProfilePage() {
+  await preloadDb();
   const user = await requirePageUser(["employer"]);
   const company = getDb().companies.find((c) => c.ownerId === user.id);
   if (!company) return <p className="text-sm text-ink-secondary">Profil perusahaan belum tersedia.</p>;

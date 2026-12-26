@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,7 +7,7 @@ import { ArrowLeft, ArrowRight, Clock, UserRound } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { getArticleBySlug, getPublishedArticles } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
@@ -29,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticleDetailPage({ params }: Props) {
+  await preloadDb();
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) notFound();

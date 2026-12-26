@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { Download } from "lucide-react";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { AdminModerationQueue } from "@/components/dashboard/admin-moderation-queue";
 
 export default async function AdminAllJobsPage() {
+  await preloadDb();
   const db = getDb();
   const rows = db.jobs.map((job) => ({ job, company: db.companies.find((c) => c.id === job.companyId) }));
   return (

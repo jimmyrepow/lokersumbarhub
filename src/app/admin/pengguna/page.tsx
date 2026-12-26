@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { listPublicRoles } from "@/lib/loker-accounts";
 import { AdminUsersTable } from "@/components/dashboard/admin-users-table";
 
 export default async function AdminUsersPage() {
+  await preloadDb();
   const admin = await requirePageUser(["admin"]);
   const users = getDb().users;
   const roles = await listPublicRoles();

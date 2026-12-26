@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { notFound, redirect } from "next/navigation";
 import { JobPostForm } from "@/components/dashboard/job-post-form";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
+  await preloadDb();
   const { id } = await params;
   const user = await requirePageUser(["employer"]);
   const db = getDb();

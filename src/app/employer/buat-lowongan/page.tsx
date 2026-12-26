@@ -1,10 +1,13 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { JobPostForm } from "@/components/dashboard/job-post-form";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 
 export default async function CreateJobPage() {
+  await preloadDb();
   const user = await requirePageUser(["employer"]);
   const db = getDb();
   const company = db.companies.find((c) => c.ownerId === user.id);

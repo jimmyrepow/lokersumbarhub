@@ -1,14 +1,17 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { ArrowRight, Briefcase, Building2, CheckCircle2, Clock3, PlusCircle, Users } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 import { APPLICATION_STATUS_LABELS } from "@/lib/constants";
 import { formatShortDate } from "@/lib/utils";
 
 export default async function EmployerOverview() {
+  await preloadDb();
   const user = await requirePageUser(["employer"]);
   const db = getDb();
   const company = db.companies.find((c) => c.ownerId === user.id);

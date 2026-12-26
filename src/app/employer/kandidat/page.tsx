@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { EmptyState } from "@/components/ui/empty-state";
 import { CandidateList } from "@/components/dashboard/candidate-list";
 import { requirePageUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {getDb, preloadDb } from "@/lib/db";
 
 export default async function EmployerCandidatesPage() {
+  await preloadDb();
   const user = await requirePageUser(["employer"]);
   const db = getDb();
   const company = db.companies.find((c) => c.ownerId === user.id);

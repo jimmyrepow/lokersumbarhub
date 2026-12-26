@@ -1,7 +1,10 @@
-import { getDb } from "@/lib/db";
+export const dynamic = "force-dynamic";
+
+import {getDb, preloadDb } from "@/lib/db";
 import { AdminModerationQueue } from "@/components/dashboard/admin-moderation-queue";
 
 export default async function AdminModerationPage() {
+  await preloadDb();
   const db = getDb();
   const jobs = db.jobs.filter((j) => ["pending", "revision", "approved", "rejected", "suspended"].includes(j.status));
   const rows = jobs.map((job) => ({ job, company: db.companies.find((c) => c.id === job.companyId) }));
