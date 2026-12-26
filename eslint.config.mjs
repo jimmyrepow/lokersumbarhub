@@ -19,6 +19,12 @@ const eslintConfig = [
       "public/**",
     ],
   },
+  {
+    files: ["src/app/tools/(studio)/**/*.{ts,tsx}", "src/features/studio-tools/**/*.{ts,tsx}"],
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
 ];
 
 export default eslintConfig;

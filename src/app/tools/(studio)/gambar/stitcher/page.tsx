@@ -96,7 +96,7 @@ export default function ImageStitcherPage() {
                    {images.map((img, i) => (
                      <div key={i} className="flex items-center justify-between p-2 bg-muted/30 rounded-lg border">
                         <div className="flex items-center gap-3">
-                           <img src={img.url} className="w-8 h-8 object-cover rounded" />
+                           <img src={img.url} alt="Thumbnail gambar" className="w-8 h-8 object-cover rounded" />
                            <span className="text-[10px] font-bold truncate max-w-[120px]">{img.file.name}</span>
                         </div>
                         <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => removeImage(i)}>
@@ -119,7 +119,7 @@ export default function ImageStitcherPage() {
                 <div className="h-[400px] flex items-center justify-center opacity-20 uppercase font-black tracking-widest">No Images Selected</div>
               ) : (
                 images.map((img, i) => (
-                  <img key={i} src={img.url} className="w-full h-auto rounded-sm border shadow-sm" />
+                  <img key={i} src={img.url} alt="Gambar yang akan digabung" className="w-full h-auto rounded-sm border shadow-sm" />
                 ))
               )}
            </Card>

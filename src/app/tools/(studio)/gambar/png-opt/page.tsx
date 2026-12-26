@@ -76,7 +76,7 @@ export default function PngOptimizerPage() {
                <CardTitle className="text-[10px] font-black uppercase tracking-widest">Original Aset</CardTitle>
              </CardHeader>
              <CardContent className="p-8 space-y-6 text-center">
-                <img src={originalImage.url} className="max-h-60 mx-auto rounded shadow-sm" />
+                <img src={originalImage.url} alt="Gambar asli" className="max-h-60 mx-auto rounded shadow-sm" />
                 <Badge variant="outline">{(originalImage.file.size / 1024).toFixed(2)} KB</Badge>
                 <Button className="w-full h-12 bg-accent font-bold rounded-xl" onClick={processImage} disabled={isProcessing}>
                    {isProcessing ? <Loader2 className="animate-spin mr-2" /> : <Zap className="mr-2" />} Optimize Now
@@ -91,7 +91,7 @@ export default function PngOptimizerPage() {
              <CardContent className="p-8 space-y-6 text-center">
                 {optimized ? (
                   <>
-                    <img src={originalImage.url} className="max-h-60 mx-auto rounded shadow-sm opacity-90" />
+                    <img src={originalImage.url} alt="Gambar hasil optimasi" className="max-h-60 mx-auto rounded shadow-sm opacity-90" />
                     <div className="space-y-1">
                        <p className="text-2xl font-black text-accent">{(optimized.size / 1024).toFixed(2)} KB</p>
                        <p className="text-[10px] uppercase font-bold text-green-600">Saved: {((originalImage.file.size - optimized.size) / originalImage.file.size * 100).toFixed(1)}%</p>
