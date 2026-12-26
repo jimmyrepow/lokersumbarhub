@@ -22,12 +22,34 @@ export type RegistrationPayload = {
   roleCode: string;
 };
 
+async function withDbRetry<T>(fn: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      const code = (error as { code?: string })?.code;
+      const message = error instanceof Error ? error.message.toLowerCase() : "";
+      const transient =
+        code === "P2024" ||
+        code === "P1001" ||
+        code === "P1002" ||
+        message.includes("timed out fetching a new connection") ||
+        message.includes("connection pool");
+      if (!transient || attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
 export async function listPublicRoles(): Promise<PublicRole[]> {
-  const roles = await prisma.lokerRole.findMany({
+  const roles = await withDbRetry(() => prisma.lokerRole.findMany({
     where: { active: true, isPublic: true },
     orderBy: { sortOrder: "asc" },
     select: { code: true, name: true, description: true, appRole: true, homePath: true },
-  });
+  }));
   return roles.map((r) => ({
     code: r.code,
     name: r.name,
@@ -39,15 +61,15 @@ export async function listPublicRoles(): Promise<PublicRole[]> {
 
 export async function getRoleLabel(roleCode?: string): Promise<string | undefined> {
   if (!roleCode) return undefined;
-  const role = await prisma.lokerRole.findUnique({ where: { code: roleCode }, select: { name: true } });
+  const role = await withDbRetry(() => prisma.lokerRole.findUnique({ where: { code: roleCode }, select: { name: true } }));
   return role?.name;
 }
 
 export async function getPublicRole(roleCode: string): Promise<PublicRole> {
-  const role = await prisma.lokerRole.findFirst({
+  const role = await withDbRetry(() => prisma.lokerRole.findFirst({
     where: { code: roleCode, active: true, isPublic: true },
     select: { code: true, name: true, description: true, appRole: true, homePath: true },
-  });
+  }));
   if (!role) throw new AuthError("Role pendaftaran tidak valid.", 422);
   return {
     code: role.code,

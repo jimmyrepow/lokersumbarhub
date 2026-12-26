@@ -98,7 +98,10 @@ var CFG = (function () {
     var v = props.getProperty(key);
     return v === null || v === undefined || String(v).trim() === "" ? (fallback || "") : String(v).trim();
   }
-  var site = p("SITE_URL", p("NEXT_PUBLIC_SITE_URL", "")).replace(/\/+$/, "");
+  var siteRaw = p("SITE_URL", p("NEXT_PUBLIC_SITE_URL", "")).replace(/\/+$/, "");
+  var site = /^https:\/\/(?:www\.)?sumbarhub\.id$/i.test(siteRaw)
+    ? "https://www.lokersumbarhub.web.id"
+    : siteRaw;
   var supabaseUrl = p("SUPABASE_URL", p("NEXT_PUBLIC_SUPABASE_URL", "")).replace(/\/+$/, "");
   var supabaseKey = p("SUPABASE_SERVICE_ROLE_KEY", p("SUPABASE_SECRET_KEY", ""));
 

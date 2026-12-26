@@ -7,6 +7,9 @@ function doGet() {
     ok: missing.length === 0,
     name: "SUMBARHUB Telegram Bot" + brandSuffix,
     mode: "apps-script-webhook",
+    profile: CFG.PROFILE,
+    siteUrl: CFG.SITE_URL,
+    hasWebhookSecret: !!CFG.WEBHOOK_SECRET,
     error: missing.length ? missing.join("; ") : null
   };
   return jsonOut(out);
