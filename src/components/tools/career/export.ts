@@ -287,7 +287,9 @@ export async function downloadDocx(filename: string, blocks: DocBlock[], options
 }
 
 function csvCell(value: string | number | undefined | null) {
-  const text = value === undefined || value === null ? "" : String(value);
+  let text = value === undefined || value === null ? "" : String(value);
+  // Hindari formula injection saat file dibuka di spreadsheet.
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

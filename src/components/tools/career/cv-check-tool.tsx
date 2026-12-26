@@ -44,7 +44,7 @@ Staf Administrasi - Himpunan Mahasiswa Manajemen Universitas Andalas (2023 - 202
 PENDIDIKAN
 S1 Manajemen - Universitas Andalas, Padang (2021 - 2025), IPK 3,62
 
-KEHALIAN
+KEAHLIAN
 - Microsoft Excel (VLOOKUP, pivot table), Microsoft Word, Google Sheets
 - Pengarsipan dokumen, input data, korespondensi bisnis, pelayanan pelanggan
 
