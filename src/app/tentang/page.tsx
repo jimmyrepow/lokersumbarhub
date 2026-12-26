@@ -85,6 +85,16 @@ export default function TentangPage() {
             ))}
           </div>
 
+          <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+            <Image
+              src="/images/about/about-ecosystem.webp"
+              alt="Ekosistem SUMBARHUB: layanan karier dan akademik terintegrasi"
+              width={1400}
+              height={700}
+              className="h-auto w-full"
+            />
+          </div>
+
           <div className="mt-12 rounded-2xl border border-warning/35 bg-[#FFF8E9] p-6">
             <h2 className="font-heading text-lg font-bold text-[#8A5A00]">Status Data &amp; Demo</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#8A5A00]/90">

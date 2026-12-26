@@ -56,10 +56,10 @@ export function CareerToolsHub() {
             </div>
             <div className="hidden justify-center rounded-2xl border border-line bg-[#F5F9FF] p-3 lg:flex">
               <Image
-                src="/images/sumbarhub/modern-cv-builder-illustration.webp"
-                alt="Ilustrasi menyiapkan CV dan dokumen lamaran kerja"
+                src="/images/banners/career-banner.webp"
+                alt="Banner karier LokerSumbarHub: perisai, koper, dan pencarian kerja"
                 width={360}
-                height={240}
+                height={180}
                 sizes="320px"
                 className="h-auto w-full object-contain"
               />

@@ -159,8 +159,8 @@ export default function HubHomePage() {
             </div>
             <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-[#F5F9FF] p-3 sm:p-5">
               <Image
-                src="/images/sumbarhub/digital-ecosystem-community-illustration.webp"
-                alt="Komunitas akademik dan kreatif dalam ekosistem digital SUMBARHUB"
+                src="/images/hero/hub-hero-ecosystem.webp"
+                alt="Ekosistem SUMBARHUB: pencari kerja dan pelajar berkolaborasi"
                 width={1400}
                 height={788}
                 sizes="(max-width: 1024px) 90vw, 360px"

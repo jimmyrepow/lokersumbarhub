@@ -2,7 +2,7 @@ import type { ServiceSlug } from "@/tugaskawan/types/content";
 
 export const brandImages = {
   logo: "/tugaskawan/images/logo.webp",
-  hero: "/images/sumbarhub/creative-learning-essentials.webp",
+  hero: "/tugaskawan/images/hero.webp",
 } as const;
 
 export const serviceIconImages: Record<ServiceSlug, string> = {

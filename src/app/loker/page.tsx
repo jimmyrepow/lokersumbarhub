@@ -437,6 +437,16 @@ export default async function LokerHomePage() {
               </Link>
             </div>
           </div>
+          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-white/5 p-3 text-brand-light">
+            <Image
+              src="/images/hero/loker-hero.webp"
+              alt="Ilustrasi rekrutmen dan pencarian kerja di LokerSumbarHub"
+              width={1400}
+              height={876}
+              sizes="(max-width: 1024px) 90vw, 360px"
+              className="h-auto w-full rounded-xl object-contain"
+            />
+          </div>
           <div className="rounded-2xl border border-white/15 bg-white/5 p-6 text-brand-light">
             <Logo light />
             <p className="mt-4 font-heading text-lg font-bold text-white">Temukan Peluang, Bangun Karier.</p>
