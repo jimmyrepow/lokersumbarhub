@@ -4,26 +4,31 @@ export const STUDIO_TOOL_CATEGORIES = [
   {
     "slug": "gambar",
     "title": "Gambar & Desain",
+    "mobileDescription": "Edit, konversi, dan percantik gambar di browser.",
     "description": "Editor foto, konverter, efek visual, dan utilitas gambar yang berjalan langsung di browser."
   },
   {
     "slug": "audio",
     "title": "Audio",
+    "mobileDescription": "Rapikan audio dan potong bagian hening.",
     "description": "Bersihkan rekaman dan hilangkan bagian hening dari audio langsung di browser."
   },
   {
     "slug": "developer",
     "title": "Developer",
+    "mobileDescription": "Utilitas kode, data, dan format cepat.",
     "description": "Utilitas coding, data, teks, format, dan desain web untuk kebutuhan sehari-hari."
   },
   {
     "slug": "utilitas",
     "title": "Utilitas",
+    "mobileDescription": "Generator dan kalkulator praktis.",
     "description": "Generator dan kalkulator praktis untuk berbagai pekerjaan."
   },
   {
     "slug": "ai",
     "title": "AI",
+    "mobileDescription": "Butuh konfigurasi layanan AI server.",
     "description": "Tool AI studio memerlukan layanan model dan kredensial server yang belum terkonfigurasi di aplikasi utama."
   }
 ] as const;

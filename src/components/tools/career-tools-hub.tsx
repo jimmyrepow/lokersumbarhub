@@ -31,12 +31,12 @@ type Application = {
   note: string;
 };
 
-const tools: Array<{ id: ToolId; title: string; description: string; icon: typeof FileSearch }> = [
-  { id: "letter", title: "Surat Lamaran", description: "Buat draf surat yang siap disesuaikan.", icon: MessageSquareText },
-  { id: "cv", title: "Cek CV", description: "Periksa kelengkapan dasar CV untuk ATS.", icon: FileSearch },
-  { id: "interview", title: "Latihan Interview", description: "Dapatkan pertanyaan sesuai posisi Anda.", icon: GraduationCap },
-  { id: "salary", title: "Target Gaji", description: "Rencanakan target pendapatan dan kebutuhan bulanan.", icon: Calculator },
-  { id: "tracker", title: "Tracker Lamaran", description: "Simpan dan pantau progres lamaran di perangkat ini.", icon: ClipboardCheck },
+const tools: Array<{ id: ToolId; title: string; shortTitle: string; description: string; mobileDescription: string; icon: typeof FileSearch }> = [
+  { id: "letter", title: "Surat Lamaran", shortTitle: "Surat", description: "Buat draf surat yang siap disesuaikan.", mobileDescription: "Buat draf cepat.", icon: MessageSquareText },
+  { id: "cv", title: "Cek CV", shortTitle: "Cek CV", description: "Periksa kelengkapan dasar CV untuk ATS.", mobileDescription: "Cek poin penting CV.", icon: FileSearch },
+  { id: "interview", title: "Latihan Interview", shortTitle: "Interview", description: "Dapatkan pertanyaan sesuai posisi Anda.", mobileDescription: "Latihan tanya jawab.", icon: GraduationCap },
+  { id: "salary", title: "Target Gaji", shortTitle: "Gaji", description: "Rencanakan target pendapatan dan kebutuhan bulanan.", mobileDescription: "Hitung target gaji.", icon: Calculator },
+  { id: "tracker", title: "Tracker Lamaran", shortTitle: "Tracker", description: "Simpan dan pantau progres lamaran di perangkat ini.", mobileDescription: "Pantau progres lamaran.", icon: ClipboardCheck },
 ];
 
 const statusStyles: Record<ApplicationStatus, string> = {
@@ -61,41 +61,54 @@ export function CareerToolsHub() {
   return (
     <div>
       <section className="border-b border-line bg-brand-pale">
-        <div className="container-main py-12 sm:py-16">
+        <div className="container-main py-8 sm:py-12 lg:py-16">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand-primary">
               <Sparkles className="h-3.5 w-3.5" /> LokerSumbarHub Tools
             </span>
-            <h1 className="mt-4 font-heading text-3xl font-extrabold leading-tight text-brand-navy sm:text-5xl">
-              Siapkan langkah karier Anda dengan lebih rapi.
+            <h1 className="mt-4 font-heading text-[1.75rem] font-extrabold leading-tight text-brand-navy sm:text-4xl lg:text-5xl">
+              Siapkan langkah karier <span className="sm:hidden">lebih rapi.</span><span className="hidden sm:inline">Anda dengan lebih rapi.</span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-              Tool praktis untuk menyiapkan lamaran, mengecek CV, berlatih wawancara, dan memantau proses pencarian kerja. Data Anda diproses di browser dan tidak dikirim ke server.
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:mt-4 sm:text-lg">
+              <span className="sm:hidden">Tool praktis untuk lamaran, CV, interview, gaji, dan tracker. Data diproses di browser Anda.</span>
+              <span className="hidden sm:inline">Tool praktis untuk menyiapkan lamaran, mengecek CV, berlatih wawancara, dan memantau proses pencarian kerja. Data Anda diproses di browser dan tidak dikirim ke server.</span>
             </p>
           </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {tools.map((tool) => {
-              const Icon = tool.icon;
-              const selected = activeTool === tool.id;
-              return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => setActiveTool(tool.id)}
-                  className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${selected ? "border-brand-primary bg-white shadow-soft" : "border-line bg-white/70 hover:border-brand-primary/50"}`}
-                  aria-pressed={selected}
-                >
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${selected ? "bg-brand-primary text-white" : "bg-brand-soft text-brand-primary"}`}><Icon className="h-4.5 w-4.5" /></span>
-                  <span className="mt-3 block text-sm font-bold text-brand-navy">{tool.title}</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-ink-secondary">{tool.description}</span>
-                </button>
-              );
-            })}
+
+          <div className="mt-6 -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-8 sm:overflow-visible sm:px-0 sm:pb-0">
+            <div className="flex gap-2 sm:grid sm:gap-3 sm:grid-cols-2 lg:grid-cols-5" role="tablist" aria-label="Pilih tool karier">
+              {tools.map((tool) => {
+                const Icon = tool.icon;
+                const selected = activeTool === tool.id;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveTool(tool.id)}
+                    className={`shrink-0 rounded-xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:min-w-0 sm:p-4 ${selected ? "border-brand-primary bg-white shadow-soft" : "border-line bg-white/80 hover:border-brand-primary/50"}`}
+                  >
+                    <span className="flex items-center gap-2 sm:block">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 ${selected ? "bg-brand-primary text-white" : "bg-brand-soft text-brand-primary"}`}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="sm:mt-3 sm:block">
+                        <span className="block text-sm font-bold text-brand-navy sm:hidden">{tool.shortTitle}</span>
+                        <span className="hidden text-sm font-bold text-brand-navy sm:block">{tool.title}</span>
+                      </span>
+                    </span>
+                    <span className="mt-1 hidden text-xs leading-relaxed text-ink-secondary sm:block">{tool.description}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          <p className="mt-3 text-xs text-ink-muted sm:hidden">{tools.find((t) => t.id === activeTool)?.mobileDescription}</p>
         </div>
       </section>
 
-      <section className="container-main py-10 sm:py-14">
+      <section className="container-main py-8 sm:py-10 lg:py-14">
         {activeTool === "letter" && <CoverLetterTool />}
         {activeTool === "cv" && <CvCheckTool />}
         {activeTool === "interview" && <InterviewTool />}

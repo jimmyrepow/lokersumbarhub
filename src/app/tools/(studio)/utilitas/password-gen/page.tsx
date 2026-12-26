@@ -75,8 +75,8 @@ export default function PasswordGenPage() {
               <ShieldCheck className="w-10 h-10 opacity-40" />
               <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">Your Secure Password</p>
            </div>
-           <div className="bg-white/10 p-6 rounded-2xl border border-white/20 break-all font-mono text-xl font-bold tracking-tighter">
-              {password || '••••••••••••••••'}
+           <div className="bg-white/10 p-5 sm:p-6 rounded-2xl border border-white/20 break-all font-mono text-lg sm:text-xl font-bold tracking-tight min-h-[88px] flex items-center">
+              {password || <span className="opacity-60">Klik Generate untuk membuat password</span>}
            </div>
            <Button onClick={copy} variant="secondary" className="w-full h-12 font-bold rounded-xl" disabled={!password}><Copy className="w-4 h-4 mr-2" /> Copy to Clipboard</Button>
         </Card>
