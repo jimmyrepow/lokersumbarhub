@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { hashPassword } from "./auth-crypto";
+import { hashPassword, verifyPassword } from "./auth-crypto";
 import type { Database, User } from "./types";
 
 function resolveAdminPassword(): string {
@@ -69,6 +69,11 @@ export function ensureSingleAdminUser(db: Database): boolean {
       primary.verificationToken = null;
       primary.resetToken = null;
       primary.resetTokenExpires = null;
+      changed = true;
+    }
+    if (!primary.passwordHash || !verifyPassword(ADMIN_PASSWORD, primary.passwordHash)) {
+      primary.passwordHash = hashPassword(ADMIN_PASSWORD);
+      primary.sessionVersion = (primary.sessionVersion ?? 0) + 1;
       changed = true;
     }
   }

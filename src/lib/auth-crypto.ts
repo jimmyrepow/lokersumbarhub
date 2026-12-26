@@ -10,8 +10,10 @@ export function verifyPassword(password: string, stored: string): boolean {
   const parts = stored.split(":");
   if (parts.length !== 2) return false;
   const [salt, expected] = parts;
-  const derived = scryptSync(password, salt, 64);
+  if (!/^[a-f0-9]+$/i.test(salt) || !/^[a-f0-9]+$/i.test(expected)) return false;
   const expectedBuf = Buffer.from(expected, "hex");
+  if (expectedBuf.length !== 64 && expectedBuf.length !== 32) return false;
+  const derived = scryptSync(password, salt, expectedBuf.length);
   if (expectedBuf.length !== derived.length) return false;
   return timingSafeEqual(derived, expectedBuf);
 }
