@@ -5,14 +5,11 @@ import { prisma } from "./prisma";
 import { normalizePhone } from "./loker-telegram";
 import { slugify } from "./utils";
 import type { Role, User } from "./types";
+import { FALLBACK_PUBLIC_ROLES } from "./public-roles";
+import type { PublicRole } from "./public-roles";
 
-export type PublicRole = {
-  code: string;
-  name: string;
-  description: string | null;
-  appRole: Role;
-  homePath: string;
-};
+export { FALLBACK_PUBLIC_ROLES };
+export type { PublicRole };
 
 export type RegistrationPayload = {
   fullName: string;
@@ -24,31 +21,48 @@ export type RegistrationPayload = {
 };
 
 export async function listPublicRoles(): Promise<PublicRole[]> {
-  const roles = await withDbRetry(() => prisma.lokerRole.findMany({
-    where: { active: true, isPublic: true },
-    orderBy: { sortOrder: "asc" },
-    select: { code: true, name: true, description: true, appRole: true, homePath: true },
-  }));
-  return roles.map((r) => ({
-    code: r.code,
-    name: r.name,
-    description: r.description,
-    appRole: r.appRole as Role,
-    homePath: r.homePath,
-  }));
+  try {
+    const roles = await withDbRetry(() => prisma.lokerRole.findMany({
+      where: { active: true, isPublic: true },
+      orderBy: { sortOrder: "asc" },
+      select: { code: true, name: true, description: true, appRole: true, homePath: true },
+    }));
+    if (!roles.length) return FALLBACK_PUBLIC_ROLES;
+    return roles.map((r) => ({
+      code: r.code,
+      name: r.name,
+      description: r.description,
+      appRole: r.appRole as Role,
+      homePath: r.homePath,
+    }));
+  } catch (error) {
+    console.error("[LokerAccounts] Gagal memuat role dari DB, memakai katalog bawaan:", error);
+    return FALLBACK_PUBLIC_ROLES;
+  }
 }
 
 export async function getRoleLabel(roleCode?: string): Promise<string | undefined> {
   if (!roleCode) return undefined;
-  const role = await withDbRetry(() => prisma.lokerRole.findUnique({ where: { code: roleCode }, select: { name: true } }));
-  return role?.name;
+  try {
+    const role = await withDbRetry(() => prisma.lokerRole.findUnique({ where: { code: roleCode }, select: { name: true } }));
+    return role?.name ?? FALLBACK_PUBLIC_ROLES.find((r) => r.code === roleCode)?.name;
+  } catch {
+    return FALLBACK_PUBLIC_ROLES.find((r) => r.code === roleCode)?.name;
+  }
 }
 
 export async function getPublicRole(roleCode: string): Promise<PublicRole> {
-  const role = await withDbRetry(() => prisma.lokerRole.findFirst({
-    where: { code: roleCode, active: true, isPublic: true },
-    select: { code: true, name: true, description: true, appRole: true, homePath: true },
-  }));
+  let role: { code: string; name: string; description: string | null; appRole: string; homePath: string } | null = null;
+  try {
+    role = await withDbRetry(() => prisma.lokerRole.findFirst({
+      where: { code: roleCode, active: true, isPublic: true },
+      select: { code: true, name: true, description: true, appRole: true, homePath: true },
+    }));
+  } catch {
+    const fallback = FALLBACK_PUBLIC_ROLES.find((r) => r.code === roleCode);
+    if (fallback) return fallback;
+    throw new AuthError("Role pendaftaran tidak valid.", 422);
+  }
   if (!role) throw new AuthError("Role pendaftaran tidak valid.", 422);
   return {
     code: role.code,

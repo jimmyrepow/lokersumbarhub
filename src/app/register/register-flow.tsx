@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Send, ShieldCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { useToast } from "@/components/ui/toast";
-import type { PublicRole } from "@/lib/loker-accounts";
+import { FALLBACK_PUBLIC_ROLES } from "@/lib/public-roles";
+import type { PublicRole } from "@/lib/public-roles";
 
 type RoleOption = {
   code: string;
@@ -25,11 +26,13 @@ export default function RegisterFlow({ initialRoles }: { initialRoles: PublicRol
   const router = useRouter();
   const params = useSearchParams();
   const { toast } = useToast();
-  const [roles, setRoles] = useState<RoleOption[]>(initialRoles);
-  const [rolesState, setRolesState] = useState<"loading" | "ready" | "error">(
-    initialRoles.length ? "ready" : "error",
+  const [roles, setRoles] = useState<RoleOption[]>(
+    initialRoles.length ? initialRoles : FALLBACK_PUBLIC_ROLES,
   );
-  const preferredRole = params.get("type") === "employer" ? "employer" : initialRoles[0]?.code || "job_seeker";
+  const [refreshingRoles, setRefreshingRoles] = useState(false);
+  const preferredRole = params.get("type") === "employer"
+    ? "employer"
+    : (initialRoles.length ? initialRoles : FALLBACK_PUBLIC_ROLES)[0].code;
   const [form, setForm] = useState({ fullName: "", phone: "", telegramId: "", roleCode: preferredRole, agree: false });
   const [otp, setOtp] = useState<OtpState | null>(null);
   const [code, setCode] = useState("");
@@ -38,27 +41,28 @@ export default function RegisterFlow({ initialRoles }: { initialRoles: PublicRol
   const [cooldown, setCooldown] = useState(0);
 
   async function loadRoles() {
-    setRolesState("loading");
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const res = await fetch("/api/auth/roles", { cache: "no-store" });
-        const json = await res.json();
-        if (!res.ok || !json?.ok || !Array.isArray(json.data?.roles) || json.data.roles.length === 0) {
-          throw new Error(json?.error || "Gagal memuat daftar peran.");
-        }
-        setRoles(json.data.roles);
-        setForm((prev) => ({
-          ...prev,
-          roleCode: json.data.roles.some((r: RoleOption) => r.code === prev.roleCode) ? prev.roleCode : json.data.roles[0].code,
-        }));
-        setRolesState("ready");
-        return;
-      } catch {
-        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
-      }
+    setRefreshingRoles(true);
+    try {
+      const res = await fetch("/api/auth/roles", { cache: "no-store" });
+      const json = await res.json();
+      const nextRoles: RoleOption[] = res.ok && json?.ok && Array.isArray(json.data?.roles) && json.data.roles.length
+        ? json.data.roles
+        : FALLBACK_PUBLIC_ROLES;
+      setRoles(nextRoles);
+      setForm((prev) => ({
+        ...prev,
+        roleCode: nextRoles.some((r) => r.code === prev.roleCode) ? prev.roleCode : nextRoles[0].code,
+      }));
+    } catch {
+      setRoles((prev) => (prev.length ? prev : FALLBACK_PUBLIC_ROLES));
+    } finally {
+      setRefreshingRoles(false);
     }
-    setRolesState("error");
   }
+
+  useEffect(() => {
+    void loadRoles();
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -237,24 +241,19 @@ export default function RegisterFlow({ initialRoles }: { initialRoles: PublicRol
           <label className="label-base">Daftar Sebagai <span className="text-danger">*</span></label>
           <select
             required
-            disabled={rolesState !== "ready"}
             value={form.roleCode}
             onChange={(e) => setForm({ ...form, roleCode: e.target.value })}
-            className="input-base disabled:opacity-60"
+            className="input-base"
           >
-            {rolesState === "loading" && <option value="">Memuat peran dari database...</option>}
             {roles.map((role) => (
               <option key={role.code} value={role.code}>{role.name}</option>
             ))}
           </select>
-          {rolesState === "error" && (
-            <div className="mt-2 flex items-center justify-between gap-2 text-xs text-danger">
-              <span>Gagal memuat daftar peran dari database.</span>
-              <button type="button" onClick={() => void loadRoles()} className="font-semibold underline">Coba lagi</button>
-            </div>
-          )}
           {roles.find((r) => r.code === form.roleCode)?.description && (
             <p className="mt-1 text-xs text-ink-muted">{roles.find((r) => r.code === form.roleCode)?.description}</p>
+          )}
+          {refreshingRoles && (
+            <p className="mt-1 text-xs text-ink-muted">Menyelaraskan peran dari database...</p>
           )}
         </div>
         <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-secondary">
@@ -267,7 +266,7 @@ export default function RegisterFlow({ initialRoles }: { initialRoles: PublicRol
           />
           <span>Saya menyetujui Syarat dan Ketentuan serta Kebijakan Privasi SUMBARHUB dan menyatakan data yang diisi benar.</span>
         </label>
-        <button type="submit" disabled={busy || rolesState !== "ready"} className="btn-primary w-full">
+        <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
           {busy ? "Mengirim OTP..." : "Kirim Kode OTP ke Telegram"}
         </button>
