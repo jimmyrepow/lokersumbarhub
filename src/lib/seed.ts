@@ -1,6 +1,6 @@
 import { ARTICLE_CATEGORIES, CATEGORIES, LOCATIONS } from "./constants";
 import type { Article, Company, Database, Job, JobSeekerProfile, User, WebsiteSettings } from "./types";
-import { ADMIN_PASSWORD, ADMIN_USER_ID, ADMIN_USERNAME, ensureSingleAdminUser } from "./admin-credentials";
+import { ADMIN_USER_ID, ADMIN_USERNAME, ensureSingleAdminUser, resolveBootstrapAdminPassword } from "./admin-credentials";
 import { hashPassword } from "./auth-crypto";
 import { defaultWebManifest } from "./manifest";
 import { slugify } from "./utils";
@@ -15,7 +15,7 @@ export function createSeedDatabase(): Database {
     {
       id: ADMIN_USER_ID,
       email: ADMIN_USERNAME,
-      passwordHash: hashPassword(ADMIN_PASSWORD),
+      passwordHash: hashPassword(resolveBootstrapAdminPassword()),
       role: "admin",
       status: "active",
       emailVerified: true,

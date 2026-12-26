@@ -1,6 +1,23 @@
 import { z } from "zod";
 import { EDUCATION_LEVELS, EMPLOYMENT_TYPES, WORK_ARRANGEMENTS } from "./constants";
 
+export const registerTelegramSchema = z.object({
+  fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(100, "Nama lengkap maksimal 100 karakter"),
+  phone: z.string().trim().min(9, "Nomor HP / Telepon tidak valid").max(30, "Nomor HP / Telepon terlalu panjang"),
+  telegramId: z.string().trim().min(3, "ID Telegram wajib diisi").max(64, "ID Telegram terlalu panjang"),
+  roleCode: z.string().trim().min(2, "Role wajib dipilih").max(40),
+  agree: z.literal(true, { errorMap: () => ({ message: "Anda harus menyetujui Syarat dan Ketentuan" }) }),
+});
+
+export const otpVerifySchema = z.object({
+  otpId: z.string().trim().min(8, "Sesi OTP tidak valid"),
+  code: z.string().trim().regex(/^\d{6}$/, "Kode OTP harus 6 angka"),
+});
+
+export const telegramLoginRequestSchema = z.object({
+  telegramId: z.string().trim().min(3, "ID Telegram wajib diisi").max(64, "ID Telegram terlalu panjang"),
+});
+
 export const registerSeekerSchema = z
   .object({
     fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(100),

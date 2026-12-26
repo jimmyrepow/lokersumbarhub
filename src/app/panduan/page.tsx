@@ -208,10 +208,13 @@ export default function GuidePage() {
             </Link>
           </div>
           <div className="rounded-xl border border-brand-light bg-brand-pale p-5">
-            <h2 className="font-heading text-base font-bold text-brand-navy">Status pendaftaran</h2>
+            <h2 className="font-heading text-base font-bold text-brand-navy">Pendaftaran akun</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              Pendaftaran akun pencari kerja dan perusahaan sedang ditutup. Informasi panduan ini akan tetap relevan untuk fitur publik seperti pencarian lowongan, CV Builder, direktori, dan konsultasi TugasKawan.
+              Pendaftaran dibuka untuk Pencari Kerja, Perusahaan, PIC, dan Leader (Team Maintenance) dengan verifikasi kode OTP yang dikirim melalui bot Telegram.
             </p>
+            <Link href="/register" className="btn-primary mt-4 min-h-11 w-full">
+              Daftar Sekarang <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </aside>
       </div>

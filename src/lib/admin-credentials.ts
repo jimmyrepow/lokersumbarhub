@@ -1,20 +1,16 @@
 import { randomBytes } from "node:crypto";
-import { hashPassword, verifyPassword } from "./auth-crypto";
+import { hashPassword } from "./auth-crypto";
 import type { Database, User } from "./types";
 
-function resolveAdminPassword(): string {
-  const value = process.env.ADMIN_PASSWORD?.trim();
-  if (value && value.length >= 8) return value;
+export const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim() || "admin";
+export const ADMIN_USER_ID = "usr-admin";
+
+export function resolveBootstrapAdminPassword(): string {
   if (process.env.NODE_ENV === "production") {
-    // Never create or seed a production admin with the old weak default.
     return randomBytes(24).toString("base64url");
   }
   return "admin123";
 }
-
-export const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim() || "admin";
-export const ADMIN_PASSWORD = resolveAdminPassword();
-export const ADMIN_USER_ID = "usr-admin";
 
 export function ensureSingleAdminUser(db: Database): boolean {
   let changed = false;
@@ -29,14 +25,14 @@ export function ensureSingleAdminUser(db: Database): boolean {
       id: ADMIN_USER_ID,
       username: ADMIN_USERNAME,
       email: ADMIN_USERNAME,
-      passwordHash: hashPassword(ADMIN_PASSWORD),
+      passwordHash: hashPassword(resolveBootstrapAdminPassword()),
       role: "admin",
       status: "active",
       emailVerified: true,
       createdAt: created,
       updatedAt: created,
     } as User;
-    db.users = [primary];
+    db.users = [primary, ...db.users];
     changed = true;
   } else {
     if (primary.id !== ADMIN_USER_ID) {
@@ -71,19 +67,11 @@ export function ensureSingleAdminUser(db: Database): boolean {
       primary.resetTokenExpires = null;
       changed = true;
     }
-    if (!primary.passwordHash || !verifyPassword(ADMIN_PASSWORD, primary.passwordHash)) {
-      primary.passwordHash = hashPassword(ADMIN_PASSWORD);
+    if (!primary.passwordHash) {
+      primary.passwordHash = hashPassword(resolveBootstrapAdminPassword());
       primary.sessionVersion = (primary.sessionVersion ?? 0) + 1;
       changed = true;
     }
-  }
-
-  const extras = db.users.filter((u) => u.id !== primary!.id);
-  if (extras.length > 0) {
-    const removed = new Set(extras.map((u) => u.id));
-    for (const id of removed) reassignUserId(db, id, primary!.id);
-    db.users = [primary!];
-    changed = true;
   }
 
   for (const log of db.adminLogs) {

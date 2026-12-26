@@ -104,14 +104,32 @@ async function loadRemote(): Promise<Database> {
 
 export function preloadDb(): Promise<Database> {
   if (!isRemoteDb()) return Promise.resolve(getDb());
-  if (cache) return Promise.resolve(cache);
+  const checkAndReload = async (): Promise<Database> => {
+    try {
+      const row = await prisma.lokerStore.findUnique({
+        where: { id: "default" },
+        select: { version: true },
+      });
+      if (cache && row && row.version === remoteVersion) return cache;
+    } catch (error) {
+      console.error("[DB] Gagal memeriksa versi data remote:", error);
+    }
+    return loadRemote();
+  };
   if (!preloadPromise) {
-    preloadPromise = loadRemote().catch((error) => {
-      preloadPromise = null;
-      throw error;
-    });
+    preloadPromise = checkAndReload()
+      .catch((error) => {
+        throw error;
+      })
+      .finally(() => {
+        preloadPromise = null;
+      });
   }
   return preloadPromise;
+}
+
+export async function getFreshDb(): Promise<Database> {
+  return preloadDb();
 }
 
 function load(): Database {

@@ -1,4 +1,4 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,23 +7,9 @@ import { PrismaClient } from "@prisma/client";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV_FILE = path.join(ROOT, ".env");
 const LOCAL_DB_FILE = path.join(ROOT, "data", "db.json");
-let USERNAME = "admin";
-let PASSWORD = "admin123";
 const ADMIN_USER_ID = "usr-admin";
 
-function resolveCredentials() {
-  USERNAME = (process.env.ADMIN_USERNAME || "admin").trim() || "admin";
-  const envPassword = (process.env.ADMIN_PASSWORD || "").trim();
-  if (envPassword.length >= 8) {
-    PASSWORD = envPassword;
-    return;
-  }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("ADMIN_PASSWORD wajib diisi minimal 8 karakter di produksi.");
-  }
-  console.warn("Peringatan: ADMIN_PASSWORD belum diatur, memakai fallback admin123 untuk pengembangan.");
-  PASSWORD = "admin123";
-}
+let USERNAME = "admin";
 
 function loadEnv() {
   try {
@@ -41,6 +27,19 @@ function loadEnv() {
   }
 }
 
+function readPasswordArg() {
+  const args = process.argv.slice(2);
+  const flagIdx = args.findIndex((a) => a === "--password" || a === "--set-password");
+  const value = flagIdx === -1
+    ? (args.find((a) => !a.startsWith("--")) || "").trim()
+    : (args[flagIdx + 1] || "").trim();
+  if (!value) return null;
+  if (value.length < 8) {
+    throw new Error("Kata sandi baru minimal 8 karakter. Contoh: npm run admin:password -- kata-sandi-kuat");
+  }
+  return value;
+}
+
 function derive(password, salt) {
   return scryptSync(password, salt, 64);
 }
@@ -50,25 +49,9 @@ function hashLokerPassword(password) {
   return `${salt}:${derive(password, salt).toString("hex")}`;
 }
 
-function verifyLokerPassword(password, stored) {
-  const parts = String(stored || "").split(":");
-  if (parts.length !== 2) return false;
-  const expected = Buffer.from(parts[1], "hex");
-  const actual = derive(password, parts[0]);
-  return expected.length === actual.length && timingSafeEqual(actual, expected);
-}
-
 function hashTugaskawanPassword(password) {
   const salt = randomBytes(16).toString("hex");
   return `scrypt$${salt}$${derive(password, salt).toString("hex")}`;
-}
-
-function verifyTugaskawanPassword(password, stored) {
-  const parts = String(stored || "").split("$");
-  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
-  const expected = Buffer.from(parts[2], "hex");
-  const actual = derive(password, parts[1]);
-  return expected.length === actual.length && timingSafeEqual(actual, expected);
 }
 
 function reassignUserId(db, from, to) {
@@ -97,8 +80,7 @@ function defaultWebManifest() {
     categories: ["business", "jobs", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
     ],
     shortcuts: [
@@ -119,7 +101,7 @@ function ensureWebManifest(db) {
   return false;
 }
 
-function ensureSingleAdminUser(db) {
+function ensureSingleAdminUser(db, newPassword) {
   let changed = false;
   const users = Array.isArray(db.users) ? db.users : [];
   let primary = users.find((u) => u.id === ADMIN_USER_ID)
@@ -127,19 +109,20 @@ function ensureSingleAdminUser(db) {
     || users.find((u) => u.role === "admin");
 
   if (!primary) {
+    const password = newPassword || (process.env.NODE_ENV === "production" ? randomBytes(24).toString("base64url") : "admin123");
     const created = new Date().toISOString();
     primary = {
       id: ADMIN_USER_ID,
       username: USERNAME,
       email: USERNAME,
-      passwordHash: hashLokerPassword(PASSWORD),
+      passwordHash: hashLokerPassword(password),
       role: "admin",
       status: "active",
       emailVerified: true,
       createdAt: created,
       updatedAt: created,
     };
-    db.users = [primary];
+    db.users = [primary, ...users];
     changed = true;
   } else {
     if (primary.id !== ADMIN_USER_ID) {
@@ -159,63 +142,73 @@ function ensureSingleAdminUser(db) {
       primary.resetTokenExpires = null;
       changed = true;
     }
-    if (!verifyLokerPassword(PASSWORD, primary.passwordHash)) {
-      primary.passwordHash = hashLokerPassword(PASSWORD);
+    if (newPassword || !primary.passwordHash) {
+      const password = newPassword || (process.env.NODE_ENV === "production" ? randomBytes(24).toString("base64url") : "admin123");
+      primary.passwordHash = hashLokerPassword(password);
+      primary.sessionVersion = (primary.sessionVersion ?? 0) + 1;
       changed = true;
     }
   }
+  return { changed, admin: primary };
+}
 
-  const extras = db.users.filter((u) => u.id !== primary.id);
-  if (extras.length > 0) {
-    for (const user of extras) reassignUserId(db, user.id, primary.id);
-    db.users = [primary];
-    changed = true;
+async function ensureLokerAccount(prisma, adminHash, newPassword) {
+  const existing = await prisma.lokerAccount.findFirst({
+    where: { OR: [{ roleCode: "admin" }, { telegramId: "0" }] },
+    orderBy: { createdAt: "asc" },
+  });
+  const nextHash = newPassword ? hashLokerPassword(newPassword) : (adminHash || existing?.passwordHash || null);
+  const data = {
+    fullName: "Administrator SUMBARHUB",
+    phone: "0",
+    telegramId: "0",
+    roleCode: "admin",
+    status: "ACTIVE",
+    telegramVerified: true,
+    ...(nextHash ? { passwordHash: nextHash } : {}),
+  };
+  if (existing) {
+    await prisma.lokerAccount.update({ where: { id: existing.id }, data });
+    return { hash: data.passwordHash || existing.passwordHash };
   }
-
-  for (const log of db.adminLogs || []) {
-    if (log.adminEmail !== USERNAME) { log.adminEmail = USERNAME; changed = true; }
-  }
-  for (const notification of db.notifications || []) {
-    if (notification.id === "ntf-demo-1" && notification.title !== "Selamat datang, Admin") {
-      notification.title = "Selamat datang, Admin";
-      notification.message = "Akun admin aktif. Kelola lowongan, verifikasi perusahaan, dan konten di panel admin.";
-      changed = true;
-    }
-  }
-  return changed;
+  await prisma.lokerAccount.create({ data: { ...data, passwordHash: data.passwordHash || hashLokerPassword(newPassword || (process.env.NODE_ENV === "production" ? randomBytes(24).toString("base64url") : "admin123")) } });
+  return { hash: data.passwordHash };
 }
 
 async function main() {
   loadEnv();
-  resolveCredentials();
+  USERNAME = (process.env.ADMIN_USERNAME || "admin").trim() || "admin";
+  const newPassword = readPasswordArg();
   const prisma = new PrismaClient();
   try {
     const admins = await prisma.admin.findMany({ orderBy: { createdAt: "asc" } });
     const primary = admins.find((a) => a.username === USERNAME) || admins[0];
+    let tugaskawanHash = primary?.passwordHash;
     if (!primary) {
-      await prisma.admin.create({ data: { username: USERNAME, passwordHash: hashTugaskawanPassword(PASSWORD) } });
+      const password = newPassword || (process.env.NODE_ENV === "production" ? randomBytes(24).toString("base64url") : "admin123");
+      tugaskawanHash = hashTugaskawanPassword(password);
+      await prisma.admin.create({ data: { username: USERNAME, passwordHash: tugaskawanHash } });
       console.log("TugasKawan: admin dibuat.");
     } else {
-      const valid = verifyTugaskawanPassword(PASSWORD, primary.passwordHash);
-      if (primary.username !== USERNAME || !valid) {
+      if (newPassword || primary.username !== USERNAME || !primary.passwordHash) {
+        tugaskawanHash = newPassword ? hashTugaskawanPassword(newPassword) : hashTugaskawanPassword(process.env.NODE_ENV === "production" ? randomBytes(24).toString("base64url") : "admin123");
         await prisma.admin.update({
           where: { id: primary.id },
-          data: { username: USERNAME, passwordHash: valid ? primary.passwordHash : hashTugaskawanPassword(PASSWORD) },
+          data: { username: USERNAME, passwordHash: tugaskawanHash },
         });
       }
       console.log("TugasKawan: admin siap dipakai.");
     }
     const extras = admins.filter((a) => a.id !== primary?.id).map((a) => a.id);
-    if (extras.length > 0) {
-      await prisma.admin.deleteMany({ where: { id: { in: extras } } });
-      console.log(`TugasKawan: ${extras.length} admin lain dihapus.`);
-    }
+    if (extras.length > 0) await prisma.admin.deleteMany({ where: { id: { in: extras } } });
 
+    let lokerHash = null;
     const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
     if (row && row.data && typeof row.data === "object" && Array.isArray(row.data.users)) {
       const data = structuredClone(row.data);
-      const changed = ensureSingleAdminUser(data) || ensureWebManifest(data);
-      if (changed) {
+      const { changed, admin } = ensureSingleAdminUser(data, newPassword);
+      lokerHash = admin.passwordHash;
+      if (changed || ensureWebManifest(data)) {
         await prisma.lokerStore.update({
           where: { id: "default" },
           data: { data, version: row.version + 1 },
@@ -230,7 +223,9 @@ async function main() {
 
     if (existsSync(LOCAL_DB_FILE)) {
       const db = JSON.parse(readFileSync(LOCAL_DB_FILE, "utf8"));
-      if (ensureSingleAdminUser(db) || ensureWebManifest(db)) {
+      const { changed, admin } = ensureSingleAdminUser(db, newPassword);
+      if (!lokerHash) lokerHash = admin.passwordHash;
+      if (changed || ensureWebManifest(db)) {
         const tmp = `${LOCAL_DB_FILE}.${process.pid}.tmp`;
         writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
         renameSync(tmp, LOCAL_DB_FILE);
@@ -240,7 +235,11 @@ async function main() {
       }
     }
 
-    console.log(`Selesai. Kredensial admin tunggal: ${USERNAME} (kata sandi dari ADMIN_PASSWORD di .env).`);
+    await ensureLokerAccount(prisma, lokerHash, newPassword);
+    console.log("Tabel LokerRole / LokerAccount: admin dan role tersinkron di database.");
+    console.log(newPassword
+      ? `Selesai. Kata sandi admin ${USERNAME} diperbarui di tabel database.`
+      : `Selesai. Kredensial admin ${USERNAME} dibaca/disimpan di tabel database (bukan .env).`);
   } finally {
     await prisma.$disconnect();
   }

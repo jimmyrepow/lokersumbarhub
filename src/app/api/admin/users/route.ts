@@ -2,6 +2,7 @@ import { fail, handleError, ok, readJson } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { getDb, mutateDb } from "@/lib/db";
 import { logAdminAction, makeUniqueSlug } from "@/lib/queries";
+import { prisma } from "@/lib/prisma";
 import type { Company } from "@/lib/types";
 import { z } from "zod";
 
@@ -9,12 +10,22 @@ const schema = z.object({
   userId: z.string().min(1),
   status: z.enum(["active", "suspended"]).optional(),
   role: z.enum(["job_seeker", "employer", "admin"]).optional(),
+  roleCode: z.string().trim().min(2).max(40).optional(),
 });
 
 export async function PATCH(request: Request) {
   try {
     const admin = await requireUser(["admin"]);
-    const { userId, status, role } = schema.parse(await readJson(request));
+    const { userId, status, role, roleCode } = schema.parse(await readJson(request));
+    let resolvedAppRole = role;
+    if (roleCode) {
+      const catalog = await prisma.lokerRole.findUnique({ where: { code: roleCode } });
+      if (!catalog || !catalog.active) return fail("Role tidak ditemukan.", 400);
+      if (catalog.code === "admin" && userId !== admin.id) {
+        return fail("Admin baru tidak dapat dibuat dari panel pengguna.", 400);
+      }
+      resolvedAppRole = catalog.appRole as "job_seeker" | "employer" | "admin";
+    }
     if (userId === admin.id && (status === "suspended" || (role && role !== "admin"))) {
       return fail("Anda tidak dapat menangguhkan atau menurunkan peran akun Anda sendiri.", 400);
     }
@@ -25,7 +36,8 @@ export async function PATCH(request: Request) {
       const user = draft.users.find((u) => u.id === userId);
       if (!user) return;
       if (status) user.status = status;
-      if (role) user.role = role;
+      if (resolvedAppRole) user.role = resolvedAppRole;
+      if (roleCode) user.roleCode = roleCode;
       const now = new Date().toISOString();
       user.updatedAt = now;
       // When promoting a user to employer, give them a company profile if they do not have one yet.
@@ -51,7 +63,16 @@ export async function PATCH(request: Request) {
         draft.companies.push(company);
       }
     });
-    await logAdminAction(admin, "update_user", "user", userId, `status=${status ?? target.status}, role=${role ?? target.role}`);
+    if (status || roleCode) {
+      await prisma.lokerAccount.updateMany({
+        where: { id: userId },
+        data: {
+          ...(status ? { status: status === "active" ? "ACTIVE" : "SUSPENDED" } : {}),
+          ...(roleCode ? { roleCode, sessionVersion: { increment: 1 } } : {}),
+        },
+      });
+    }
+    await logAdminAction(admin, "update_user", "user", userId, `status=${status ?? target.status}, role=${roleCode ?? resolvedAppRole ?? target.role}`);
     return ok({ message: "Data pengguna diperbarui." });
   } catch (error) {
     return handleError(error);

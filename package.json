@@ -17,6 +17,7 @@
     "db:studio": "prisma studio",
     "admin:create": "node scripts/create-admin.mjs",
     "admin:ensure": "node scripts/create-admin.mjs",
+    "admin:password": "node scripts/create-admin.mjs",
     "bot:chatid": "node scripts/telegram-chatid.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "bot:telegram": "node bot-telegram/index.js"

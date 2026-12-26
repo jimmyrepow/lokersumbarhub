@@ -1,8 +1,16 @@
 import { prisma } from "@/lib/prisma";
-import { ADMIN_PASSWORD, ADMIN_USERNAME } from "@/lib/admin-credentials";
 import { hashPassword } from "./password";
 
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim() || "admin";
+
 let bootstrapPromise: Promise<void> | null = null;
+
+function fallbackPassword(): string {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Admin TugasKawan belum ada. Jalankan `npm run admin:password -- <kata-sandi-baru>` terlebih dahulu.");
+  }
+  return "admin123";
+}
 
 async function run(): Promise<void> {
   const admins = await prisma.admin.findMany({
@@ -15,7 +23,7 @@ async function run(): Promise<void> {
 
   if (!primary) {
     const created = await prisma.admin.create({
-      data: { username: ADMIN_USERNAME, passwordHash: await hashPassword(ADMIN_PASSWORD) },
+      data: { username: ADMIN_USERNAME, passwordHash: await hashPassword(fallbackPassword()) },
       select: { id: true },
     });
     primaryId = created.id;

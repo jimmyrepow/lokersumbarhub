@@ -41,6 +41,13 @@ export interface User {
   email: string;
   passwordHash: string;
   role: Role;
+  roleCode?: string;
+  fullName?: string;
+  phone?: string;
+  telegramId?: string;
+  telegramChatId?: string;
+  telegramUsername?: string;
+  telegramVerified?: boolean;
   status: UserStatus;
   emailVerified: boolean;
   verificationToken?: string | null;

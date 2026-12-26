@@ -4,7 +4,7 @@ import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 
-export function SettingsForm({ email, role }: { email: string; role: string }) {
+export function SettingsForm({ email, role, roleLabel, phone, telegramId, hasPassword = true }: { email: string; role: string; roleLabel?: string; phone?: string; telegramId?: string; hasPassword?: boolean }) {
   const { toast } = useToast();
   const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
   const [busy, setBusy] = useState(false);
@@ -36,16 +36,28 @@ export function SettingsForm({ email, role }: { email: string; role: string }) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label-base">Email</label>
-            <input value={email} disabled className="input-base" />
+            <input value={email || "-"} disabled className="input-base" />
           </div>
           <div>
             <label className="label-base">Jenis Akun</label>
-            <input value={role === "job_seeker" ? "Pencari Kerja" : role === "employer" ? "Perusahaan" : "Administrator"} disabled className="input-base" />
+            <input value={roleLabel || (role === "job_seeker" ? "Pencari Kerja" : role === "employer" ? "Perusahaan" : "Administrator")} disabled className="input-base" />
           </div>
+          {phone && (
+            <div>
+              <label className="label-base">No HP / Telepon</label>
+              <input value={phone} disabled className="input-base" />
+            </div>
+          )}
+          {telegramId && (
+            <div>
+              <label className="label-base">ID Telegram</label>
+              <input value={telegramId} disabled className="input-base" />
+            </div>
+          )}
         </div>
       </div>
 
-      <form onSubmit={submit} className="card-base p-6">
+      {hasPassword && <form onSubmit={submit} className="card-base p-6">
         <div className="flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-brand-primary" />
           <h2 className="font-heading text-base font-bold text-brand-navy">Ubah Kata Sandi</h2>
@@ -67,7 +79,7 @@ export function SettingsForm({ email, role }: { email: string; role: string }) {
         <div className="mt-5 flex justify-end">
           <button type="submit" disabled={busy} className="btn-primary px-7">{busy ? "Menyimpan…" : "Perbarui Kata Sandi"}</button>
         </div>
-      </form>
+      </form>}
     </div>
   );
 }

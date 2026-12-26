@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { generateToken, signPayload, verifySignedPayload } from "./auth-crypto";
-import { getDb, mutateDb } from "./db";
+import { getFreshDb, mutateDb } from "./db";
 import type { Role, User } from "./types";
 import { getSiteUrl } from "./seo";
 
@@ -79,7 +79,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const store = await cookies();
   const payload = parseSessionToken(store.get(COOKIE_NAME)?.value);
   if (!payload) return null;
-  const db = getDb();
+  const db = await getFreshDb();
   const user = db.users.find((u) => u.id === payload.userId);
   if (!user || user.status !== "active" || user.role !== payload.role) return null;
   if (payload.ver !== (user.sessionVersion ?? 0)) return null;

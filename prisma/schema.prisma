@@ -194,3 +194,70 @@ model LokerStore {
   version   Int      @default(0)
   updatedAt DateTime @updatedAt
 }
+
+enum LokerAccountStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum LokerOtpPurpose {
+  REGISTER
+  LOGIN
+}
+
+model LokerRole {
+  code        String        @id
+  name        String
+  description String?
+  appRole     String        @default("job_seeker")
+  homePath    String        @default("/dashboard")
+  isPublic    Boolean       @default(true)
+  active      Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  accounts    LokerAccount[]
+
+  @@index([active, sortOrder])
+}
+
+model LokerAccount {
+  id               String            @id @default(cuid())
+  fullName         String
+  phone            String            @unique
+  telegramId       String            @unique
+  telegramChatId   String?
+  telegramUsername String?
+  email            String?           @unique
+  passwordHash     String?
+  roleCode         String            @default("job_seeker")
+  role             LokerRole         @relation(fields: [roleCode], references: [code])
+  status           LokerAccountStatus @default(ACTIVE)
+  telegramVerified Boolean           @default(true)
+  sessionVersion   Int               @default(0)
+  lastLoginAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([roleCode])
+  @@index([status])
+}
+
+model LokerOtp {
+  id             String         @id @default(cuid())
+  telegramId     String
+  telegramChatId String
+  purpose        LokerOtpPurpose
+  codeHash       String
+  payload        Json?
+  expiresAt      DateTime
+  attempts       Int            @default(0)
+  maxAttempts    Int            @default(5)
+  consumedAt     DateTime?
+  ip             String?
+  createdAt      DateTime       @default(now())
+
+  @@index([telegramId, purpose, createdAt])
+  @@index([expiresAt])
+}
