@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
       { source: "/logo.svg", destination: "/logo.webp", permanent: true },
       { source: "/logo.png", destination: "/logo.webp", permanent: true },
       { source: "/images/brand/emblem.webp", destination: "/logo.webp", permanent: true },
+      { source: "/emblem.webp", destination: "/logo.webp", permanent: true },
       { source: "/og-image.svg", destination: "/og-image.webp", permanent: true },
       { source: "/lupa-password", destination: "/login", permanent: false },
       { source: "/reset-password", destination: "/login", permanent: false },
