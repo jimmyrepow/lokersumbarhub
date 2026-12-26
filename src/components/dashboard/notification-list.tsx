@@ -51,7 +51,16 @@ export function NotificationList({ initialNotifications }: { initialNotification
         )}
       </div>
       {items.length === 0 ? (
-        <div className="p-6"><EmptyState title="Belum ada notifikasi" description="Notifikasi tentang lamaran, lowongan baru, dan status akun akan muncul di sini." /></div>
+        <div className="p-6">
+          <EmptyState
+            title="Belum ada notifikasi"
+            description="Notifikasi tentang lamaran, lowongan baru, dan status akun akan muncul di sini."
+            illustration={{
+              src: "/images/sumbarhub/muted-bell-notification-illustration.webp",
+              alt: "Lonceng notifikasi belum menerima pemberitahuan",
+            }}
+          />
+        </div>
       ) : (
         <div className="divide-y divide-line">
           {items.map((n) => (

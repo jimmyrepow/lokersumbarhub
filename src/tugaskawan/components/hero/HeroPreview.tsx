@@ -8,8 +8,8 @@ export function HeroPreview() {
         <Image
           src={brandImages.hero}
           alt="Ilustrasi ruang kerja digital TugasKawan"
-          width={1120}
-          height={630}
+          width={900}
+          height={600}
           priority
           sizes="(max-width: 1024px) 100vw, 560px"
           className="h-auto w-full"

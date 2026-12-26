@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Bookmark, ExternalLink, Flag, Send, Share2, Upload } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
@@ -23,6 +24,7 @@ export function JobDetailActions({ job, saved: initiallySaved, applicationsCount
   const { toast } = useToast();
   const [saved, setSaved] = useState(initiallySaved);
   const [applyOpen, setApplyOpen] = useState(false);
+  const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
@@ -64,7 +66,7 @@ export function JobDetailActions({ job, saved: initiallySaved, applicationsCount
       const json = await res.json();
       if (!json.ok) throw new Error(json.error);
       setApplyOpen(false);
-      toast("Lamaran berhasil dikirim. Pantau statusnya di Dashboard.");
+      setApplicationSubmitted(true);
       router.refresh();
     } catch (err) {
       toast(err instanceof Error ? err.message : "Gagal mengirim lamaran.", "error");
@@ -173,6 +175,39 @@ export function JobDetailActions({ job, saved: initiallySaved, applicationsCount
             <button type="submit" disabled={busy} className="btn-primary">{busy ? "Mengirim…" : "Kirim Lamaran"}</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={applicationSubmitted}
+        onClose={() => setApplicationSubmitted(false)}
+        title="Lamaran berhasil dikirim"
+        description="Lamaran Anda sudah tercatat di LokerSumbarHub."
+      >
+        <div className="text-center">
+          <Image
+            src="/images/sumbarhub/cheerful-success-celebration-with-cat-and-laptop.webp"
+            alt="Pengguna merayakan keberhasilan mengirim lamaran"
+            width={280}
+            height={187}
+            sizes="280px"
+            className="mx-auto h-auto w-56 object-contain"
+          />
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Pantau perubahan status dan tindak lanjut perusahaan dari dashboard lamaran Anda.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Link
+              href="/dashboard/lamaran"
+              onClick={() => setApplicationSubmitted(false)}
+              className="btn-primary"
+            >
+              Lihat Lamaran
+            </Link>
+            <button type="button" onClick={() => setApplicationSubmitted(false)} className="btn-outline">
+              Selesai
+            </button>
+          </div>
+        </div>
       </Modal>
 
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Lapor Lowongan Mencurigakan" description="Laporan Anda membantu menjaga LokerSumbarHub tetap aman.">

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Bookmark, CheckCircle2, FileText, Send, TrendingUp, XCircle } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { JobCard } from "@/components/jobs/job-card";
@@ -47,9 +48,19 @@ export default async function JobSeekerOverview() {
             <h2 className="mt-1 font-heading text-2xl font-bold">{profile?.fullName || user.email.split("@")[0]}</h2>
             <p className="mt-2 text-sm text-brand-light/85">Lengkapi profil dan CV agar peluangmu semakin besar ditemukan perusahaan.</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-4 text-center backdrop-blur-sm">
-            <p className="font-sans text-2xl font-semibold">{completion}%</p>
-            <p className="text-xs text-brand-light">Kelengkapan Profil</p>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/images/sumbarhub/job-tracking-progress-illustration.webp"
+              alt=""
+              width={160}
+              height={107}
+              sizes="160px"
+              className="hidden h-auto w-28 object-contain sm:block"
+            />
+            <div className="rounded-xl bg-white/10 p-4 text-center backdrop-blur-sm">
+              <p className="font-sans text-2xl font-semibold">{completion}%</p>
+              <p className="text-xs text-brand-light">Kelengkapan Profil</p>
+            </div>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -71,11 +82,24 @@ export default async function JobSeekerOverview() {
           <h2 className="font-heading text-lg font-bold text-brand-navy">Rekomendasi Lowongan</h2>
           <Link href="/lowongan" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline">Lihat semua <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {recommended.map((job) => (
-            <JobCard key={job.id} job={job} company={companyMap.get(job.companyId)} initiallySaved={saved.some((s) => s.jobId === job.id)} />
-          ))}
-        </div>
+        {recommended.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {recommended.map((job) => (
+              <JobCard key={job.id} job={job} company={companyMap.get(job.companyId)} initiallySaved={saved.some((s) => s.jobId === job.id)} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="Belum ada rekomendasi lowongan"
+            description="Coba jelajahi semua lowongan atau lengkapi preferensi karier pada profil agar rekomendasi lebih sesuai."
+            illustration={{
+              src: "/images/sumbarhub/modern-job-search-illustration.webp",
+              alt: "Pencari kerja sedang mencari peluang baru",
+            }}
+            actionLabel="Jelajahi Lowongan"
+            actionHref="/lowongan"
+          />
+        )}
       </section>
 
       <section className="card-base overflow-hidden">
@@ -84,7 +108,18 @@ export default async function JobSeekerOverview() {
           <Link href="/dashboard/lamaran" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline">Semua lamaran <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
         {applications.length === 0 ? (
-          <div className="p-6"><EmptyState title="Belum ada lamaran" description="Mulai lamar lowongan yang sesuai dengan keahlian Anda." actionLabel="Cari Lowongan" actionHref="/lowongan" /></div>
+          <div className="p-6">
+            <EmptyState
+              title="Belum ada lamaran"
+              description="Mulai lamar lowongan yang sesuai dengan keahlian Anda."
+              illustration={{
+                src: "/images/sumbarhub/empty-applications-clipboard-illustration.webp",
+                alt: "Clipboard lamaran yang masih kosong",
+              }}
+              actionLabel="Cari Lowongan"
+              actionHref="/lowongan"
+            />
+          </div>
         ) : (
           <div className="divide-y divide-line">
             {applications.slice(0, 5).map((a) => {

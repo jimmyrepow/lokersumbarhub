@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import Image from "next/image";
+import { RotateCcw } from "lucide-react";
 import { SiteThemeToggle } from "@/components/layout/site-theme-toggle";
 
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -12,9 +13,14 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <SiteThemeToggle />
         </div>
         <div className="card-base w-full max-w-md p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDECEE] text-danger">
-            <AlertTriangle className="h-7 w-7" />
-          </div>
+          <Image
+            src="/images/sumbarhub/confused-cat-and-system-error.webp"
+            alt="Pengguna bingung menghadapi pesan kesalahan sistem"
+            width={280}
+            height={187}
+            sizes="280px"
+            className="mx-auto h-auto w-56 object-contain"
+          />
           <h1 className="mt-5 font-heading text-2xl font-extrabold text-brand-navy">Terjadi kesalahan</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
             Halaman gagal dimuat. Coba muat ulang, atau kembali ke beranda bila masalah berlanjut.

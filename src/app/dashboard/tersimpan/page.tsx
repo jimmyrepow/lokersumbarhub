@@ -28,6 +28,10 @@ export default async function SavedJobsPage() {
           <EmptyState
             title="Belum ada lowongan tersimpan"
             description="Klik ikon simpan pada kartu lowongan untuk menyimpannya di sini."
+            illustration={{
+              src: "/images/sumbarhub/empty-bookmark-illustration.webp",
+              alt: "Penanda lowongan tersimpan yang belum digunakan",
+            }}
             actionLabel="Jelajahi Lowongan"
             actionHref="/lowongan"
           />

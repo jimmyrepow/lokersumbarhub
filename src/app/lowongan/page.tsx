@@ -54,7 +54,7 @@ export default async function LowonganPage({ searchParams }: Props) {
           </div>
           <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-soft lg:block">
             <Image
-              src="/images/banners/career-banner.webp"
+              src="/images/sumbarhub/spanduk-karier-digital-lokersumbarhub.webp"
               alt="Spanduk karier digital LokerSumbarHub"
               width={1400}
               height={700}

@@ -77,7 +77,7 @@ export default function HubHomePage() {
 
             <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
               <Image
-                src="/images/hero/hub-hero-ecosystem.webp"
+                src="/images/sumbarhub/ekosistem-digital-pendidikan-dan-karier.webp"
                 alt="Ilustrasi ekosistem digital pendidikan dan karier SUMBARHUB di Sumatera Barat"
                 width={1400}
                 height={788}

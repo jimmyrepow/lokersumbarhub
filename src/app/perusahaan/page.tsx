@@ -2,6 +2,7 @@ import { preloadDb } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin, Search } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -23,20 +24,39 @@ export default async function CompaniesPage() {
   return (
     <SiteShell>
       <div className="border-b border-line bg-brand-pale py-10">
-        <div className="container-main">
-          <h1 className="font-heading text-3xl font-extrabold text-brand-navy sm:text-4xl">Direktori Perusahaan</h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
-            Kenali perusahaan yang memasang lowongan di Sumatera Barat. Status terverifikasi hanya diberikan setelah proses pemeriksaan admin.
-          </p>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2.5 text-xs text-ink-secondary">
-            <Search className="h-4 w-4 text-brand-primary" />
-            {companies.length} perusahaan terdaftar · {companies.filter((c) => c.verified).length} terverifikasi
+        <div className="container-main grid items-center gap-6 sm:grid-cols-[1fr_auto]">
+          <div>
+            <h1 className="font-heading text-3xl font-extrabold text-brand-navy sm:text-4xl">Direktori Perusahaan</h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
+              Kenali perusahaan yang memasang lowongan di Sumatera Barat. Status terverifikasi hanya diberikan setelah proses pemeriksaan admin.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2.5 text-xs text-ink-secondary">
+              <Search className="h-4 w-4 text-brand-primary" />
+              {companies.length} perusahaan terdaftar · {companies.filter((c) => c.verified).length} terverifikasi
+            </div>
           </div>
+          <Image
+            src="/images/sumbarhub/trust-and-verification-shield.webp"
+            alt="Perisai verifikasi untuk membantu mengenali perusahaan yang telah diperiksa"
+            width={260}
+            height={173}
+            sizes="(max-width: 640px) 180px, 260px"
+            className="mx-auto h-auto w-36 object-contain sm:w-52"
+          />
         </div>
       </div>
       <div className="container-main py-10">
         {companies.length === 0 ? (
-          <EmptyState title="Belum ada perusahaan" description="Direktori perusahaan akan tampil setelah perusahaan mendaftar dan melengkapi profil." actionLabel="Cari Lowongan" actionHref="/lowongan" />
+          <EmptyState
+            title="Belum ada perusahaan"
+            description="Direktori perusahaan akan tampil setelah perusahaan mendaftar dan melengkapi profil."
+            illustration={{
+              src: "/images/sumbarhub/no-companies-found-illustration.webp",
+              alt: "Pencarian direktori belum menemukan perusahaan",
+            }}
+            actionLabel="Cari Lowongan"
+            actionHref="/lowongan"
+          />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {companies.map((company) => (

@@ -161,6 +161,10 @@ export function JobBrowser({ initialFilters, companies, categories, savedJobIds 
             <EmptyState
               title="Belum ada lowongan yang cocok"
               description="Coba ubah kata kunci, pilih kabupaten/kota lain, atau hapus sebagian filter untuk melihat lebih banyak peluang."
+              illustration={{
+                src: "/images/sumbarhub/empty-job-search-illustration.webp",
+                alt: "Pencari kerja belum menemukan lowongan yang cocok",
+              }}
               actionLabel="Hapus semua filter"
               onAction={clearAll}
             />

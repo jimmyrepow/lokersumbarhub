@@ -1,11 +1,12 @@
 /* SUMBARHUB service worker: lightweight offline shell + static asset cache. */
-const CACHE_NAME = "sumbarhub-cache-v6";
+const CACHE_NAME = "sumbarhub-cache-v7";
 const PRECACHE_URLS = [
   "/offline.html",
   "/logo.webp",
   "/og-image.webp",
-  "/images/hero/hub-hero-ecosystem.webp",
-  "/images/hero/loker-hero.webp",
+  "/images/sumbarhub/ekosistem-digital-pendidikan-dan-karier.webp",
+  "/images/sumbarhub/ilustrasi-rekrutmen-karier-bernuansa-minangkabau.webp",
+  "/images/sumbarhub/offline-confusion-with-laptop-and-cat.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",

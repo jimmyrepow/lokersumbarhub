@@ -34,10 +34,10 @@ export default function TentangPage() {
           <div className="flex justify-center">
             <div className="card-base flex w-full max-w-md flex-col gap-4 p-8">
               <Image
-                src="/logo.webp"
+                src="/images/sumbarhub/logo.webp"
                 alt="Emblem SUMBARHUB: perisai biru, mahkota, koper putih, dan orbit oranye"
                 width={512}
-                height={512}
+                height={341}
                 priority
                 className="mx-auto h-24 w-auto object-contain"
               />
@@ -64,7 +64,7 @@ export default function TentangPage() {
         <div className="container-main">
           <div className="mb-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
             <Image
-              src="/images/about/about-ecosystem.webp"
+              src="/images/sumbarhub/ekosistem-karier-dan-pendidikan-digital.webp"
               alt="Ilustrasi ekosistem digital karier dan pendidikan SUMBARHUB di Sumatera Barat"
               width={1400}
               height={700}

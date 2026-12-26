@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, GraduationCap, Mail, MapPin, Phone } from "lucide-react";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -22,12 +23,22 @@ export default async function KontakPage() {
   return (
     <SiteShell>
       <div className="border-b border-line bg-brand-pale py-12">
-        <div className="container-main">
+        <div className="container-main grid items-center gap-6 sm:grid-cols-[1fr_auto]">
+          <div>
           <span className="text-xs font-bold uppercase tracking-wider text-brand-orange">Kontak</span>
           <h1 className="mt-3 font-heading text-3xl font-extrabold text-brand-navy sm:text-4xl">Hubungi Layanan yang Tepat</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
             SUMBARHUB menyediakan dua jalur kontak terpisah agar kebutuhan karier dan kebutuhan akademik ditangani oleh tim yang tepat.
           </p>
+          </div>
+          <Image
+            src="/images/sumbarhub/friendly-customer-support-illustration.webp"
+            alt="Petugas dukungan siap membantu pengguna"
+            width={300}
+            height={200}
+            sizes="(max-width: 640px) 220px, 300px"
+            className="mx-auto h-auto w-56 object-contain sm:w-64"
+          />
         </div>
       </div>
 

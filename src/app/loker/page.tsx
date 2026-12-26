@@ -120,7 +120,7 @@ export default async function LokerHomePage() {
           </div>
           <div className="mx-auto w-full max-w-[580px] overflow-hidden rounded-2xl">
             <Image
-              src="/images/hero/loker-hero.webp"
+              src="/images/sumbarhub/ilustrasi-rekrutmen-karier-bernuansa-minangkabau.webp"
               alt="Ilustrasi rekrutmen karier LokerSumbarHub bernuansa Minangkabau"
               width={1400}
               height={876}

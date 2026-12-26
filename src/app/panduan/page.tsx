@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -198,6 +199,17 @@ export default function GuidePage() {
         </div>
 
         <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+          <div className="card-base p-4">
+            <Image
+              src="/images/sumbarhub/job-search-essentials-illustration.webp"
+              alt="Perlengkapan penting untuk mencari pekerjaan"
+              width={240}
+              height={180}
+              sizes="240px"
+              className="mx-auto h-auto w-full max-w-[220px] object-contain"
+            />
+            <p className="mt-2 text-center text-sm font-semibold text-brand-navy">Siapkan langkah pencarian kerja</p>
+          </div>
           <div className="card-base p-5">
             <h2 className="font-heading text-base font-bold text-brand-navy">Perlu bantuan?</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
