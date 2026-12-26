@@ -152,16 +152,34 @@ function ensureSingleAdminUser(db, newPassword) {
   return { changed, admin: primary };
 }
 
-async function ensureLokerAccount(prisma, adminHash, newPassword) {
+async function ensureLokerAccount(prisma, adminHash, newPassword, adminTelegramId, adminTelegramChatId) {
   const existing = await prisma.lokerAccount.findFirst({
     where: { OR: [{ roleCode: "admin" }, { telegramId: "0" }] },
     orderBy: { createdAt: "asc" },
   });
+  const conflictingId = await prisma.lokerAccount.findUnique({
+    where: { id: ADMIN_USER_ID },
+    select: { id: true },
+  });
+  if (conflictingId && conflictingId.id !== existing?.id) {
+    throw new Error("ID akun usr-admin sudah digunakan oleh akun LokerAccount lain.");
+  }
+  const configuredTelegramId = String(adminTelegramId || "").trim();
+  const configuredTelegramChatId = String(adminTelegramChatId || "").trim();
+  const telegramId = existing?.telegramId && existing.telegramId !== "0"
+    ? existing.telegramId
+    : (/^\d{5,20}$/.test(configuredTelegramId) ? configuredTelegramId : "0");
+  const telegramChatId = existing?.telegramChatId
+    || (/^\d{5,20}$/.test(configuredTelegramChatId)
+      ? configuredTelegramChatId
+      : (telegramId === "0" ? null : telegramId));
   const nextHash = newPassword ? hashLokerPassword(newPassword) : (adminHash || existing?.passwordHash || null);
   const data = {
+    id: ADMIN_USER_ID,
     fullName: "Administrator SUMBARHUB",
     phone: "0",
-    telegramId: "0",
+    telegramId,
+    telegramChatId,
     roleCode: "admin",
     status: "ACTIVE",
     telegramVerified: true,
@@ -203,11 +221,15 @@ async function main() {
     if (extras.length > 0) await prisma.admin.deleteMany({ where: { id: { in: extras } } });
 
     let lokerHash = null;
+    let lokerTelegramId = null;
+    let lokerTelegramChatId = null;
     const row = await prisma.lokerStore.findUnique({ where: { id: "default" } });
     if (row && row.data && typeof row.data === "object" && Array.isArray(row.data.users)) {
       const data = structuredClone(row.data);
       const { changed, admin } = ensureSingleAdminUser(data, newPassword);
       lokerHash = admin.passwordHash;
+      lokerTelegramId = admin.telegramId || null;
+      lokerTelegramChatId = admin.telegramChatId || null;
       if (changed || ensureWebManifest(data)) {
         await prisma.lokerStore.update({
           where: { id: "default" },
@@ -225,6 +247,8 @@ async function main() {
       const db = JSON.parse(readFileSync(LOCAL_DB_FILE, "utf8"));
       const { changed, admin } = ensureSingleAdminUser(db, newPassword);
       if (!lokerHash) lokerHash = admin.passwordHash;
+      if (!lokerTelegramId) lokerTelegramId = admin.telegramId || null;
+      if (!lokerTelegramChatId) lokerTelegramChatId = admin.telegramChatId || null;
       if (changed || ensureWebManifest(db)) {
         const tmp = `${LOCAL_DB_FILE}.${process.pid}.tmp`;
         writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
@@ -235,7 +259,7 @@ async function main() {
       }
     }
 
-    await ensureLokerAccount(prisma, lokerHash, newPassword);
+    await ensureLokerAccount(prisma, lokerHash, newPassword, lokerTelegramId, lokerTelegramChatId);
     console.log("Tabel LokerRole / LokerAccount: admin dan role tersinkron di database.");
     console.log(newPassword
       ? `Selesai. Kata sandi admin ${USERNAME} diperbarui di tabel database.`
