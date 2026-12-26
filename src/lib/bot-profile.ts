@@ -103,16 +103,25 @@ export function getCachedBotProfile(): BotProfile | null {
   return cachedBotProfile;
 }
 
+const DEFAULT_HERO_HEADLINE = "Temukan Pekerjaan Impianmu di Sumatera Barat";
+const DEFAULT_HERO_SUBTEXT =
+  "Jelajahi berbagai peluang kerja dari perusahaan terpercaya di seluruh Sumatera Barat. Mulai perjalanan kariermu bersama LokerSumbarHub.";
+
+// Pesan promo bot berbentuk broadcast (emoji, huruf kapital, kata "BY SUMBARHUB").
+// Jangan pernah dipakai sebagai headline/subteks hero situs.
+function isPromoLikeText(value: string) {
+  return value.length > 100 || /[\u2600-\u27BF\u{1F000}-\u{1FAFF}]/u.test(value) || /\bBY\s+SUMBARHUB\b/i.test(value);
+}
+
 export function applyBotProfileToDb(db: Database, bot: BotProfile | null): void {
   if (!bot) return;
-  const lines = bot.promoMessage.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const heroHeadline = lines[0] || db.settings.heroHeadline;
-  const heroSubtext = lines.find((line, index) => index > 0 && line.length > 40) || db.settings.heroSubtext;
+  const currentHeadline = String(db.settings.heroHeadline ?? "").trim();
+  const currentSubtext = String(db.settings.heroSubtext ?? "").trim();
   db.settings = {
     ...db.settings,
     siteName: bot.shortBrand,
-    heroHeadline,
-    heroSubtext,
+    heroHeadline: !currentHeadline || isPromoLikeText(currentHeadline) ? DEFAULT_HERO_HEADLINE : currentHeadline,
+    heroSubtext: !currentSubtext || isPromoLikeText(currentSubtext) ? DEFAULT_HERO_SUBTEXT : currentSubtext,
     contactPhone: `+${bot.whatsapp}`,
     demoBanner: false,
     updatedAt: bot.updatedAt,

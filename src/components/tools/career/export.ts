@@ -13,8 +13,6 @@ export type DocBlock =
 
 type RGB = [number, number, number];
 
-const PAGE_W = 210;
-const PAGE_H = 297;
 const MARGIN_X = 18;
 const MARGIN_TOP = 18;
 const MARGIN_BOTTOM = 20;

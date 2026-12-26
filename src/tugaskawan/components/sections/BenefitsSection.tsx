@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { homeBenefits } from "@/tugaskawan/data/home";
 import { CheckIcon } from "@/tugaskawan/components/ui/icons";
 import { PageSection } from "@/tugaskawan/components/ui/PageSection";
@@ -7,6 +8,16 @@ export function BenefitsSection() {
   return (
     <PageSection>
       <SectionHeading centered label="Kenapa TugasKawan" title="Ringkas, jelas, bisa diikuti" />
+      <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-line bg-[#F5F9FF] p-3 sm:p-4">
+        <Image
+          src="/images/sumbarhub/digital-ecosystem-community-illustration.webp"
+          alt="Komunitas akademik dan kreatif berkolaborasi dalam ekosistem digital"
+          width={1400}
+          height={788}
+          sizes="(max-width: 768px) 92vw, 672px"
+          className="h-auto w-full object-contain"
+        />
+      </div>
       <div className="mt-10 grid gap-6 text-center md:grid-cols-3">
         {homeBenefits.map((benefit) => (
           <article key={benefit.title} className="px-4">

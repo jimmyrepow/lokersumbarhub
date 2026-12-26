@@ -97,7 +97,7 @@ export default async function LokerHomePage() {
       <section className="border-b border-line bg-brand-pale">
         <div className="container-main grid items-center gap-8 pb-12 pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:pb-16 lg:pt-14">
           <div>
-            <p className="text-sm font-semibold text-brand-primary">LokerSumbarHub · Lowongan kerja Sumatera Barat</p>
+            <p className="text-sm font-semibold text-brand-primary">LokerSumbarHub by SUMBARHUB</p>
             <h1 className="mt-4 font-heading text-3xl font-bold leading-tight text-brand-navy sm:text-4xl lg:text-5xl">
               {db.settings.heroHeadline}
             </h1>
@@ -131,24 +131,38 @@ export default async function LokerHomePage() {
         </div>
 
         <div className="container-main pb-12 lg:pb-16">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <h2 className="font-heading text-lg font-bold text-brand-navy">Cari berdasarkan lokasi atau bidang</h2>
-            <span className="text-sm text-ink-secondary">Pilih yang sesuai dengan kebutuhan Anda</span>
-          </div>
-          <JobSearchBar />
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-            <span>Populer:</span>
-            {[
-              { label: "Loker Padang", href: "/lowongan?location=kota-padang" },
-              { label: "Loker Bukittinggi", href: "/lowongan?location=kota-bukittinggi" },
-              { label: "Administrasi", href: "/lowongan?category=administrasi" },
-              { label: "Fresh Graduate", href: "/lowongan?experience=0" },
-              { label: "Remote", href: "/lowongan?workArrangement=remote" },
-            ].map((tag) => (
-              <Link key={tag.label} href={tag.href} className="rounded-lg border border-line bg-white px-2.5 py-1 font-medium text-ink hover:border-brand-primary hover:text-brand-primary">
-                {tag.label}
-              </Link>
-            ))}
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_232px]">
+            <div>
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <h2 className="font-heading text-lg font-bold text-brand-navy">Cari berdasarkan lokasi atau bidang</h2>
+                <span className="text-sm text-ink-secondary">Pilih yang sesuai dengan kebutuhan Anda</span>
+              </div>
+              <JobSearchBar />
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                <span>Populer:</span>
+                {[
+                  { label: "Loker Padang", href: "/lowongan?location=kota-padang" },
+                  { label: "Loker Bukittinggi", href: "/lowongan?location=kota-bukittinggi" },
+                  { label: "Administrasi", href: "/lowongan?category=administrasi" },
+                  { label: "Fresh Graduate", href: "/lowongan?experience=0" },
+                  { label: "Remote", href: "/lowongan?workArrangement=remote" },
+                ].map((tag) => (
+                  <Link key={tag.label} href={tag.href} className="rounded-lg border border-line bg-white px-2.5 py-1 font-medium text-ink hover:border-brand-primary hover:text-brand-primary">
+                    {tag.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="hidden justify-center rounded-2xl border border-line bg-[#F5F9FF] p-3 lg:flex">
+              <Image
+                src="/images/sumbarhub/job-search-essentials-illustration.webp"
+                alt="Perlengkapan penting untuk mencari pekerjaan: koper, CV, lokasi, dan kaca pembesar"
+                width={420}
+                height={315}
+                sizes="232px"
+                className="h-auto w-full max-w-[200px] object-contain"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -353,9 +367,14 @@ export default async function LokerHomePage() {
 
       <section className="border-y border-line bg-brand-pale py-14">
         <div className="container-main flex flex-col items-start gap-6 rounded-2xl border border-brand-light bg-white p-6 shadow-soft md:flex-row md:items-center md:p-8">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-primary">
-            <ShieldCheck className="h-7 w-7" />
-          </div>
+          <Image
+            src="/images/sumbarhub/trust-and-verification-shield.webp"
+            alt="Perisai verifikasi untuk membantu mengenali perusahaan yang telah diperiksa"
+            width={128}
+            height={85}
+            sizes="112px"
+            className="h-auto w-20 shrink-0 object-contain sm:w-28"
+          />
           <div className="flex-1">
             <h2 className="font-heading text-lg font-bold text-brand-navy">Cari Kerja dengan Aman</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">

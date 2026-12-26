@@ -4,15 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileSearch, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { downloadDocx, downloadPdf, slugForFile, type DocBlock } from "./export";
-import {
-  DownloadButtons,
-  Field,
-  LocalSaveNote,
-  PanelHeader,
-  readStorage,
-  todayIso,
-  writeStorage,
-} from "./shared";
+import { DownloadButtons, Field, LocalSaveNote, PanelHeader, readStorage, writeStorage } from "./shared";
 
 type CheckResult = {
   id: string;

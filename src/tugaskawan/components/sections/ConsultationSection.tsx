@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { ContactForm } from "@/tugaskawan/components/consultation/ContactForm";
 import { consultationSectionCopy } from "@/tugaskawan/data/consultation";
 import { PageSection } from "@/tugaskawan/components/ui/PageSection";
@@ -32,6 +33,16 @@ export async function ConsultationSection({
               ))}
             </div>
           )}
+          <div className="mt-8 hidden max-w-sm rounded-2xl bg-[#F5F9FF] p-3 lg:block">
+            <Image
+              src="/images/sumbarhub/friendly-customer-support-illustration.webp"
+              alt="Tim TugasKawan siap membantu kebutuhan akademik dan kreatif Anda"
+              width={420}
+              height={280}
+              sizes="384px"
+              className="h-auto w-full object-contain"
+            />
+          </div>
         </div>
         <Suspense fallback={<div className="card p-8 text-[#6a7687]">Memuat form...</div>}>
           <ContactForm profile={profile} />

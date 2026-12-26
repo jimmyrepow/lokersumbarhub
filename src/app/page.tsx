@@ -39,6 +39,9 @@ const services = [
     points: ["Lowongan ditinjau sebelum ditayangkan", "Informasi dari berbagai daerah di Sumbar", "Fitur untuk pencari kerja dan perusahaan"],
     icon: BriefcaseBusiness,
     iconStyle: "bg-brand-primary text-white",
+    image: "/images/sumbarhub/modern-job-search-illustration.webp",
+    imageAlt: "Pencari kerja memeriksa daftar lowongan melalui laptop",
+    imagePanel: "bg-[#EAF3FC]",
   },
   {
     eyebrow: "Akademik dan layanan kreatif",
@@ -50,6 +53,9 @@ const services = [
     points: ["Konsultasi dan penyuntingan", "Presentasi, desain, dan olah data", "Cakupan pekerjaan dibicarakan lebih dulu"],
     icon: GraduationCap,
     iconStyle: "bg-brand-soft text-brand-primary",
+    image: "/images/sumbarhub/creative-learning-essentials.webp",
+    imageAlt: "Ilustrasi topi wisuda, buku, dan laptop untuk layanan akademik dan kreatif",
+    imagePanel: "bg-[#FFF5DF]",
   },
 ] as const;
 
@@ -104,6 +110,16 @@ export default function HubHomePage() {
                         <p className="mt-1 text-sm text-ink-secondary">{service.tagline}</p>
                       </div>
                     </div>
+                    <div className={`flex items-center justify-center border-b border-line px-5 py-3 ${service.imagePanel}`}>
+                      <Image
+                        src={service.image}
+                        alt={service.imageAlt}
+                        width={1400}
+                        height={933}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="h-36 w-full object-contain sm:h-44"
+                      />
+                    </div>
                     <div className="flex flex-1 flex-col p-5 sm:p-6">
                       <p className="text-base leading-relaxed text-ink-secondary">{service.description}</p>
                       <ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-ink">
@@ -128,7 +144,7 @@ export default function HubHomePage() {
         </section>
 
         <section className="border-t border-line bg-white py-12 sm:py-14">
-          <div className="container-main grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+          <div className="container-main grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div>
               <span className="text-sm font-semibold text-brand-primary">Tentang SUMBARHUB</span>
               <h2 className="mt-2 font-heading text-2xl font-extrabold text-brand-navy sm:text-3xl">
@@ -137,10 +153,20 @@ export default function HubHomePage() {
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-secondary">
                 LokerSumbarHub membantu pencarian kerja. TugasKawan menyediakan pendampingan akademik dan layanan kreatif. Keduanya memiliki halaman dan alur layanan masing-masing.
               </p>
+              <Link href="/tentang" className="btn-outline mt-6 w-fit">
+                Kenali SUMBARHUB <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link href="/tentang" className="btn-outline w-fit lg:justify-self-end">
-              Kenali SUMBARHUB <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-[#F5F9FF] p-3 sm:p-5">
+              <Image
+                src="/images/sumbarhub/digital-ecosystem-community-illustration.webp"
+                alt="Komunitas akademik dan kreatif dalam ekosistem digital SUMBARHUB"
+                width={1400}
+                height={788}
+                sizes="(max-width: 1024px) 90vw, 360px"
+                className="h-auto w-full object-contain"
+              />
+            </div>
           </div>
         </section>
       </main>
