@@ -122,6 +122,20 @@ function isAdminUncached_(candidates, username, chatId, userId) {
       }
     }
   }
+
+  // Aturan baru: di grup, hanya admin grup (Telegram) yang boleh memakai bot.
+  // Cek status admin grup langsung ke Telegram agar admin grup tetap bisa
+  // membuka menu dan mengirim siaran/broadcast tanpa harus didaftarkan manual.
+  if (userId && /^-/.test(String(chatId))) {
+    var member = tgGetChatMember(chatId, userId);
+    if (member && member.ok && member.result) {
+      var status = String(member.result.status || "");
+      if (status === "administrator" || status === "creator") {
+        bindAdminIdentity(userId, username);
+        return true;
+      }
+    }
+  }
   return false;
 }
 
