@@ -606,3 +606,12 @@ html[data-tk-theme="dark"] .tk-scope {
   background-image: var(--tk-hero-gradient);
   border-color: var(--tk-line);
 }
+
+/* Kanvas terang untuk ilustrasi/gambar bertema light agar tetap rapi di dark mode */
+.tk-scope .tk-illus-frame {
+  background-color: #F8FAFC !important;
+  border-color: #D7E3F0 !important;
+}
+.tk-scope .tk-illus-frame img {
+  display: block;
+}

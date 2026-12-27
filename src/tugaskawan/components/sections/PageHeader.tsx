@@ -27,14 +27,16 @@ export function PageHeader({
         </div>
         <div className="flex shrink-0 flex-col items-center gap-4 lg:w-64">
           {illustration && (
-            <Image
-              src={illustration.src}
-              alt={illustration.alt}
-              width={300}
-              height={169}
-              sizes="(max-width: 1024px) 220px, 256px"
-              className="h-auto w-56 object-contain lg:w-64"
-            />
+            <div className="tk-illus-frame rounded-2xl border border-line bg-[#F5F9FF] p-3">
+              <Image
+                src={illustration.src}
+                alt={illustration.alt}
+                width={300}
+                height={169}
+                sizes="(max-width: 1024px) 220px, 256px"
+                className="h-auto w-56 object-contain lg:w-64"
+              />
+            </div>
           )}
           <Link href={cta.href} className="btn-primary">
             {cta.label} <span aria-hidden>→</span>

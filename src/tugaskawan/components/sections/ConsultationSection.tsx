@@ -33,7 +33,7 @@ export async function ConsultationSection({
               ))}
             </div>
           )}
-          <div className="mt-8 hidden max-w-sm rounded-2xl bg-[#F5F9FF] p-3 lg:block">
+          <div className="tk-illus-frame mt-8 hidden max-w-sm rounded-2xl bg-[#F5F9FF] p-3 lg:block">
             <Image
               src="/images/sumbarhub/friendly-customer-support-illustration.webp"
               alt="Tim TugasKawan siap membantu kebutuhan akademik dan kreatif Anda"

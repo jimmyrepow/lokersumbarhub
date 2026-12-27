@@ -8,7 +8,7 @@ export function BenefitsSection() {
   return (
     <PageSection>
       <SectionHeading centered label="Kenapa TugasKawan" title="Ringkas, jelas, bisa diikuti" />
-      <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-line bg-[#F5F9FF] p-3 sm:p-4">
+      <div className="tk-illus-frame mx-auto mt-8 max-w-2xl rounded-2xl border border-line bg-[#F5F9FF] p-3 sm:p-4">
         <Image
           src="/images/sumbarhub/digital-ecosystem-community-illustration.webp"
           alt="Komunitas akademik dan kreatif berkolaborasi dalam ekosistem digital"
