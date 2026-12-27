@@ -24,9 +24,12 @@ function hhmmToMinutes_(value) {
 
 function promoBroadcastPayload_(basePromo, template) {
   if (!template) return basePromo;
+  var staleMessage = isStalePromoForProfile_(template.message, CFG.PROFILE);
+  var staleCta = String(CFG.PROFILE || "").toLowerCase() === "tugaskawan"
+    && /lokersumbarhub|kawannugas\.id/i.test(String(template.ctaUrl || ""));
   return {
-    message: template.message || basePromo.message,
-    ctaUrl: template.ctaUrl || null,
+    message: staleMessage ? basePromo.message : (template.message || basePromo.message),
+    ctaUrl: staleCta ? basePromo.ctaUrl : (template.ctaUrl || null),
     instagramUrl: basePromo.instagramUrl || CFG.DEFAULT_INSTAGRAM_URL,
     whatsapp: basePromo.whatsapp || CFG.DEFAULT_WHATSAPP,
     enabled: true,

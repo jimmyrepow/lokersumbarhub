@@ -1,3 +1,4 @@
+import { hasStalePromoChannels, isStalePromoForProfile } from "@/tugaskawan/config/bot";
 import { withDbRetry } from "./db-retry";
 import { prisma } from "./prisma";
 import type { Database } from "./types";
@@ -62,7 +63,10 @@ export async function getActiveBotProfile(): Promise<BotProfile | null> {
     if (!row || !row.brand?.trim() || !row.shortBrand?.trim() || !row.promo?.trim()) return null;
     if (!/^\/[A-Za-z0-9/_-]*$/.test(String(row.path || ""))) return null;
 
-    const promo = await withDbRetry(() => prisma.botPromo.findUnique({ where: { id: "default" } }));
+    const storedPromo = await withDbRetry(() => prisma.botPromo.findUnique({ where: { id: "default" } }));
+    const promo = isStalePromoForProfile(storedPromo?.message, profile) || hasStalePromoChannels(storedPromo, profile)
+      ? null
+      : storedPromo;
     const siteUrl = "https://www.lokersumbarhub.web.id";
     const baseInstagram = instagramUrl(row.instagram, "https://www.instagram.com/tugaskawan.id/");
     const baseWhatsapp = whatsappDigits(row.whatsapp, "6283186076296");

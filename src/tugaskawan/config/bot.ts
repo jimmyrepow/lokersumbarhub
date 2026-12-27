@@ -59,3 +59,36 @@ export function getBotStatus(): BotStatus {
     siteUrl: getSiteUrl(),
   };
 }
+
+export function isLokerSumbarHubPromoText(value: unknown): boolean {
+  const text = String(value ?? "");
+  return /LOKERSUMBARHUB\s+BY\s+SUMBARHUB|Informasi Lowongan Kerja Sumatera Barat|Cari lowongan kerja terbaru|Fitur untuk Pencari Kerja|Untuk Perusahaan|Temukan peluang,\s*bangun karier|@lokersumbarhub|sumbarhub\.id\/loker/i.test(text);
+}
+
+export function isLegacyTugasKawanPromoText(value: unknown): boolean {
+  const text = String(value ?? "");
+  return /\bKAWANNUGAS\b|@kawannugas\.id|\bjoki\b/i.test(text);
+}
+
+export function isStalePromoForProfile(message: unknown, profile: string): boolean {
+  const normalized = String(profile || "").trim().toLowerCase();
+  if (normalized === "tugaskawan") {
+    return isLokerSumbarHubPromoText(message) || isLegacyTugasKawanPromoText(message);
+  }
+  if (normalized === "lokersumbarhub") {
+    return /\bTUGASKAWAN\b|\bKAWANNUGAS\b|@kawannugas\.id|\bjoki\b/i.test(String(message ?? ""));
+  }
+  return false;
+}
+
+export function hasStalePromoChannels(
+  promo: { instagramUrl?: string | null; ctaUrl?: string | null } | null | undefined,
+  profile: string,
+): boolean {
+  if (!promo) return false;
+  const channels = `${promo.instagramUrl ?? ""} ${promo.ctaUrl ?? ""}`;
+  if (String(profile || "").trim().toLowerCase() === "tugaskawan") {
+    return /lokersumbarhub|kawannugas\.id/i.test(channels);
+  }
+  return /kawannugas\.id/i.test(channels);
+}

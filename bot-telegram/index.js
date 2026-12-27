@@ -203,20 +203,39 @@ function escapeHtml(text) {
   return String(text ?? "").replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
 }
 
+function isLokerSumbarHubPromoText_(message) {
+  return /LOKERSUMBARHUB\s+BY\s+SUMBARHUB|Informasi Lowongan Kerja Sumatera Barat|Cari lowongan kerja terbaru|Fitur untuk Pencari Kerja|Untuk Perusahaan|Temukan peluang,\s*bangun karier|@lokersumbarhub|sumbarhub\.id\/loker/i.test(String(message || ""));
+}
+
+function isStalePromoForProfile_(message, profile) {
+  const text = String(message || "");
+  if (String(profile || "").toLowerCase() === "tugaskawan") {
+    return isLokerSumbarHubPromoText_(text) || /\bKAWANNUGAS\b|@kawannugas\.id|\bjoki\b/i.test(text);
+  }
+  return false;
+}
+
+function isStalePromoRow_(row) {
+  if (!row) return false;
+  const channels = `${row.instagramUrl || ""} ${row.ctaUrl || ""}`;
+  return isStalePromoForProfile_(row.message, ACTIVE_PROFILE)
+    || (ACTIVE_PROFILE === "tugaskawan" && /lokersumbarhub|kawannugas\.id/i.test(channels));
+}
+
 async function getPromo() {
   const { data, error } = await supabase.from("BotPromo").select("*").eq("id", "default").maybeSingle();
   if (error) throw error;
-  if (data) return data;
+  if (data && !isStalePromoRow_(data)) return data;
   const { data: created, error: createError } = await supabase
     .from("BotPromo")
     .upsert(
       {
         id: "default",
         message: DEFAULT_PROMO,
-        ctaUrl: null,
+        ctaUrl: DEFAULT_INSTAGRAM_URL,
         instagramUrl: DEFAULT_INSTAGRAM_URL,
         whatsapp: DEFAULT_WHATSAPP,
-        enabled: true,
+        ...(data ? { enabled: data.enabled !== false } : { enabled: true }),
       },
       { onConflict: "id" },
     )
@@ -811,6 +830,9 @@ async function handlePromosi(ctx, argsText, messageId = null) {
   if (args.length < 10 || args.length > 3000) {
     return send(ctx, "Pesan promosi harus 10–3000 karakter.");
   }
+  if (isStalePromoForProfile_(args, ACTIVE_PROFILE)) {
+    return send(ctx, "❌ Promosi TugasKawan tidak boleh memakai teks LokerSumbarHub, KawanNugas, atau joki.");
+  }
   await supabase.from("BotPromo").upsert({ id: "default", message: args }, { onConflict: "id" });
   await send(ctx, "✅ Pesan promosi /start diperbarui.", { reply_markup: menuKeyboard() });
 }
@@ -869,12 +891,15 @@ async function getTargets(scope, targetChatId = null, targetThreadId = null) {
 
 async function broadcastPromoNow(ctx, template, messageId = null) {
   const basePromo = await getPromo();
+  const staleTemplateMessage = template && isStalePromoForProfile_(template.message, ACTIVE_PROFILE);
+  const staleTemplateCta = template && ACTIVE_PROFILE === "tugaskawan"
+    && /lokersumbarhub|kawannugas\.id/i.test(String(template.ctaUrl || ""));
   const promo = template
     ? {
         ...basePromo,
         ...template,
-        message: template.message || basePromo.message,
-        ctaUrl: template.ctaUrl || null,
+        message: staleTemplateMessage ? basePromo.message : (template.message || basePromo.message),
+        ctaUrl: staleTemplateCta ? basePromo.ctaUrl : (template.ctaUrl || null),
         instagramUrl: basePromo.instagramUrl || DEFAULT_INSTAGRAM_URL,
         whatsapp: basePromo.whatsapp || DEFAULT_WHATSAPP,
         enabled: true,
@@ -1068,6 +1093,9 @@ async function handlePendingAction(ctx, text) {
   if (action.type === "promo_text") {
     if (text.length < 10 || text.length > 3000) {
       return send(ctx, "Pesan promosi harus 10–3000 karakter. Coba lagi atau tekan ❌ Batal.", { reply_markup: backKeyboard() });
+    }
+    if (isStalePromoForProfile_(text, ACTIVE_PROFILE)) {
+      return send(ctx, "❌ Promosi TugasKawan tidak boleh memakai teks LokerSumbarHub, KawanNugas, atau joki.", { reply_markup: backKeyboard() });
     }
     await supabase.from("BotPromo").upsert({ id: "default", message: text }, { onConflict: "id" });
     return handlePromosi(ctx, "");

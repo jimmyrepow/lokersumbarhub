@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import {
   getBotStatus,
+  hasStalePromoChannels,
   instagramHandleFromUrl,
+  isStalePromoForProfile,
   normalizeInstagramUrl,
   whatsappLink,
 } from "@/tugaskawan/config/bot";
@@ -36,7 +38,7 @@ function profileWhatsapp(value: string): string {
   return digits;
 }
 
-async function getActiveProfileDefaults() {
+async function getActiveProfileName(): Promise<string> {
   const setting = await prisma.botSetting.findUnique({
     where: { key: "BOT_PROFILE" },
     select: { value: true },
@@ -45,28 +47,40 @@ async function getActiveProfileDefaults() {
   if (!profileName || !/^[a-z0-9_-]{1,50}$/.test(profileName)) {
     throw new Error("BotSetting.BOT_PROFILE kosong atau tidak valid.");
   }
+  return profileName;
+}
 
-  const profile = await prisma.botProfileConfig.findUnique({ where: { profile: profileName } });
-  if (!profile) throw new Error(`BotProfileConfig untuk profil "${profileName}" tidak ditemukan.`);
+function isStalePromoRow(
+  promo: { message: string; instagramUrl?: string | null; ctaUrl?: string | null } | null,
+  profileName: string,
+): boolean {
+  return isStalePromoForProfile(promo?.message, profileName) || hasStalePromoChannels(promo, profileName);
+}
 
-  const settings = profileName === "tugaskawan"
+async function getActiveProfileDefaults(profileName?: string) {
+  const name = profileName || (await getActiveProfileName());
+
+  const profile = await prisma.botProfileConfig.findUnique({ where: { profile: name } });
+  if (!profile) throw new Error(`BotProfileConfig untuk profil "${name}" tidak ditemukan.`);
+
+  const settings = name === "tugaskawan"
     ? await prisma.botSetting.findMany({
         where: { key: { in: ["TUGASKAWAN_INSTAGRAM", "TUGASKAWAN_WHATSAPP"] } },
         select: { key: true, value: true },
       })
     : [];
   const settingMap = new Map(settings.map((item) => [item.key, item.value.trim()]));
-  const instagram = profileName === "tugaskawan"
+  const instagram = name === "tugaskawan"
     ? settingMap.get("TUGASKAWAN_INSTAGRAM") || profile.instagram
     : profile.instagram;
-  const whatsapp = profileName === "tugaskawan"
+  const whatsapp = name === "tugaskawan"
     ? settingMap.get("TUGASKAWAN_WHATSAPP") || profile.whatsapp
     : profile.whatsapp;
   if (!profile.brand.trim() || !profile.shortBrand.trim() || !profile.promo.trim() || profile.promo.length > 3000) {
-    throw new Error(`BotProfileConfig "${profileName}" belum memiliki brand atau promo yang valid.`);
+    throw new Error(`BotProfileConfig "${name}" belum memiliki brand atau promo yang valid.`);
   }
   if (!/^\/[A-Za-z0-9/_-]*$/.test(profile.path)) {
-    throw new Error(`BotProfileConfig "${profileName}" memiliki path website yang tidak valid.`);
+    throw new Error(`BotProfileConfig "${name}" memiliki path website yang tidak valid.`);
   }
   const siteUrl = getBotStatus().siteUrl.replace(/\/+$/, "");
   const message = profile.promo.replace(
@@ -93,21 +107,23 @@ function promoWithAbsoluteWebsiteUrl<T extends { message: string }>(promo: T): T
 }
 
 export async function getOrCreatePromo() {
-  const existing = await prisma.botPromo.findUnique({ where: { id: "default" } });
-  if (existing) return promoWithAbsoluteWebsiteUrl(existing);
-  const defaults = await getActiveProfileDefaults();
-  const promo = await prisma.botPromo.upsert({
-    where: { id: "default" },
-    update: {},
-    create: {
-      id: "default",
-      message: defaults.message,
-      ctaUrl: defaults.instagramUrl,
-      instagramUrl: defaults.instagramUrl,
-      whatsapp: defaults.whatsapp,
-      enabled: true,
-    },
-  });
+  const [existing, profileName] = await Promise.all([
+    prisma.botPromo.findUnique({ where: { id: "default" } }),
+    getActiveProfileName().catch(() => "tugaskawan"),
+  ]);
+  if (existing && !isStalePromoRow(existing, profileName)) {
+    return promoWithAbsoluteWebsiteUrl(existing);
+  }
+  const defaults = await getActiveProfileDefaults(profileName);
+  const data = {
+    message: defaults.message,
+    ctaUrl: defaults.instagramUrl,
+    instagramUrl: defaults.instagramUrl,
+    whatsapp: defaults.whatsapp,
+  };
+  const promo = existing
+    ? await prisma.botPromo.update({ where: { id: "default" }, data })
+    : await prisma.botPromo.create({ data: { id: "default", ...data, enabled: true } });
   return promoWithAbsoluteWebsiteUrl(promo);
 }
 
@@ -265,10 +281,17 @@ export async function sendPromoToChat(
   messageThreadId?: number | null,
 ) {
   const promo = await getOrCreatePromo();
-  return sendTelegramMessage(promoMessage || promo.message, chatId, {
+  const profileName = await getActiveProfileName().catch(() => "tugaskawan");
+  const safeMessage = promoMessage && !isStalePromoForProfile(promoMessage, profileName)
+    ? promoMessage
+    : promo.message;
+  const safeCtaUrl = ctaUrl === undefined || hasStalePromoChannels({ ctaUrl }, profileName)
+    ? promo.ctaUrl
+    : ctaUrl;
+  return sendTelegramMessage(safeMessage, chatId, {
     ...(messageThreadId && messageThreadId > 0 ? { message_thread_id: messageThreadId } : {}),
     reply_markup: buildPromoKeyboard({
-      ctaUrl: ctaUrl === undefined ? promo.ctaUrl : ctaUrl,
+      ctaUrl: safeCtaUrl,
       instagramUrl: promo.instagramUrl,
       whatsapp: promo.whatsapp,
     }),
@@ -354,6 +377,7 @@ export async function broadcastPromo(broadcastId?: string): Promise<{
   title: string;
 }> {
   const promo = await getOrCreatePromo();
+  const profileName = await getActiveProfileName().catch(() => "tugaskawan");
   let title = "Promosi /start";
   let message = promo.message;
   let ctaUrl = promo.ctaUrl;
@@ -365,8 +389,8 @@ export async function broadcastPromo(broadcastId?: string): Promise<{
     const template = await prisma.botBroadcast.findUnique({ where: { id: broadcastId } });
     if (!template) throw new Error("Template broadcast tidak ditemukan.");
     title = template.title;
-    message = template.message;
-    ctaUrl = template.ctaUrl;
+    message = isStalePromoForProfile(template.message, profileName) ? promo.message : template.message;
+    ctaUrl = hasStalePromoChannels({ ctaUrl: template.ctaUrl }, profileName) ? promo.ctaUrl : template.ctaUrl;
     scope = template.scope;
     targetChatId = template.targetChatId;
     targetThreadId = template.targetThreadId;

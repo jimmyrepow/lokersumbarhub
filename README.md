@@ -234,7 +234,7 @@ Tersedia di **Dashboard Perusahaan → Lowongan Saya**. Unduh template CSV, isi 
 | Data loker tidak muncul / ingin reset | Hentikan server, hapus `data/db.json` dan isi `data/resumes/`, jalankan ulang. |
 | Login loker gagal setelah `SESSION_SECRET` diubah | Cookie lama tidak valid; hapus cookie situs lalu masuk kembali. |
 | Halaman TugasKawan tampil tanpa gaya krem/oranye | Pastikan berada di bawah `src/app/tugaskawan/layout.tsx` (wrapper `.tk-scope`). |
-| Bot mengirim promo KawanNugas lama | Set key `BOT_PROFILE` di tabel `BotSetting` (database) dan perbarui teks `BotPromo` di database. |
+| Bot mengirim promo LokerSumbarHub / KawanNugas lama ke TugasKawan | Set key `BOT_PROFILE=tugaskawan` di tabel `BotSetting`, lalu jalankan `npm run db:deploy` agar `BotPromo` & `BotBroadcast` diselaraskan dengan `BotProfileConfig.tugaskawan`. |
 | Bot mengirim pesan berulang tiap menit | Jalankan `setupInstallAutoBroadcastTrigger()` dari editor Apps Script untuk memasang satu trigger bersih (5 menit), atau `setupRemoveAutoBroadcastTrigger()` bila tidak memakai auto siaran. |
 | Link review bot 404 | Pastikan bot memakai `/tugaskawan/review/<token>` (sudah diperbarui di `.gs`). |
 | PWA tidak muncul tombol Install | Jalankan `npm run start` (produksi) dan akses lewat `localhost` atau HTTPS. |

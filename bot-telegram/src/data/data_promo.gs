@@ -10,14 +10,29 @@ function promoMessageWithWebsiteUrl_(message) {
   );
 }
 
+function isStalePromoForProfile_(message, profile) {
+  var text = String(message || "");
+  if (String(profile || "").toLowerCase() !== "tugaskawan") return false;
+  return /LOKERSUMBARHUB\s+BY\s+SUMBARHUB|Informasi Lowongan Kerja Sumatera Barat|Cari lowongan kerja terbaru|Fitur untuk Pencari Kerja|Untuk Perusahaan|Temukan peluang,\s*bangun karier|@lokersumbarhub|sumbarhub\.id\/loker|\bKAWANNUGAS\b|@kawannugas\.id|\bjoki\b/i.test(text);
+}
+
+function isStalePromoRow_(row) {
+  if (!row) return false;
+  var channels = String(row.instagramUrl || "") + " " + String(row.ctaUrl || "");
+  return isStalePromoForProfile_(row.message, CFG.PROFILE)
+    || (String(CFG.PROFILE || "").toLowerCase() === "tugaskawan"
+      && /lokersumbarhub|kawannugas\.id/i.test(channels));
+}
+
 function getPromo() {
   var res = sbSelect("BotPromo", "select=*&id=eq.default&limit=1");
   if (!res.ok) {
     throw new Error("Gagal membaca konfigurasi BotPromo: " + res.error);
   }
-  if (Array.isArray(res.data) && res.data[0]) {
-    return Object.assign({}, res.data[0], {
-      message: promoMessageWithWebsiteUrl_(res.data[0].message)
+  var current = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+  if (current && !isStalePromoRow_(current)) {
+    return Object.assign({}, current, {
+      message: promoMessageWithWebsiteUrl_(current.message)
     });
   }
   if (!CFG.DEFAULT_PROMO || !CFG.DEFAULT_INSTAGRAM_URL || !CFG.DEFAULT_WHATSAPP) {
@@ -28,14 +43,14 @@ function getPromo() {
   var payload = {
     id: "default",
     message: CFG.DEFAULT_PROMO,
-    ctaUrl: null,
+    ctaUrl: CFG.DEFAULT_INSTAGRAM_URL,
     instagramUrl: CFG.DEFAULT_INSTAGRAM_URL,
     whatsapp: CFG.DEFAULT_WHATSAPP,
-    enabled: true,
-    autoBroadcastEnabled: false,
-    autoBroadcastTime: "12:00",
-    autoBroadcastLastDate: null,
-    autoBroadcastTemplateId: null,
+    enabled: current ? current.enabled !== false : true,
+    autoBroadcastEnabled: current ? Boolean(current.autoBroadcastEnabled) : false,
+    autoBroadcastTime: current && current.autoBroadcastTime ? current.autoBroadcastTime : "12:00",
+    autoBroadcastLastDate: current ? current.autoBroadcastLastDate : null,
+    autoBroadcastTemplateId: current ? current.autoBroadcastTemplateId : null,
     updatedAt: nowIso()
   };
   var up = sbUpsert("BotPromo", payload, "id");
@@ -51,6 +66,13 @@ function getPromo() {
 }
 
 function upsertPromo(patch) {
+  if (patch && patch.message && isStalePromoForProfile_(patch.message, CFG.PROFILE)) {
+    throw new Error("Promosi TugasKawan tidak boleh memakai teks LokerSumbarHub, KawanNugas, atau joki.");
+  }
+  if (patch && String(CFG.PROFILE || "").toLowerCase() === "tugaskawan"
+      && /lokersumbarhub|kawannugas\.id/i.test(String(patch.ctaUrl || "") + " " + String(patch.instagramUrl || ""))) {
+    throw new Error("Tautan promosi harus mengarah ke kanal TugasKawan (@tugaskawan.id).");
+  }
   var current = getPromo();
   var payload = Object.assign({}, current, patch || {}, {
     id: "default",

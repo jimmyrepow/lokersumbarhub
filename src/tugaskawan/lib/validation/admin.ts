@@ -1,3 +1,5 @@
+import { isLegacyTugasKawanPromoText, isLokerSumbarHubPromoText } from "@/tugaskawan/config/bot";
+
 export function validateTestimonialInput(raw: Record<string, unknown>) {
   const clientName = String(raw.clientName ?? "").trim().slice(0, 100);
   const role = String(raw.role ?? "").trim().slice(0, 100) || null;
@@ -102,6 +104,12 @@ export function validateBotPromoInput(raw: Record<string, unknown>) {
   const autoBroadcastTemplateIdRaw = String(raw.autoBroadcastTemplateId ?? "").trim();
 
   if (message.length < 10) return { ok: false as const, error: "Pesan promosi minimal 10 karakter." };
+  if (isLokerSumbarHubPromoText(message) || isLegacyTugasKawanPromoText(message)) {
+    return { ok: false as const, error: "Promosi TugasKawan tidak boleh memakai teks LokerSumbarHub, KawanNugas, atau joki." };
+  }
+  if (/lokersumbarhub|kawannugas\.id/i.test(`${ctaUrl} ${instagramUrlRaw}`)) {
+    return { ok: false as const, error: "Tautan promosi harus mengarah ke kanal TugasKawan (@tugaskawan.id)." };
+  }
   const urlCheck = validateCtaUrl(ctaUrl);
   if (!urlCheck.ok) return urlCheck;
   if (instagramUrlRaw && !isTelegramSafeUrl(instagramUrlRaw)) {
