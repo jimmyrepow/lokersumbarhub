@@ -610,8 +610,6 @@ html[data-tk-theme="dark"] .tk-scope {
 /* Kanvas terang untuk ilustrasi/gambar bertema light agar tetap rapi di dark mode */
 .tk-scope .tk-illus-frame {
   background-color: #F8FAFC !important;
-  border-color: #D7E3F0 !important;
-}
-.tk-scope .tk-illus-frame img {
-  display: block;
+  border: 0 !important;
+  box-shadow: none !important;
 }

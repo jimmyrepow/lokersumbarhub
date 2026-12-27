@@ -27,7 +27,7 @@ export function PageHeader({
         </div>
         <div className="flex shrink-0 flex-col items-center gap-4 lg:w-64">
           {illustration && (
-            <div className="tk-illus-frame rounded-2xl border border-line bg-[#F5F9FF] p-3">
+            <div className="tk-illus-frame rounded-2xl bg-[#F5F9FF] p-3">
               <Image
                 src={illustration.src}
                 alt={illustration.alt}
