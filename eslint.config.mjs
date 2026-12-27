@@ -15,7 +15,6 @@ const eslintConfig = [
       "data/*.json",
       "bot-telegram/**",
       "scripts/**",
-      "studio-main/**",
       "public/**",
     ],
   },
