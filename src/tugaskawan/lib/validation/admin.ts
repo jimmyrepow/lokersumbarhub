@@ -100,7 +100,7 @@ export function validateBotPromoInput(raw: Record<string, unknown>) {
   const whatsappRaw = String(raw.whatsapp ?? "").trim().slice(0, 30);
   const enabled = raw.enabled !== false;
   const autoBroadcastEnabled = raw.autoBroadcastEnabled === true;
-  const autoBroadcastTimeRaw = String(raw.autoBroadcastTime ?? "12:00").trim();
+  const autoBroadcastTimeRaw = String(raw.autoBroadcastTime ?? "16:00").trim();
   const autoBroadcastTemplateIdRaw = String(raw.autoBroadcastTemplateId ?? "").trim();
 
   if (message.length < 10) return { ok: false as const, error: "Pesan promosi minimal 10 karakter." };
@@ -129,7 +129,7 @@ export function validateBotPromoInput(raw: Record<string, unknown>) {
   }
 
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(autoBroadcastTimeRaw);
-  if (!m) return { ok: false as const, error: "Jam auto-broadcast tidak valid. Gunakan format HH:MM (WIB), contoh 12:00." };
+  if (!m) return { ok: false as const, error: "Jam auto-broadcast tidak valid. Gunakan format HH:MM (WIB), contoh 16:00." };
   const autoBroadcastTime = `${m[1]}:${m[2]}`;
   const autoBroadcastTemplateId = autoBroadcastTemplateIdRaw ? autoBroadcastTemplateIdRaw.slice(0, 60) : null;
 

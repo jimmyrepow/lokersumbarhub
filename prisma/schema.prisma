@@ -98,7 +98,7 @@ model BotPromo {
   whatsapp                String?
   enabled                 Boolean  @default(true)
   autoBroadcastEnabled    Boolean  @default(false)
-  autoBroadcastTime       String   @default("12:00") // HH:mm WIB (Asia/Jakarta)
+  autoBroadcastTime       String   @default("16:00") // HH:mm WIB (Asia/Jakarta)
   autoBroadcastLastDate   String?  // YYYY-MM-DD WIB, guard anti dobel
   autoBroadcastTemplateId String?
   updatedAt               DateTime @updatedAt

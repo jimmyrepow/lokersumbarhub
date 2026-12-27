@@ -1,11 +1,35 @@
 // Manajemen trigger Apps Script untuk siaran harian.
 
+function triggerMinutesInZone_(timeText, zone) {
+  var t = normalizeHhmm_(timeText || "16:00") || normalizeHhmm_("16:00");
+  var z = String(zone || "Asia/Jakarta");
+  var date = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
+  var target = new Date(date + "T" + t.text + ":00+07:00");
+  var h = Number(Utilities.formatDate(target, z, "HH"));
+  var m = Number(Utilities.formatDate(target, z, "mm"));
+  return { hour: h, minute: m, text: h + ":" + (m < 10 ? "0" : "") + m };
+}
+
+function triggerScheduleSignature_(timeText) {
+  var t = normalizeHhmm_(timeText || "16:00");
+  if (!t) return "";
+  var zone = Session.getScriptTimeZone ? Session.getScriptTimeZone() : "Asia/Jakarta";
+  var local = triggerMinutesInZone_(t.text, zone);
+  return t.text + "|" + zone + "|" + local.text;
+}
+
+function getAutoBroadcastTickTriggers_() {
+  return ScriptApp.getProjectTriggers().filter(function (tr) {
+    return tr.getHandlerFunction && tr.getHandlerFunction() === "autoBroadcastTick";
+  });
+}
+
 function setupResetTickGuard() {
   var props = PropertiesService.getScriptProperties();
   props.deleteProperty("AUTO_BROADCAST_LAST_DATE");
   props.deleteProperty("AUTO_BROADCAST_TICK_GUARD");
   var promo = getPromo();
-  var time = (promo && promo.autoBroadcastTime) || "12:00";
+  var time = (promo && promo.autoBroadcastTime) || "16:00";
   Logger.log("Penanda siaran harian direset. Jadwal siaran: " + time + " WIB");
   return { ok: true, time: time };
 }
@@ -75,33 +99,45 @@ function cleanupExtraTriggersOnce_() {
 }
 
 function installDailyTickTrigger_(timeText) {
-  var t = normalizeHhmm_(timeText || "12:00") || normalizeHhmm_("12:00");
-  var hour = Math.floor(t.minutes / 60);
-  var minute = t.minutes % 60;
+  var t = normalizeHhmm_(timeText || "16:00") || normalizeHhmm_("16:00");
+  var zone = Session.getScriptTimeZone ? Session.getScriptTimeZone() : "Asia/Jakarta";
+  var local = triggerMinutesInZone_(t.text, zone);
   var props = PropertiesService.getScriptProperties();
   props.setProperty("TRIGGER_RESETTING", "1");
   try {
     ScriptApp.getProjectTriggers().forEach(function (tr) {
-      ScriptApp.deleteTrigger(tr);
+      var fn = tr.getHandlerFunction ? tr.getHandlerFunction() : "";
+      var type = String(tr.getEventType ? tr.getEventType() : "");
+      if (fn === "autoBroadcastTick" || (!fn && type.indexOf("CLOCK") !== -1)) {
+        ScriptApp.deleteTrigger(tr);
+      }
     });
     ScriptApp.newTrigger("autoBroadcastTick")
       .timeBased()
-      .atHour(hour)
-      .nearMinute(minute)
+      .atHour(local.hour)
+      .nearMinute(local.minute)
+      .everyDays(1)
+      .inTimezone(zone)
       .create();
     props.setProperty("AUTO_BROADCAST_SCHEDULE", t.text);
+    props.setProperty("AUTO_BROADCAST_SCHEDULE_ZONE", zone);
+    props.setProperty("AUTO_BROADCAST_SCHEDULE_LOCAL", local.text);
+    props.setProperty("AUTO_BROADCAST_SCHEDULE_SIG", triggerScheduleSignature_(t.text));
     props.deleteProperty("AUTO_BROADCAST_TICK_GUARD");
   } finally {
     props.deleteProperty("TRIGGER_RESETTING");
   }
-  return ScriptApp.getProjectTriggers().length;
+  return getAutoBroadcastTickTriggers_().length;
 }
 
 function ensureDailyTriggerTime_(timeText) {
-  var t = normalizeHhmm_(timeText || "12:00");
+  var t = normalizeHhmm_(timeText || "16:00");
   if (!t) return false;
   var props = PropertiesService.getScriptProperties();
-  if (props.getProperty("AUTO_BROADCAST_SCHEDULE") === t.text) return false;
+  var ticks = getAutoBroadcastTickTriggers_();
+  if (ticks.length === 1 && props.getProperty("AUTO_BROADCAST_SCHEDULE_SIG") === triggerScheduleSignature_(t.text)) {
+    return false;
+  }
   installDailyTickTrigger_(t.text);
   Logger.log("Trigger harian dipindah ke " + t.text + " WIB");
   return true;
@@ -109,7 +145,7 @@ function ensureDailyTriggerTime_(timeText) {
 
 function setupInstallAutoBroadcastTrigger() {
   var promo = getPromo();
-  var time = (promo && promo.autoBroadcastTime) || "12:00";
+  var time = (promo && promo.autoBroadcastTime) || "16:00";
   var count = installDailyTickTrigger_(time);
   Logger.log(
     "Trigger siaran harian dipasang: 1x sehari jam " + time +
@@ -120,7 +156,7 @@ function setupInstallAutoBroadcastTrigger() {
 
 function setupStopAllTriggersExceptBroadcast() {
   var promo = getPromo();
-  var time = (promo && promo.autoBroadcastTime) || "12:00";
+  var time = (promo && promo.autoBroadcastTime) || "16:00";
   var count = installDailyTickTrigger_(time);
   Logger.log(
     "Semua trigger direset. Sekarang 1x sehari jam " + time +

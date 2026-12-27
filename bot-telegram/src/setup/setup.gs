@@ -82,7 +82,7 @@ function setupDiagnose() {
     return t.handler === "autoBroadcastTick";
   }).length;
   var suspicious = trig.filter(function (t) {
-    return t.handler !== "autoBroadcastTick";
+    return t.handler !== "autoBroadcastTick" && t.handler !== "onOpen";
   });
   var out = {
     missingConfig: cfgMissing(),
@@ -116,8 +116,9 @@ function setupDiagnose() {
   } catch (e) {}
   var propLastDate = scriptProps.getProperty("AUTO_BROADCAST_LAST_DATE");
   var schedule = scriptProps.getProperty("AUTO_BROADCAST_SCHEDULE");
-  var autoTime = promo.autoBroadcastTime || "12:00";
+  var autoTime = promo.autoBroadcastTime || "16:00";
   out.triggerSchedule = schedule;
+  out.triggerScheduleSignature = scriptProps.getProperty("AUTO_BROADCAST_SCHEDULE_SIG");
   out.autoBroadcastLastDateProps = propLastDate;
   out.autoBroadcast = {
     enabled: !!promo.autoBroadcastEnabled,
@@ -127,7 +128,8 @@ function setupDiagnose() {
       String(promo.autoBroadcastLastDate || "") === today ||
       String(propLastDate || "") === today
     )),
-    triggerMatchesDb: schedule === autoTime
+    triggerMatchesDb: tickCount === 1 &&
+      out.triggerScheduleSignature === triggerScheduleSignature_(autoTime)
   };
   Logger.log(JSON.stringify(out, null, 2));
   return out;

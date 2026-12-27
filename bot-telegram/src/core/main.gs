@@ -70,12 +70,32 @@ function doPost(e) {
         details: missing
       });
     }
+    var body;
+    try {
+      body = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonOut({ ok: false, error: "invalid_json" });
+    }
+    if (body && body.action === "sync_schedule") {
+      var syncMissing = cfgMissing();
+      if (syncMissing.length) {
+        return jsonOut({ ok: false, error: "bot_configuration_unavailable", details: syncMissing });
+      }
+      var syncPromo = getPromo();
+      var moved = ensureDailyTriggerTime_(syncPromo.autoBroadcastTime || "16:00");
+      return jsonOut({
+        ok: true,
+        action: "sync_schedule",
+        moved: moved,
+        time: syncPromo.autoBroadcastTime,
+        enabled: !!syncPromo.autoBroadcastEnabled
+      });
+    }
     cleanupExtraTriggersOnce_();
-    var update = JSON.parse(e.postData.contents);
-    if (isDuplicateUpdate_(update)) {
+    if (isDuplicateUpdate_(body)) {
       return jsonOut({ ok: true, duplicate: true });
     }
-    handleUpdate(update);
+    handleUpdate(body);
     return jsonOut({ ok: true });
   } catch (err) {
     Logger.log("doPost error: " + err + "\n" + (err && err.stack));

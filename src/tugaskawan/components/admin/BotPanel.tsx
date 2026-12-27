@@ -29,7 +29,7 @@ export function BotPanel({
   const [whatsapp, setWhatsapp] = useState(settings.promo.whatsapp || "");
   const [enabled, setEnabled] = useState(settings.promo.enabled);
   const [autoBroadcastEnabled, setAutoBroadcastEnabled] = useState(settings.promo.autoBroadcastEnabled ?? false);
-  const [autoBroadcastTime, setAutoBroadcastTime] = useState(settings.promo.autoBroadcastTime || "12:00");
+  const [autoBroadcastTime, setAutoBroadcastTime] = useState(settings.promo.autoBroadcastTime || "16:00");
   const [autoBroadcastTemplateId, setAutoBroadcastTemplateId] = useState(settings.promo.autoBroadcastTemplateId || "");
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState<null | "test" | "broadcast">(null);
@@ -49,7 +49,7 @@ export function BotPanel({
     setWhatsapp(settings.promo.whatsapp || "");
     setEnabled(settings.promo.enabled);
     setAutoBroadcastEnabled(settings.promo.autoBroadcastEnabled ?? false);
-    setAutoBroadcastTime(settings.promo.autoBroadcastTime || "12:00");
+    setAutoBroadcastTime(settings.promo.autoBroadcastTime || "16:00");
     setAutoBroadcastTemplateId(settings.promo.autoBroadcastTemplateId || "");
   }, [
     settings.promo.updatedAt,
@@ -72,12 +72,19 @@ export function BotPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, ctaUrl, instagramUrl, whatsapp, enabled, autoBroadcastEnabled, autoBroadcastTime, autoBroadcastTemplateId: autoBroadcastTemplateId || null }),
       });
-      const data = await readClientJson<{ ok: boolean; error?: string }>(response);
+      const data = await readClientJson<{
+        ok: boolean;
+        error?: string;
+        scheduleSync?: { ok: boolean; moved?: boolean };
+      }>(response);
       if (!response || !response.ok || !data?.ok) {
         onMessage(data?.error || "Gagal menyimpan promosi.", "err");
         return;
       }
-      onMessage("Pesan promosi bot diperbarui.", "ok");
+      const syncNote = data.scheduleSync?.ok
+        ? data.scheduleSync.moved ? " · jadwal trigger disesuaikan" : " · jadwal trigger sudah sesuai"
+        : " · trigger menyusul pada tick berikutnya";
+      onMessage(`Pesan promosi bot diperbarui${syncNote}.`, "ok");
       await onRefresh();
     } finally {
       setSaving(false);
@@ -353,7 +360,7 @@ export function BotPanel({
                 className="input"
                 type="time"
                 value={autoBroadcastTime}
-                onChange={(event) => setAutoBroadcastTime(event.target.value || "12:00")}
+                onChange={(event) => setAutoBroadcastTime(event.target.value || "16:00")}
               />
             </div>
             <div>
@@ -372,7 +379,7 @@ export function BotPanel({
             </div>
           </div>
           <p className="text-[12px] text-[#6a7687]">
-            Bot akan mengirim otomatis 1x/hari pada jam yang dipilih (WIB). Butuh trigger Apps Script <code>setupInstallAutoBroadcastTrigger()</code> (sekali pasang). Terakhir kirim: {settings.promo.autoBroadcastLastDate || "-"}.
+            Bot mengirim otomatis 1x/hari pada jam yang dipilih (WIB, toleransi ±15 menit). Jam bisa diubah kapan saja di sini atau di tabel <code>BotPromo.autoBroadcastTime</code>; trigger Apps Script menyesuaikan otomatis (instan bila <code>WEBAPP_URL</code> diset, disarankan dengan <code>WEBHOOK_SECRET</code>; jika tidak, pada tick berikutnya tanpa pengiriman dobel). Terakhir kirim: {settings.promo.autoBroadcastLastDate || "-"}.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

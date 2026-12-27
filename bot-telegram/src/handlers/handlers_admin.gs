@@ -65,7 +65,7 @@ function handleAdminList(ctx, messageId, notice) {
 
 function promoSummaryText_(promo) {
   var autoState = promo.autoBroadcastEnabled
-    ? "ON (" + (promo.autoBroadcastTime || "12:00") + " WIB)"
+    ? "ON (" + (promo.autoBroadcastTime || "16:00") + " WIB)"
     : "OFF";
   var lastDate = promo.autoBroadcastLastDate
     ? " • terakhir: " + promo.autoBroadcastLastDate
@@ -99,7 +99,7 @@ function handlePromosiText_(ctx, args, lower, promo, messageId) {
     upsertPromo({ autoBroadcastEnabled: autoOn });
     if (autoOn) {
       try {
-        ensureDailyTriggerTime_(promo.autoBroadcastTime || "12:00");
+        ensureDailyTriggerTime_(promo.autoBroadcastTime || "16:00");
       } catch (e) {
         Logger.log("ensureDailyTriggerTime_: " + e);
       }
@@ -111,7 +111,7 @@ function handlePromosiText_(ctx, args, lower, promo, messageId) {
     var rawTime = args.replace(/^(time|jam)\s+/i, "").trim();
     var tm = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(rawTime);
     if (!tm) {
-      send(ctx, "Format jam tidak valid. Contoh: /promosi time 12:00 (WIB).");
+      send(ctx, "Format jam tidak valid. Contoh: /promosi time 16:00 (WIB).");
       return true;
     }
     var jamBaru = tm[1] + ":" + tm[2];

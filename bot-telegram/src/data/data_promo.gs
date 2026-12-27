@@ -48,7 +48,7 @@ function getPromo() {
     whatsapp: CFG.DEFAULT_WHATSAPP,
     enabled: current ? current.enabled !== false : true,
     autoBroadcastEnabled: current ? Boolean(current.autoBroadcastEnabled) : false,
-    autoBroadcastTime: current && current.autoBroadcastTime ? current.autoBroadcastTime : "12:00",
+    autoBroadcastTime: current && current.autoBroadcastTime ? current.autoBroadcastTime : "16:00",
     autoBroadcastLastDate: current ? current.autoBroadcastLastDate : null,
     autoBroadcastTemplateId: current ? current.autoBroadcastTemplateId : null,
     updatedAt: nowIso()

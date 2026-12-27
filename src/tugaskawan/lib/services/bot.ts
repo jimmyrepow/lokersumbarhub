@@ -422,6 +422,41 @@ export async function broadcastPromo(broadcastId?: string): Promise<{
   return { sent, failed, total: targets.length, title };
 }
 
+export async function syncAppsScriptSchedule(): Promise<{
+  ok: boolean;
+  moved?: boolean;
+  error?: string;
+}> {
+  const webhookUrl = process.env.BOT_WEBHOOK_URL || process.env.WEBAPP_URL || "";
+  const secret = process.env.WEBHOOK_SECRET || "";
+  if (!/^https:\/\//i.test(webhookUrl)) {
+    return { ok: false, error: "not_configured" };
+  }
+  try {
+    const url = new URL(webhookUrl);
+    if (secret) url.searchParams.set("secret", secret);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "sync_schedule" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      ok?: boolean;
+      moved?: boolean;
+      error?: string;
+    };
+    return {
+      ok: response.ok && data.ok === true,
+      moved: data.moved,
+      error: data.error,
+    };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "sync_failed" };
+  }
+}
+
 export async function notifyAdminBot(message: string, messageThreadId?: number | null) {
   const chatIds = await getAdminChatIds();
   await Promise.all(

@@ -76,7 +76,7 @@ function menuKeyboard() {
 
 function promoMenuKeyboard(promo) {
   var autoOn = !!promo.autoBroadcastEnabled;
-  var time = promo.autoBroadcastTime || "12:00";
+  var time = promo.autoBroadcastTime || "16:00";
   var autoLabel = autoOn
     ? "⏰ Auto Harian: ON (" + time + " WIB)"
     : "⏰ Auto Harian: OFF";

@@ -8,6 +8,7 @@ import {
   getBotSettings,
   getOrCreatePromo,
   sendPromoToChat,
+  syncAppsScriptSchedule,
 } from "@/tugaskawan/lib/services/bot";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,8 @@ export async function PATCH(req: Request) {
       update: validation.data,
       create: { id: "default", ...validation.data },
     });
-    return jsonOk({ ok: true, ...(await getBotSettings()) });
+    const scheduleSync = await syncAppsScriptSchedule();
+    return jsonOk({ ok: true, scheduleSync, ...(await getBotSettings()) });
   } catch (error) {
     return handleApiError(error);
   }

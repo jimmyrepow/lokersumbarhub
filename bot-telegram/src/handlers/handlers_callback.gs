@@ -84,7 +84,7 @@ function handlePromoCallback_(ctx, messageId, data) {
     upsertPromo({ autoBroadcastEnabled: next });
     if (next) {
       try {
-        ensureDailyTriggerTime_(promoNow.autoBroadcastTime || "12:00");
+        ensureDailyTriggerTime_(promoNow.autoBroadcastTime || "16:00");
       } catch (e) {
         Logger.log("ensureDailyTriggerTime_: " + e);
       }
@@ -94,7 +94,7 @@ function handlePromoCallback_(ctx, messageId, data) {
       ctx,
       messageId,
       "⏰ Auto siaran harian " + status + ".\nJam: " +
-        (promoNow.autoBroadcastTime || "12:00") + " WIB — 1x sehari.",
+        (promoNow.autoBroadcastTime || "16:00") + " WIB — 1x sehari.",
       promoMenuKeyboard(getPromo())
     );
     return true;
@@ -411,7 +411,7 @@ function handleActionCallback_(ctx, messageId, data) {
     promo_wa: "📱 Kirim nomor WhatsApp admin, contoh: 083186076296",
     promo_ig: "📷 Kirim URL Instagram, contoh: " + CFG.DEFAULT_INSTAGRAM_URL,
     promo_auto_time:
-      "🕛 Kirim jam auto-siaran harian (WIB, format 24 jam). Contoh: 12:00",
+      "🕛 Kirim jam auto-siaran harian (WIB, format 24 jam). Contoh: 16:00",
     admin_add:
       "➕ Kirim @username atau Chat ID admin baru, contoh: @jimmyyran",
     admin_remove:

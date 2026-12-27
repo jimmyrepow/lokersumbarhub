@@ -49,7 +49,7 @@ function autoBroadcastTick() {
     var promo = getPromo();
     if (!promo) return { ok: true, skipped: "no_promo" };
 
-    var targetTime = normalizeHhmm_(promo.autoBroadcastTime || "12:00");
+    var targetTime = normalizeHhmm_(promo.autoBroadcastTime || "16:00");
     if (!targetTime) return { ok: false, error: "invalid_time" };
 
     try {
@@ -60,7 +60,7 @@ function autoBroadcastTick() {
 
     var now = wibNow_();
     var nowMinutes = hhmmToMinutes_(now.time);
-    if (nowMinutes + 75 < targetTime.minutes) {
+    if (nowMinutes + 20 < targetTime.minutes) {
       return {
         ok: true,
         skipped: "not_time",
@@ -79,9 +79,6 @@ function autoBroadcastTick() {
       return { ok: true, skipped: "already_sent_today_props" };
     }
 
-    props.setProperty("AUTO_BROADCAST_LAST_DATE", now.date);
-    upsertPromo({ autoBroadcastLastDate: now.date });
-
     var template = null;
     if (promo.autoBroadcastTemplateId) {
       template = getBroadcast(String(promo.autoBroadcastTemplateId));
@@ -94,10 +91,14 @@ function autoBroadcastTick() {
       template && template.targetChatId,
       template && template.targetThreadId
     );
+    var promoPayload = promoBroadcastPayload_(promo, template);
+
+    props.setProperty("AUTO_BROADCAST_LAST_DATE", now.date);
+    upsertPromo({ autoBroadcastLastDate: now.date });
+
     var sent = 0;
     var failed = 0;
     var errors = [];
-    var promoPayload = promoBroadcastPayload_(promo, template);
 
     targets.forEach(function (target) {
       try {

@@ -125,7 +125,7 @@ function handlePromoAction_(ctx, action, t) {
     if (!m) {
       validTgErrorReply_(
         ctx,
-        "Format jam tidak valid. Contoh: 12:00 (WIB, format 24 jam)."
+        "Format jam tidak valid. Contoh: 16:00 (WIB, format 24 jam)."
       );
       return true;
     }
