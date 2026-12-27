@@ -35,10 +35,10 @@ export async function ConsultationSection({
           )}
           <div className="tk-illus-frame mt-8 hidden max-w-sm rounded-2xl bg-[#F5F9FF] p-3 lg:block">
             <Image
-              src="/images/sumbarhub/friendly-customer-support-illustration.webp"
+              src="/tugaskawan/images/ilustrasi-konsultasi.webp"
               alt="Tim TugasKawan siap membantu kebutuhan akademik dan kreatif Anda"
-              width={420}
-              height={280}
+              width={900}
+              height={600}
               sizes="384px"
               className="h-auto w-full object-contain"
             />

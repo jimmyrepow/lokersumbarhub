@@ -10,7 +10,7 @@ export function BenefitsSection() {
       <SectionHeading centered label="Kenapa TugasKawan" title="Ringkas, jelas, bisa diikuti" />
       <div className="tk-illus-frame mx-auto mt-8 max-w-2xl rounded-2xl bg-[#F5F9FF] p-3 sm:p-4">
         <Image
-          src="/images/sumbarhub/digital-ecosystem-community-illustration.webp"
+          src="/tugaskawan/images/ilustrasi-komunitas.webp"
           alt="Komunitas akademik dan kreatif berkolaborasi dalam ekosistem digital"
           width={1400}
           height={788}

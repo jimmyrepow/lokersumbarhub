@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { services } from "@/tugaskawan/data/services";
 import { links } from "@/tugaskawan/config/links";
@@ -67,8 +68,20 @@ export default async function ServiceDetailPage({ params }: Props) {
           ))}
         </ul>
 
-        <div className="mt-9 rounded-xl border border-[#F2C58F] bg-[#FFF2DC] p-5 text-[14px] leading-relaxed text-[#7A4300]">
-          <strong>Pendekatan kami:</strong> pendampingan, konsultasi, penyuntingan, dan bantuan teknis yang menjaga integritas akademik. Diskusikan kebutuhan Anda terlebih dahulu sebelum memesan.
+        <div className="mt-9 grid gap-6 rounded-xl border border-[#F2C58F] bg-[#FFF2DC] p-5 sm:grid-cols-[1fr_220px] sm:items-center">
+          <p className="text-[14px] leading-relaxed text-[#7A4300]">
+            <strong>Pendekatan kami:</strong> pendampingan, konsultasi, penyuntingan, dan bantuan teknis yang menjaga integritas akademik. Diskusikan kebutuhan Anda terlebih dahulu sebelum memesan.
+          </p>
+          <div className="tk-illus-frame rounded-xl bg-[#F5F9FF] p-2">
+            <Image
+              src="/tugaskawan/images/ilustrasi-integritas.webp"
+              alt="Ilustrasi pendampingan yang menjaga integritas akademik"
+              width={900}
+              height={600}
+              sizes="220px"
+              className="h-auto w-full object-contain"
+            />
+          </div>
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">

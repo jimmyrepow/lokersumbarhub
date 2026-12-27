@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Clock, Instagram, MessageCircle, ShieldCheck } from "lucide-react";
 import { links } from "@/tugaskawan/config/links";
 import { getSiteProfile } from "@/tugaskawan/lib/services/profile";
@@ -18,10 +19,24 @@ export default async function TugasKawanKontakPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
       <span className="section-label">Kontak · {site.name} by {site.parentBrand}</span>
-      <h1 className="font-display mt-3 text-3xl font-bold text-[#142746] sm:text-4xl">Konsultasi Kebutuhan Akademik &amp; Kreatif</h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#4b5a70]">
-        Ceritakan kebutuhan Anda lebih dulu. Tim TugasKawan akan membantu menentukan bentuk pendampingan, penyuntingan, desain, atau bantuan teknis yang tepat.
-      </p>
+      <div className="mt-3 grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-[#142746] sm:text-4xl">Konsultasi Kebutuhan Akademik &amp; Kreatif</h1>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#4b5a70]">
+            Ceritakan kebutuhan Anda lebih dulu. Tim TugasKawan akan membantu menentukan bentuk pendampingan, penyuntingan, desain, atau bantuan teknis yang tepat.
+          </p>
+        </div>
+        <div className="tk-illus-frame rounded-2xl bg-[#F5F9FF] p-3">
+          <Image
+            src="/tugaskawan/images/ilustrasi-konsultasi.webp"
+            alt="Ilustrasi konsultasi pendampingan TugasKawan"
+            width={900}
+            height={600}
+            sizes="(max-width: 1024px) 100vw, 320px"
+            className="h-auto w-full object-contain"
+          />
+        </div>
+      </div>
 
       <div className="mt-9 grid gap-5 sm:grid-cols-2">
         <div className="card p-6">

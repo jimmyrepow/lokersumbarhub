@@ -28,7 +28,7 @@ export default function LayananPage() {
         description="Lima kategori utama, mulai dari bantuan akademik sampai project kreatif. Buka detail lalu pilih yang paling mendekati kebutuhan Anda."
         cta={{ label: "Konsultasi Sekarang", href: links.consultation }}
         illustration={{
-          src: "/images/sumbarhub/digital-ecosystem-community-illustration.webp",
+          src: "/tugaskawan/images/ilustrasi-komunitas.webp",
           alt: "Komunitas akademik dan kreatif berkolaborasi dalam ekosistem digital",
         }}
       />
